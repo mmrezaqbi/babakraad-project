@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -9,8 +10,8 @@
   <meta name="keywords" content="">
 
   <!-- Favicons -->
-  <link href="assets/img/favicon.png" rel="icon">
-  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="{% static 'img/favicon.png' %}" rel="icon">
+  <link href="{% static 'img/apple-touch-icon.png' %}" rel="apple-touch-icon">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -18,15 +19,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
-  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
-  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="assets/vendor/drift-zoom/drift-basic.css" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/drift-zoom/drift-basic.css' %}" rel="stylesheet">
 
   <!-- Main CSS File -->
-  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}" rel="stylesheet">
 
   <!-- =======================================================
   * Template Name: NiceShop
@@ -297,7 +298,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-1.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-1.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Premium Headphones</h5>
@@ -307,7 +308,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-2.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-2.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Smart Watch</h5>
@@ -317,7 +318,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-3.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-3.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Wireless Earbuds</h5>
@@ -327,7 +328,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-4.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-4.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Bluetooth Speaker</h5>
@@ -343,7 +344,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-5.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-5.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -354,7 +355,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-6.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-6.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -365,7 +366,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-7.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-7.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -376,7 +377,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-8.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-8.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -393,7 +394,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-9.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-9.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-30%</span>
                         </div>
                         <div class="product-info">
@@ -404,7 +405,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-10.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-10.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-25%</span>
                         </div>
                         <div class="product-info">
@@ -415,7 +416,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-11.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-11.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-40%</span>
                         </div>
                         <div class="product-info">
@@ -426,7 +427,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-12.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-12.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-20%</span>
                         </div>
                         <div class="product-info">
@@ -621,7 +622,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-f-1.webp" alt="Women's Heels Collection">
+                          <img src="{% static 'img/product/product-f-1.webp' %}" alt="Women's Heels Collection">
                           <div class="featured-content">
                             <h3>Women's<br>Bags<br>Collection</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -689,7 +690,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-m-4.webp" alt="Men's Footwear Collection">
+                          <img src="{% static 'img/product/product-m-4.webp' %}" alt="Men's Footwear Collection">
                           <div class="featured-content">
                             <h3>Men's<br>Footwear<br>Collection</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -757,7 +758,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-9.webp" alt="Kids' New Arrivals">
+                          <img src="{% static 'img/product/product-9.webp' %}" alt="Kids' New Arrivals">
                           <div class="featured-content">
                             <h3>Kids<br>New<br>Arrivals</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -830,7 +831,7 @@
         <div class="hero-visuals">
           <div class="product-showcase" data-aos="fade-left" data-aos-delay="200">
             <div class="product-card featured">
-              <img src="assets/img/product/product-2.webp" alt="Featured Product" class="img-fluid">
+              <img src="{% static 'img/product/product-2.webp' %}" alt="Featured Product" class="img-fluid">
               <div class="product-badge">Best Seller</div>
               <div class="product-info">
                 <h4>Premium Wireless Headphones</h4>
@@ -843,11 +844,11 @@
 
             <div class="product-grid">
               <div class="product-mini" data-aos="zoom-in" data-aos-delay="400">
-                <img src="assets/img/product/product-3.webp" alt="Product" class="img-fluid">
+                <img src="{% static 'img/product/product-3.webp' %}" alt="Product" class="img-fluid">
                 <span class="mini-price">$89</span>
               </div>
               <div class="product-mini" data-aos="zoom-in" data-aos-delay="500">
-                <img src="assets/img/product/product-5.webp" alt="Product" class="img-fluid">
+                <img src="{% static 'img/product/product-5.webp' %}" alt="Product" class="img-fluid">
                 <span class="mini-price">$149</span>
               </div>
             </div>
@@ -878,7 +879,7 @@
           <div class="col-lg-6">
             <div class="category-featured" data-aos="fade-right" data-aos-delay="200">
               <div class="category-image">
-                <img src="assets/img/product/product-f-2.webp" alt="Women's Collection" class="img-fluid">
+                <img src="{% static 'img/product/product-f-2.webp' %}" alt="Women's Collection" class="img-fluid">
               </div>
               <div class="category-content">
                 <span class="category-tag">Trending Now</span>
@@ -896,7 +897,7 @@
               <div class="col-xl-6">
                 <div class="category-card cat-men" data-aos="fade-up" data-aos-delay="300">
                   <div class="category-image">
-                    <img src="assets/img/product/product-m-5.webp" alt="Men's Fashion" class="img-fluid">
+                    <img src="{% static 'img/product/product-m-5.webp' %}" alt="Men's Fashion" class="img-fluid">
                   </div>
                   <div class="category-content">
                     <h4>Men's Wear</h4>
@@ -909,7 +910,7 @@
               <div class="col-xl-6">
                 <div class="category-card cat-kids" data-aos="fade-up" data-aos-delay="400">
                   <div class="category-image">
-                    <img src="assets/img/product/product-8.webp" alt="Kid's Fashion" class="img-fluid">
+                    <img src="{% static 'img/product/product-8.webp' %}" alt="Kid's Fashion" class="img-fluid">
                   </div>
                   <div class="category-content">
                     <h4>Kid's Fashion</h4>
@@ -922,7 +923,7 @@
               <div class="col-xl-6">
                 <div class="category-card cat-cosmetics" data-aos="fade-up" data-aos-delay="500">
                   <div class="category-image">
-                    <img src="assets/img/product/product-3.webp" alt="Cosmetics" class="img-fluid">
+                    <img src="{% static 'img/product/product-3.webp' %}" alt="Cosmetics" class="img-fluid">
                   </div>
                   <div class="category-content">
                     <h4>Beauty Products</h4>
@@ -935,7 +936,7 @@
               <div class="col-xl-6">
                 <div class="category-card cat-accessories" data-aos="fade-up" data-aos-delay="600">
                   <div class="category-image">
-                    <img src="assets/img/product/product-12.webp" alt="Accessories" class="img-fluid">
+                    <img src="{% static 'img/product/product-12.webp' %}" alt="Accessories" class="img-fluid">
                   </div>
                   <div class="category-content">
                     <h4>Accessories</h4>
@@ -971,7 +972,7 @@
             <div class="product-item">
               <div class="product-image">
                 <div class="product-badge">Limited</div>
-                <img src="assets/img/product/product-1.webp" alt="Product Image" class="img-fluid" loading="lazy">
+                <img src="{% static 'img/product/product-1.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
                 <div class="product-actions">
                   <button class="action-btn wishlist-btn">
                     <i class="bi bi-heart"></i>
@@ -1014,7 +1015,7 @@
             <div class="product-item">
               <div class="product-image">
                 <div class="product-badge sale-badge">25% Off</div>
-                <img src="assets/img/product/product-4.webp" alt="Product Image" class="img-fluid" loading="lazy">
+                <img src="{% static 'img/product/product-4.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
                 <div class="product-actions">
                   <button class="action-btn wishlist-btn">
                     <i class="bi bi-heart"></i>
@@ -1059,7 +1060,7 @@
           <div class="col-lg-3 col-md-6">
             <div class="product-item">
               <div class="product-image">
-                <img src="assets/img/product/product-7.webp" alt="Product Image" class="img-fluid" loading="lazy">
+                <img src="{% static 'img/product/product-7.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
                 <div class="product-actions">
                   <button class="action-btn wishlist-btn">
                     <i class="bi bi-heart"></i>
@@ -1102,7 +1103,7 @@
             <div class="product-item">
               <div class="product-image">
                 <div class="product-badge trending-badge">Trending</div>
-                <img src="assets/img/product/product-10.webp" alt="Product Image" class="img-fluid" loading="lazy">
+                <img src="{% static 'img/product/product-10.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
                 <div class="product-actions">
                   <button class="action-btn wishlist-btn active">
                     <i class="bi bi-heart-fill"></i>
@@ -1160,7 +1161,7 @@
               <div class="product-list">
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-1.webp" alt="Premium Leather Tote" class="img-fluid">
+                    <img src="{% static 'img/product/product-1.webp' %}" alt="Premium Leather Tote" class="img-fluid">
                     <div class="product-badges">
                       <span class="badge-new">New</span>
                     </div>
@@ -1183,7 +1184,7 @@
 
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-3.webp" alt="Statement Earrings" class="img-fluid">
+                    <img src="{% static 'img/product/product-3.webp' %}" alt="Statement Earrings" class="img-fluid">
                   </div>
                   <div class="product-info">
                     <h4 class="product-name">Statement Earrings</h4>
@@ -1203,7 +1204,7 @@
 
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-5.webp" alt="Organic Cotton Shirt" class="img-fluid">
+                    <img src="{% static 'img/product/product-5.webp' %}" alt="Organic Cotton Shirt" class="img-fluid">
                   </div>
                   <div class="product-info">
                     <h4 class="product-name">Organic Cotton Shirt</h4>
@@ -1232,7 +1233,7 @@
               <div class="product-list">
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-2.webp" alt="Slim Fit Denim" class="img-fluid">
+                    <img src="{% static 'img/product/product-2.webp' %}" alt="Slim Fit Denim" class="img-fluid">
                     <div class="product-badges">
                       <span class="badge-sale">-15%</span>
                     </div>
@@ -1256,7 +1257,7 @@
 
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-6.webp" alt="Designer Handbag" class="img-fluid">
+                    <img src="{% static 'img/product/product-6.webp' %}" alt="Designer Handbag" class="img-fluid">
                   </div>
                   <div class="product-info">
                     <h4 class="product-name">Designer Handbag</h4>
@@ -1276,7 +1277,7 @@
 
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-8.webp" alt="Leather Crossbody" class="img-fluid">
+                    <img src="{% static 'img/product/product-8.webp' %}" alt="Leather Crossbody" class="img-fluid">
                     <div class="product-badges">
                       <span class="badge-hot">Hot</span>
                     </div>
@@ -1308,7 +1309,7 @@
               <div class="product-list">
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-7.webp" alt="Pleated Midi Skirt" class="img-fluid">
+                    <img src="{% static 'img/product/product-7.webp' %}" alt="Pleated Midi Skirt" class="img-fluid">
                   </div>
                   <div class="product-info">
                     <h4 class="product-name">Pleated Midi Skirt</h4>
@@ -1328,7 +1329,7 @@
 
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-4.webp" alt="Geometric Earrings" class="img-fluid">
+                    <img src="{% static 'img/product/product-4.webp' %}" alt="Geometric Earrings" class="img-fluid">
                     <div class="product-badges">
                       <span class="badge-limited">Limited</span>
                     </div>
@@ -1351,7 +1352,7 @@
 
                 <div class="product-card">
                   <div class="product-image">
-                    <img src="assets/img/product/product-9.webp" alt="Structured Satchel" class="img-fluid">
+                    <img src="{% static 'img/product/product-9.webp' %}" alt="Structured Satchel" class="img-fluid">
                   </div>
                   <div class="product-info">
                     <h4 class="product-name">Structured Satchel</h4>
@@ -1427,7 +1428,7 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="100">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="assets/img/product/product-5.webp" alt="Featured Product" class="img-fluid">
+                <img src="{% static 'img/product/product-5.webp' %}" alt="Featured Product" class="img-fluid">
                 <div class="discount-badge">-45%</div>
               </div>
               <div class="product-details">
@@ -1451,7 +1452,7 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="150">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="assets/img/product/product-7.webp" alt="Featured Product" class="img-fluid">
+                <img src="{% static 'img/product/product-7.webp' %}" alt="Featured Product" class="img-fluid">
                 <div class="discount-badge">-60%</div>
               </div>
               <div class="product-details">
@@ -1475,7 +1476,7 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="200">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="assets/img/product/product-11.webp" alt="Featured Product" class="img-fluid">
+                <img src="{% static 'img/product/product-11.webp' %}" alt="Featured Product" class="img-fluid">
                 <div class="discount-badge">-35%</div>
               </div>
               <div class="product-details">
@@ -1499,7 +1500,7 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="250">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="assets/img/product/product-1.webp" alt="Featured Product" class="img-fluid">
+                <img src="{% static 'img/product/product-1.webp' %}" alt="Featured Product" class="img-fluid">
                 <div class="discount-badge">-55%</div>
               </div>
               <div class="product-details">
@@ -1667,16 +1668,16 @@
   <div id="preloader"></div>
 
   <!-- Vendor JS Files -->
-  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/php-email-form/validate.js"></script>
-  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
-  <script src="assets/vendor/aos/aos.js"></script>
-  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="assets/vendor/drift-zoom/Drift.min.js"></script>
-  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/php-email-form/validate.js' %}"></script>
+  <script src="{% static 'vendor/swiper/swiper-bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'vendor/glightbox/js/glightbox.min.js' %}"></script>
+  <script src="{% static 'vendor/drift-zoom/Drift.min.js' %}"></script>
+  <script src="{% static 'vendor/purecounter/purecounter_vanilla.js' %}"></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="{% static 'js/main.js' %}"></script>
 
 </body>
 
