@@ -10,6 +10,8 @@ from django.core.validators import (
 )
 from django.db import models
 from django.utils import timezone
+from django.utils.html import strip_tags
+from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 
 
@@ -186,7 +188,10 @@ class Product(models.Model):
         help_text="مثلاً ست دو تکه = 2",
     )
     fabric = models.CharField("جنس پارچه", max_length=150, blank=True)
-    description = models.TextField("توضیحات", blank=True)
+    description = models.TextField(
+        "توضیحات (HTML)", blank=True,
+        help_text="کد HTML مستقیم ذخیره و هنگام نمایش اجرا می‌شود.",
+    )
 
     # --- Media -----------------------------------------------------------
     featured_image = models.ImageField(
@@ -299,6 +304,12 @@ class Product(models.Model):
             return 0
         return int((self.discount_amount / self.price * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
+    # --- Description rendering -------------------------------------------
+    @property
+    def description_html(self):
+        """Description as trusted HTML (rendered, not escaped): {{ product.description_html }}"""
+        return mark_safe(self.description or "")
+
     # --- SEO helpers (fall back to sensible defaults) ---------------------
     @property
     def seo_title_or_name(self):
@@ -308,7 +319,7 @@ class Product(models.Model):
     def meta_description_or_excerpt(self):
         if self.meta_description:
             return self.meta_description
-        return (self.description or "")[:160]
+        return strip_tags(self.description or "")[:160]
 
     @property
     def focus_keyword_synonyms_list(self):
