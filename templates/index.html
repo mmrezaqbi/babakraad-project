@@ -142,7 +142,11 @@
               <div class="dropdown-menu">
                 <div class="dropdown-header">
                   <h6>Welcome to <span class="sitename">FashionStore</span></h6>
+                  {% if user.is_authenticated %}
+                  <p class="mb-0">{{ user.get_full_name|default:user.email }}</p>
+                  {% else %}
                   <p class="mb-0">Access account &amp; manage orders</p>
+                  {% endif %}
                 </div>
                 <div class="dropdown-body">
                   <a class="dropdown-item d-flex align-items-center" href="account.html">
@@ -163,8 +167,15 @@
                   </a>
                 </div>
                 <div class="dropdown-footer">
-                  <a href="register.html" class="btn btn-primary w-100 mb-2">Sign In</a>
-                  <a href="login.html" class="btn btn-outline-primary w-100">Register</a>
+                  {% if user.is_authenticated %}
+                  <form action="{% url 'accounts:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary w-100">Sign Out</button>
+                  </form>
+                  {% else %}
+                  <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary w-100 mb-2">Sign In</a>
+                  <a href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-primary w-100">Register</a>
+                  {% endif %}
                 </div>
               </div>
             </div>

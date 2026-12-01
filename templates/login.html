@@ -1,16 +1,17 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Login - NiceShop Bootstrap Template</title>
+  <title>Login</title>
   <meta name="description" content="">
   <meta name="keywords" content="">
 
   <!-- Favicons -->
-  <link href="assets/img/favicon.png" rel="icon">
-  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="{% static 'img/favicon.png' %}" rel="icon">
+  <link href="{% static 'img/apple-touch-icon.png' %}" rel="apple-touch-icon">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -18,15 +19,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
-  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
-  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="assets/vendor/drift-zoom/drift-basic.css" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/drift-zoom/drift-basic.css' %}" rel="stylesheet">
 
   <!-- Main CSS File -->
-  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}" rel="stylesheet">
 
   <!-- =======================================================
   * Template Name: NiceShop
@@ -109,9 +110,9 @@
         <div class="d-flex py-3 align-items-center justify-content-between">
 
           <!-- Logo -->
-          <a href="index.html" class="logo d-flex align-items-center">
+          <a href="{% url 'home' %}" class="logo d-flex align-items-center">
             <!-- Uncomment the line below if you also wish to use an image logo -->
-            <!-- <img src="assets/img/logo.webp" alt=""> -->
+            <!-- <img src="{% static 'img/logo.webp' %}" alt=""> -->
             <h1 class="sitename">NiceShop</h1>
           </a>
 
@@ -141,7 +142,11 @@
               <div class="dropdown-menu">
                 <div class="dropdown-header">
                   <h6>Welcome to <span class="sitename">FashionStore</span></h6>
+                  {% if user.is_authenticated %}
+                  <p class="mb-0">{{ user.get_full_name|default:user.email }}</p>
+                  {% else %}
                   <p class="mb-0">Access account &amp; manage orders</p>
+                  {% endif %}
                 </div>
                 <div class="dropdown-body">
                   <a class="dropdown-item d-flex align-items-center" href="account.html">
@@ -162,8 +167,15 @@
                   </a>
                 </div>
                 <div class="dropdown-footer">
-                  <a href="register.html" class="btn btn-primary w-100 mb-2">Sign In</a>
-                  <a href="login.html" class="btn btn-outline-primary w-100">Register</a>
+                  {% if user.is_authenticated %}
+                  <form action="{% url 'accounts:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary w-100">Sign Out</button>
+                  </form>
+                  {% else %}
+                  <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary w-100 mb-2">Sign In</a>
+                  <a href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-primary w-100">Register</a>
+                  {% endif %}
                 </div>
               </div>
             </div>
@@ -193,7 +205,7 @@
       <div class="container-fluid container-xl position-relative">
         <nav id="navmenu" class="navmenu">
           <ul>
-            <li><a href="index.html">Home</a></li>
+            <li><a href="{% url 'home' %}">Home</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="category.html">Category</a></li>
             <li><a href="product-details.html">Product Details</a></li>
@@ -297,7 +309,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-1.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-1.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Premium Headphones</h5>
@@ -307,7 +319,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-2.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-2.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Smart Watch</h5>
@@ -317,7 +329,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-3.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-3.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Wireless Earbuds</h5>
@@ -327,7 +339,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-4.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-4.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Bluetooth Speaker</h5>
@@ -343,7 +355,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-5.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-5.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -354,7 +366,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-6.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-6.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -365,7 +377,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-7.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-7.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -376,7 +388,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-8.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-8.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -393,7 +405,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-9.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-9.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-30%</span>
                         </div>
                         <div class="product-info">
@@ -404,7 +416,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-10.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-10.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-25%</span>
                         </div>
                         <div class="product-info">
@@ -415,7 +427,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-11.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-11.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-40%</span>
                         </div>
                         <div class="product-info">
@@ -426,7 +438,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-12.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-12.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-20%</span>
                         </div>
                         <div class="product-info">
@@ -621,7 +633,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-f-1.webp" alt="Women's Heels Collection">
+                          <img src="{% static 'img/product/product-f-1.webp' %}" alt="Women's Heels Collection">
                           <div class="featured-content">
                             <h3>Women's<br>Bags<br>Collection</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -689,7 +701,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-m-4.webp" alt="Men's Footwear Collection">
+                          <img src="{% static 'img/product/product-m-4.webp' %}" alt="Men's Footwear Collection">
                           <div class="featured-content">
                             <h3>Men's<br>Footwear<br>Collection</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -757,7 +769,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-9.webp" alt="Kids' New Arrivals">
+                          <img src="{% static 'img/product/product-9.webp' %}" alt="Kids' New Arrivals">
                           <div class="featured-content">
                             <h3>Kids<br>New<br>Arrivals</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -804,7 +816,7 @@
         <h1 class="mb-2 mb-lg-0">Login</h1>
         <nav class="breadcrumbs">
           <ol>
-            <li><a href="index.html">Home</a></li>
+            <li><a href="{% url 'home' %}">Home</a></li>
             <li class="current">Login</li>
           </ol>
         </nav>
@@ -827,27 +839,44 @@
                   <p>Sign in to your account</p>
                 </div>
 
-                <form class="auth-form-content">
+                {% if messages %}
+                  {% for message in messages %}
+                  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} py-2" role="alert">{{ message }}</div>
+                  {% endfor %}
+                {% endif %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2" role="alert">
+                  {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                </div>
+                {% endif %}
+
+                <form class="auth-form-content" method="post" action="{% url 'accounts:login' %}" novalidate>
+                  {% csrf_token %}
+                  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
                   <div class="input-group mb-3">
                     <span class="input-icon">
                       <i class="bi bi-envelope"></i>
                     </span>
-                    <input type="email" class="form-control" placeholder="Email address" required="" autocomplete="email">
+                    <input type="email" name="{{ form.email.html_name }}" id="{{ form.email.id_for_label }}" value="{{ form.email.value|default_if_none:'' }}" class="form-control{% if form.email.errors %} is-invalid{% endif %}" placeholder="Email address" required autocomplete="email" autofocus>
                   </div>
+                  {% for error in form.email.errors %}<div class="text-danger small mb-2">{{ error }}</div>{% endfor %}
 
                   <div class="input-group mb-3">
                     <span class="input-icon">
                       <i class="bi bi-lock"></i>
                     </span>
-                    <input type="password" class="form-control" placeholder="Password" required="" autocomplete="current-password">
-                    <span class="password-toggle">
+                    <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}" class="form-control{% if form.password.errors %} is-invalid{% endif %}" placeholder="Password" required autocomplete="current-password">
+                    <span class="password-toggle" role="button" aria-label="Show password">
                       <i class="bi bi-eye"></i>
                     </span>
                   </div>
+                  {% for error in form.password.errors %}<div class="text-danger small mb-2">{{ error }}</div>{% endfor %}
 
                   <div class="form-options mb-4">
                     <div class="remember-me">
-                      <input type="checkbox" id="rememberLogin">
+                      <input type="checkbox" name="{{ form.remember.html_name }}" id="rememberLogin"{% if form.remember.value %} checked{% endif %}>
                       <label for="rememberLogin">Remember me</label>
                     </div>
                     <a href="#" class="forgot-password">Forgot password?</a>
@@ -858,96 +887,9 @@
                     <i class="bi bi-arrow-right"></i>
                   </button>
 
-                  <div class="divider">
-                    <span>or</span>
-                  </div>
-
-                  <button type="button" class="auth-btn social-btn">
-                    <i class="bi bi-google"></i>
-                    Continue with Google
-                  </button>
-
                   <div class="switch-form">
                     <span>Don't have an account?</span>
-                    <button type="button" class="switch-btn" data-target="register">Create account</button>
-                  </div>
-                </form>
-              </div>
-
-              <!-- Register Form -->
-              <div class="auth-form register-form">
-                <div class="form-header">
-                  <h3>Create Account</h3>
-                  <p>Join us today and get started</p>
-                </div>
-
-                <form class="auth-form-content">
-                  <div class="name-row">
-                    <div class="input-group">
-                      <span class="input-icon">
-                        <i class="bi bi-person"></i>
-                      </span>
-                      <input type="text" class="form-control" placeholder="First name" required="" autocomplete="given-name">
-                    </div>
-                    <div class="input-group">
-                      <span class="input-icon">
-                        <i class="bi bi-person"></i>
-                      </span>
-                      <input type="text" class="form-control" placeholder="Last name" required="" autocomplete="family-name">
-                    </div>
-                  </div>
-
-                  <div class="input-group mb-3">
-                    <span class="input-icon">
-                      <i class="bi bi-envelope"></i>
-                    </span>
-                    <input type="email" class="form-control" placeholder="Email address" required="" autocomplete="email">
-                  </div>
-
-                  <div class="input-group mb-3">
-                    <span class="input-icon">
-                      <i class="bi bi-lock"></i>
-                    </span>
-                    <input type="password" class="form-control" placeholder="Create password" required="" autocomplete="new-password">
-                    <span class="password-toggle">
-                      <i class="bi bi-eye"></i>
-                    </span>
-                  </div>
-
-                  <div class="input-group mb-3">
-                    <span class="input-icon">
-                      <i class="bi bi-lock-fill"></i>
-                    </span>
-                    <input type="password" class="form-control" placeholder="Confirm password" required="" autocomplete="new-password">
-                    <span class="password-toggle">
-                      <i class="bi bi-eye"></i>
-                    </span>
-                  </div>
-
-                  <div class="terms-check mb-4">
-                    <input type="checkbox" id="termsRegister" required="">
-                    <label for="termsRegister">
-                      I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
-                    </label>
-                  </div>
-
-                  <button type="submit" class="auth-btn primary-btn mb-3">
-                    Create Account
-                    <i class="bi bi-arrow-right"></i>
-                  </button>
-
-                  <div class="divider">
-                    <span>or</span>
-                  </div>
-
-                  <button type="button" class="auth-btn social-btn">
-                    <i class="bi bi-google"></i>
-                    Sign up with Google
-                  </button>
-
-                  <div class="switch-form">
-                    <span>Already have an account?</span>
-                    <button type="button" class="switch-btn" data-target="login">Sign in</button>
+                    <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="switch-btn">Create account</a>
                   </div>
                 </form>
               </div>
@@ -968,7 +910,7 @@
         <div class="row gy-4">
           <div class="col-lg-4 col-md-6">
             <div class="footer-widget footer-about">
-              <a href="index.html" class="logo">
+              <a href="{% url 'home' %}" class="logo">
                 <span class="sitename">NiceShop</span>
               </a>
               <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam in nibh vehicula, facilisis magna ut, consectetur lorem. Proin eget tortor risus.</p>
@@ -1102,16 +1044,28 @@
   <div id="preloader"></div>
 
   <!-- Vendor JS Files -->
-  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/php-email-form/validate.js"></script>
-  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
-  <script src="assets/vendor/aos/aos.js"></script>
-  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="assets/vendor/drift-zoom/Drift.min.js"></script>
-  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/php-email-form/validate.js' %}"></script>
+  <script src="{% static 'vendor/swiper/swiper-bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'vendor/glightbox/js/glightbox.min.js' %}"></script>
+  <script src="{% static 'vendor/drift-zoom/Drift.min.js' %}"></script>
+  <script src="{% static 'vendor/purecounter/purecounter_vanilla.js' %}"></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+  <script>
+    document.querySelectorAll('.password-toggle').forEach(function (toggle) {
+      toggle.addEventListener('click', function () {
+        var input = toggle.parentElement.querySelector('input');
+        var icon = toggle.querySelector('i');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.classList.toggle('bi-eye', !show);
+        icon.classList.toggle('bi-eye-slash', show);
+      });
+    });
+  </script>
 
 </body>
 

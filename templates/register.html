@@ -1,16 +1,17 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Register - NiceShop Bootstrap Template</title>
+  <title>Register</title>
   <meta name="description" content="">
   <meta name="keywords" content="">
 
   <!-- Favicons -->
-  <link href="assets/img/favicon.png" rel="icon">
-  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="{% static 'img/favicon.png' %}" rel="icon">
+  <link href="{% static 'img/apple-touch-icon.png' %}" rel="apple-touch-icon">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -18,15 +19,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
 
   <!-- Vendor CSS Files -->
-  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
-  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="assets/vendor/drift-zoom/drift-basic.css" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/aos/aos.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/drift-zoom/drift-basic.css' %}" rel="stylesheet">
 
   <!-- Main CSS File -->
-  <link href="assets/css/main.css" rel="stylesheet">
+  <link href="{% static 'css/main.css' %}" rel="stylesheet">
 
   <!-- =======================================================
   * Template Name: NiceShop
@@ -109,9 +110,9 @@
         <div class="d-flex py-3 align-items-center justify-content-between">
 
           <!-- Logo -->
-          <a href="index.html" class="logo d-flex align-items-center">
+          <a href="{% url 'home' %}" class="logo d-flex align-items-center">
             <!-- Uncomment the line below if you also wish to use an image logo -->
-            <!-- <img src="assets/img/logo.webp" alt=""> -->
+            <!-- <img src="{% static 'img/logo.webp' %}" alt=""> -->
             <h1 class="sitename">NiceShop</h1>
           </a>
 
@@ -141,7 +142,11 @@
               <div class="dropdown-menu">
                 <div class="dropdown-header">
                   <h6>Welcome to <span class="sitename">FashionStore</span></h6>
+                  {% if user.is_authenticated %}
+                  <p class="mb-0">{{ user.get_full_name|default:user.email }}</p>
+                  {% else %}
                   <p class="mb-0">Access account &amp; manage orders</p>
+                  {% endif %}
                 </div>
                 <div class="dropdown-body">
                   <a class="dropdown-item d-flex align-items-center" href="account.html">
@@ -162,8 +167,15 @@
                   </a>
                 </div>
                 <div class="dropdown-footer">
-                  <a href="register.html" class="btn btn-primary w-100 mb-2">Sign In</a>
-                  <a href="login.html" class="btn btn-outline-primary w-100">Register</a>
+                  {% if user.is_authenticated %}
+                  <form action="{% url 'accounts:logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-primary w-100">Sign Out</button>
+                  </form>
+                  {% else %}
+                  <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary w-100 mb-2">Sign In</a>
+                  <a href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-primary w-100">Register</a>
+                  {% endif %}
                 </div>
               </div>
             </div>
@@ -193,7 +205,7 @@
       <div class="container-fluid container-xl position-relative">
         <nav id="navmenu" class="navmenu">
           <ul>
-            <li><a href="index.html">Home</a></li>
+            <li><a href="{% url 'home' %}">Home</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="category.html">Category</a></li>
             <li><a href="product-details.html">Product Details</a></li>
@@ -297,7 +309,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-1.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-1.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Premium Headphones</h5>
@@ -307,7 +319,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-2.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-2.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Smart Watch</h5>
@@ -317,7 +329,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-3.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-3.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Wireless Earbuds</h5>
@@ -327,7 +339,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-4.webp" alt="Featured Product" loading="lazy">
+                          <img src="{% static 'img/product/product-4.webp' %}" alt="Featured Product" loading="lazy">
                         </div>
                         <div class="product-info">
                           <h5>Bluetooth Speaker</h5>
@@ -343,7 +355,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-5.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-5.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -354,7 +366,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-6.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-6.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -365,7 +377,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-7.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-7.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -376,7 +388,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-8.webp" alt="New Arrival" loading="lazy">
+                          <img src="{% static 'img/product/product-8.webp' %}" alt="New Arrival" loading="lazy">
                           <span class="badge-new">New</span>
                         </div>
                         <div class="product-info">
@@ -393,7 +405,7 @@
                     <div class="product-grid">
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-9.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-9.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-30%</span>
                         </div>
                         <div class="product-info">
@@ -404,7 +416,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-10.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-10.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-25%</span>
                         </div>
                         <div class="product-info">
@@ -415,7 +427,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-11.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-11.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-40%</span>
                         </div>
                         <div class="product-info">
@@ -426,7 +438,7 @@
                       </div>
                       <div class="product-card">
                         <div class="product-image">
-                          <img src="assets/img/product/product-12.webp" alt="Sale Product" loading="lazy">
+                          <img src="{% static 'img/product/product-12.webp' %}" alt="Sale Product" loading="lazy">
                           <span class="badge-sale">-20%</span>
                         </div>
                         <div class="product-info">
@@ -621,7 +633,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-f-1.webp" alt="Women's Heels Collection">
+                          <img src="{% static 'img/product/product-f-1.webp' %}" alt="Women's Heels Collection">
                           <div class="featured-content">
                             <h3>Women's<br>Bags<br>Collection</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -689,7 +701,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-m-4.webp" alt="Men's Footwear Collection">
+                          <img src="{% static 'img/product/product-m-4.webp' %}" alt="Men's Footwear Collection">
                           <div class="featured-content">
                             <h3>Men's<br>Footwear<br>Collection</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -757,7 +769,7 @@
                       </div>
                       <div class="featured-section">
                         <div class="featured-image">
-                          <img src="assets/img/product/product-9.webp" alt="Kids' New Arrivals">
+                          <img src="{% static 'img/product/product-9.webp' %}" alt="Kids' New Arrivals">
                           <div class="featured-content">
                             <h3>Kids<br>New<br>Arrivals</h3>
                             <a href="#" class="btn-shop">Shop now</a>
@@ -804,7 +816,7 @@
         <h1 class="mb-2 mb-lg-0">Register</h1>
         <nav class="breadcrumbs">
           <ol>
-            <li><a href="index.html">Home</a></li>
+            <li><a href="{% url 'home' %}">Home</a></li>
             <li class="current">Register</li>
           </ol>
         </nav>
@@ -826,59 +838,56 @@
 
               <div class="row">
                 <div class="col-lg-8 mx-auto">
-                  <form action="register.php" method="post">
+                  {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} py-2" role="alert">{{ message }}</div>
+                    {% endfor %}
+                  {% endif %}
+                  {% if form.non_field_errors %}
+                  <div class="alert alert-danger py-2" role="alert">
+                    {% for error in form.non_field_errors %}{{ error }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+                  </div>
+                  {% endif %}
+
+                  <form action="{% url 'accounts:register' %}" method="post" novalidate>
+                    {% csrf_token %}
+                    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
                     <div class="form-floating mb-3">
-                      <input type="text" class="form-control" id="fullName" name="fullName" placeholder="Full Name" required="" autocomplete="name">
-                      <label for="fullName">Full Name</label>
+                      <input type="text" class="form-control{% if form.full_name.errors %} is-invalid{% endif %}" id="{{ form.full_name.id_for_label }}" name="{{ form.full_name.html_name }}" value="{{ form.full_name.value|default_if_none:'' }}" placeholder="Full Name" required autocomplete="name" autofocus>
+                      <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                      {% for error in form.full_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                     </div>
 
                     <div class="form-floating mb-3">
-                      <input type="email" class="form-control" id="email" name="email" placeholder="Email Address" required="" autocomplete="email">
-                      <label for="email">Email Address</label>
+                      <input type="email" class="form-control{% if form.email.errors %} is-invalid{% endif %}" id="{{ form.email.id_for_label }}" name="{{ form.email.html_name }}" value="{{ form.email.value|default_if_none:'' }}" placeholder="Email Address" required autocomplete="email">
+                      <label for="{{ form.email.id_for_label }}">Email Address</label>
+                      {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                     </div>
 
                     <div class="row mb-3">
                       <div class="col-md-6">
-                        <div class="form-floating">
-                          <input type="password" class="form-control" id="password" name="password" placeholder="Password" required="" minlength="8" autocomplete="new-password">
-                          <label for="password">Password</label>
+                        <div class="form-floating mb-3 mb-md-0">
+                          <input type="password" class="form-control{% if form.password.errors %} is-invalid{% endif %}" id="{{ form.password.id_for_label }}" name="{{ form.password.html_name }}" placeholder="Password" required autocomplete="new-password" minlength="8">
+                          <label for="{{ form.password.id_for_label }}">Password</label>
+                          {% for error in form.password.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                         </div>
                       </div>
                       <div class="col-md-6">
-                        <div class="form-floating">
-                          <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password" required="" minlength="8" autocomplete="new-password">
-                          <label for="confirmPassword">Confirm Password</label>
+                        <div class="form-floating ">
+                          <input type="password" class="form-control{% if form.confirm_password.errors %} is-invalid{% endif %}" id="{{ form.confirm_password.id_for_label }}" name="{{ form.confirm_password.html_name }}" placeholder="Confirm Password" required autocomplete="new-password" minlength="8">
+                          <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+                          {% for error in form.confirm_password.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                         </div>
                       </div>
                     </div>
 
-                    <div class="form-floating mb-4">
-                      <select class="form-select" id="country" name="country" required="">
-                        <option value="" selected="" disabled="">Select your country</option>
-                        <option value="us">United States</option>
-                        <option value="ca">Canada</option>
-                        <option value="uk">United Kingdom</option>
-                        <option value="au">Australia</option>
-                        <option value="de">Germany</option>
-                        <option value="fr">France</option>
-                        <option value="jp">Japan</option>
-                        <option value="other">Other</option>
-                      </select>
-                      <label for="country">Country</label>
-                    </div>
-
                     <div class="form-check mb-4">
-                      <input class="form-check-input" type="checkbox" id="termsCheck" name="termsCheck" required="">
+                      <input class="form-check-input{% if form.terms.errors %} is-invalid{% endif %}" type="checkbox" id="termsCheck" name="{{ form.terms.html_name }}" required{% if form.terms.value %} checked{% endif %}>
                       <label class="form-check-label" for="termsCheck">
                         I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
                       </label>
-                    </div>
-
-                    <div class="form-check mb-4">
-                      <input class="form-check-input" type="checkbox" id="marketingCheck" name="marketingCheck">
-                      <label class="form-check-label" for="marketingCheck">
-                        I would like to receive marketing communications about products, services, and promotions
-                      </label>
+                      {% for error in form.terms.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                     </div>
 
                     <div class="d-grid mb-4">
@@ -886,33 +895,9 @@
                     </div>
 
                     <div class="login-link text-center">
-                      <p>Already have an account? <a href="#">Sign in</a></p>
+                      <p>Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
                     </div>
                   </form>
-                </div>
-              </div>
-
-              <div class="social-login">
-                <div class="row">
-                  <div class="col-lg-8 mx-auto">
-                    <div class="divider">
-                      <span>or sign up with</span>
-                    </div>
-                    <div class="social-buttons">
-                      <a href="#" class="btn btn-social">
-                        <i class="bi bi-google"></i>
-                        <span>Google</span>
-                      </a>
-                      <a href="#" class="btn btn-social">
-                        <i class="bi bi-facebook"></i>
-                        <span>Facebook</span>
-                      </a>
-                      <a href="#" class="btn btn-social">
-                        <i class="bi bi-apple"></i>
-                        <span>Apple</span>
-                      </a>
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -939,7 +924,7 @@
         <div class="row gy-4">
           <div class="col-lg-4 col-md-6">
             <div class="footer-widget footer-about">
-              <a href="index.html" class="logo">
+              <a href="{% url 'home' %}" class="logo">
                 <span class="sitename">NiceShop</span>
               </a>
               <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam in nibh vehicula, facilisis magna ut, consectetur lorem. Proin eget tortor risus.</p>
@@ -1073,16 +1058,16 @@
   <div id="preloader"></div>
 
   <!-- Vendor JS Files -->
-  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="assets/vendor/php-email-form/validate.js"></script>
-  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
-  <script src="assets/vendor/aos/aos.js"></script>
-  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="assets/vendor/drift-zoom/Drift.min.js"></script>
-  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/php-email-form/validate.js' %}"></script>
+  <script src="{% static 'vendor/swiper/swiper-bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/aos/aos.js' %}"></script>
+  <script src="{% static 'vendor/glightbox/js/glightbox.min.js' %}"></script>
+  <script src="{% static 'vendor/drift-zoom/Drift.min.js' %}"></script>
+  <script src="{% static 'vendor/purecounter/purecounter_vanilla.js' %}"></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js"></script>
+  <script src="{% static 'js/main.js' %}"></script>
 
 </body>
 

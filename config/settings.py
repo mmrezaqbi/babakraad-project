@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'shop.apps.ShopConfig',
     'cart.apps.CartConfig',
     'orders.apps.OrdersConfig',
+    'accounts.apps.AccountsConfig',
 ]
 
 MIDDLEWARE = [
@@ -119,6 +120,15 @@ USE_I18N = True
 USE_TZ = True
 
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30   
+
+# Authentication
+AUTHENTICATION_BACKENDS = [
+    'accounts.backends.EmailBackend',              # site login form: email only
+    'django.contrib.auth.backends.ModelBackend',   # admin panel: username
+]
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'home'
+LOGOUT_REDIRECT_URL = 'home'
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
