@@ -1,6 +1,8 @@
-from django.contrib import admin
+from django import forms
+from django.contrib import admin, messages
+from django.forms.models import BaseInlineFormSet
 
-from .models import Category, Color, Product, ProductImage, Size, SizeChartRow
+from .models import Category, Color, Product, ProductImage, ProductVariant, Size, SizeChartRow
 
 
 class ProductImageInline(admin.TabularInline):
@@ -11,6 +13,27 @@ class ProductImageInline(admin.TabularInline):
 class SizeChartRowInline(admin.TabularInline):
     model = SizeChartRow
     extra = 1
+
+
+class VariantInlineFormSet(BaseInlineFormSet):
+    """Reject duplicate size/colour rows typed in the same submission."""
+    def clean(self):
+        super().clean()
+        seen = set()
+        for form in self.forms:
+            if not hasattr(form, "cleaned_data") or form.cleaned_data.get("DELETE") or not form.cleaned_data:
+                continue
+            key = (form.cleaned_data.get("size"), form.cleaned_data.get("color"))
+            if key in seen:
+                raise forms.ValidationError("یک ترکیب سایز و رنگ بیش از یک بار وارد شده است.")
+            seen.add(key)
+
+
+class ProductVariantInline(admin.TabularInline):
+    model = ProductVariant
+    formset = VariantInlineFormSet
+    extra = 1
+    fields = ("color", "size", "stock", "sku", "is_active")
 
 
 @admin.register(Size)
@@ -39,12 +62,13 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("name", "sku", "price", "special_price", "discount_percent", "is_active")
+    list_display = ("name", "sku", "price", "special_price", "discount_percent", "stock_display", "is_active")
     list_filter = ("is_active", "categories", "sizes", "colors")
     search_fields = ("name", "sku", "slug", "focus_keyword")
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("categories", "sizes", "colors")
-    inlines = [ProductImageInline, SizeChartRowInline]
+    inlines = [ProductVariantInline, ProductImageInline, SizeChartRowInline]
+    actions = ["generate_variants"]
     fieldsets = (
         ("اطلاعات اصلی", {"fields": ("name", "price", "is_active")}),
         ("مشخصات پوشاک", {"fields": ("categories", "sizes", "colors", "piece_count", "fabric", "description")}),
@@ -60,3 +84,13 @@ class ProductAdmin(admin.ModelAdmin):
             ),
         }),
     )
+
+    @admin.display(description="موجودی")
+    def stock_display(self, obj):
+        stock = obj.total_stock
+        return "—" if stock is None else stock
+
+    @admin.action(description="ساخت ترکیب‌های رنگ/سایز از روی سایزها و رنگ‌های انتخاب‌شده")
+    def generate_variants(self, request, queryset):
+        created = sum(p.generate_variants() for p in queryset)
+        self.message_user(request, f"{created} ترکیب جدید با موجودی ۰ ساخته شد. موجودی را در صفحه هر محصول وارد کنید.", messages.SUCCESS)

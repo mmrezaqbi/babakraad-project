@@ -8,7 +8,8 @@ from django.core.validators import (
     MinValueValidator,
     RegexValidator,
 )
-from django.db import models
+from django.db import models, transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
@@ -181,8 +182,14 @@ class Product(models.Model):
     )
 
     # --- Clothing attributes --------------------------------------------
-    sizes = models.ManyToManyField(Size, verbose_name="سایزها", blank=True, related_name="products")
-    colors = models.ManyToManyField(Color, verbose_name="رنگ‌ها", blank=True, related_name="products")
+    sizes = models.ManyToManyField(
+        Size, verbose_name="سایزها", blank=True, related_name="products",
+        help_text="اگر پایین صفحه «ترکیب‌های موجودی» تعریف کنید، این فیلد خودکار از روی آن‌ها تنظیم می‌شود.",
+    )
+    colors = models.ManyToManyField(
+        Color, verbose_name="رنگ‌ها", blank=True, related_name="products",
+        help_text="اگر پایین صفحه «ترکیب‌های موجودی» تعریف کنید، این فیلد خودکار از روی آن‌ها تنظیم می‌شود.",
+    )
     piece_count = models.PositiveSmallIntegerField(
         "تعداد تکه", null=True, blank=True, validators=[MinValueValidator(1)],
         help_text="مثلاً ست دو تکه = 2",
@@ -270,6 +277,46 @@ class Product(models.Model):
         if not self.sku:
             self.sku = None  # keep UNIQUE working with many blank SKUs
         super().save(*args, **kwargs)
+
+    # --- Stock (per size/colour variant) -----------------------------------
+    @property
+    def has_variants(self):
+        return self.variants.exists()
+
+    @property
+    def total_stock(self):
+        """Units available across active variants; None when stock isn't tracked."""
+        if not self.has_variants:
+            return None
+        return sum(v.stock for v in self.variants.filter(is_active=True))
+
+    @property
+    def in_stock(self):
+        stock = self.total_stock
+        return True if stock is None else stock > 0
+
+    @property
+    def variants_data(self):
+        """Plain list for templates/JS: [{'size': id, 'color': id, 'stock': n}, ...]."""
+        return [
+            {"size": v.size_id, "color": v.color_id, "stock": v.stock if v.is_active else 0}
+            for v in self.variants.all()
+        ]
+
+    def generate_variants(self, initial_stock=0):
+        """Create every missing size x colour combination (stock 0). Returns how many were created."""
+        sizes = list(self.sizes.all()) or [None]
+        colors = list(self.colors.all()) or [None]
+        if sizes == [None] and colors == [None]:
+            return 0
+        created = 0
+        with transaction.atomic():
+            for size in sizes:
+                for color in colors:
+                    _, was_created = ProductVariant.objects.get_or_create(
+                        product=self, size=size, color=color, defaults={"stock": initial_stock})
+                    created += was_created
+        return created
 
     # --- Pricing ---------------------------------------------------------
     @property
@@ -386,3 +433,64 @@ class SizeChartRow(models.Model):
 
     def __str__(self):
         return f"{self.product.name} - {self.size}"
+
+
+class ProductVariant(models.Model):
+    """One sellable combination (e.g. black / S) with its own stock."""
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="variants")
+    size = models.ForeignKey(Size, verbose_name="سایز", null=True, blank=True, on_delete=models.PROTECT, related_name="variants")
+    color = models.ForeignKey(Color, verbose_name="رنگ", null=True, blank=True, on_delete=models.PROTECT, related_name="variants")
+    stock = models.PositiveIntegerField("موجودی", default=0)
+    sku = models.CharField("SKU ترکیب", max_length=64, unique=True, null=True, blank=True)
+    is_active = models.BooleanField("فعال", default=True)
+
+    class Meta:
+        verbose_name = "ترکیب موجودی"
+        verbose_name_plural = "ترکیب‌های موجودی (رنگ / سایز)"
+        ordering = ["size__order", "size__name", "color__name"]
+        constraints = [
+            models.UniqueConstraint(fields=["product", "size", "color"], name="uniq_variant_size_color",
+                                    condition=Q(size__isnull=False, color__isnull=False)),
+            models.UniqueConstraint(fields=["product", "size"], name="uniq_variant_size_only",
+                                    condition=Q(size__isnull=False, color__isnull=True)),
+            models.UniqueConstraint(fields=["product", "color"], name="uniq_variant_color_only",
+                                    condition=Q(size__isnull=True, color__isnull=False)),
+            models.UniqueConstraint(fields=["product"], name="uniq_variant_plain",
+                                    condition=Q(size__isnull=True, color__isnull=True)),
+        ]
+
+    def __str__(self):
+        parts = [str(x) for x in (self.color, self.size) if x]
+        return f"{self.product.name} - {' / '.join(parts) or 'بدون سایز و رنگ'}"
+
+    def clean(self):
+        if self.product_id:
+            dup = ProductVariant.objects.filter(
+                product_id=self.product_id, size_id=self.size_id, color_id=self.color_id,
+            ).exclude(pk=self.pk)
+            if dup.exists():
+                raise ValidationError("این ترکیب سایز و رنگ قبلاً برای این محصول ثبت شده است.")
+
+    def save(self, *args, **kwargs):
+        if not self.sku:
+            self.sku = None
+        super().save(*args, **kwargs)
+
+
+def sync_product_options(product):
+    """Variants are the source of truth: keep Product.sizes / Product.colors in line with them."""
+    variants = product.variants.all()
+    if not variants.exists():
+        return
+    product.sizes.set(Size.objects.filter(variants__product=product).distinct())
+    product.colors.set(Color.objects.filter(variants__product=product).distinct())
+
+
+from django.db.models.signals import post_delete, post_save  # noqa: E402
+from django.dispatch import receiver  # noqa: E402
+
+
+@receiver([post_save, post_delete], sender=ProductVariant)
+def _sync_options(sender, instance, **kwargs):
+    if Product.objects.filter(pk=instance.product_id).exists():
+        sync_product_options(instance.product)

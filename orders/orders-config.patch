@@ -1,0 +1,43 @@
+diff --git a/config/settings.py b/config/settings.py
+index abc91f8..68f9fea 100644
+--- a/config/settings.py
++++ b/config/settings.py
+@@ -41,6 +41,7 @@ INSTALLED_APPS = [
+     'blog.apps.BlogConfig',
+     'shop.apps.ShopConfig',
+     'cart.apps.CartConfig',
++    'orders.apps.OrdersConfig',
+ ]
+ 
+ MIDDLEWARE = [
+@@ -49,6 +50,7 @@ MIDDLEWARE = [
+     'django.middleware.common.CommonMiddleware',
+     'django.middleware.csrf.CsrfViewMiddleware',
+     'django.contrib.auth.middleware.AuthenticationMiddleware',
++    'orders.middleware.AttributionMiddleware',
+     'django.contrib.messages.middleware.MessageMiddleware',
+     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+     
+@@ -116,6 +118,9 @@ USE_I18N = True
+ 
+ USE_TZ = True
+ 
++# Keep the visitor's traffic-source memory (and cart) for 30 days.
++SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
++
+ 
+ # Static files (CSS, JavaScript, Images)
+ # https://docs.djangoproject.com/en/6.1/howto/static-files/
+diff --git a/config/urls.py b/config/urls.py
+index 80d3f24..6d3fc34 100644
+--- a/config/urls.py
++++ b/config/urls.py
+@@ -23,6 +23,7 @@ urlpatterns = [
+     path('admin/', admin.site.urls),
+     path('' , include('blog.urls')),
+     path('cart/', include('cart.urls')),
++    path('orders/', include('orders.urls')),
+ ]
+ 
+ urlpatterns += static(settings.MEDIA_URL , document_root=settings.MEDIA_ROOT)
+\ No newline at end of file

@@ -1,9 +1,10 @@
 from decimal import Decimal
 
 from django.conf import settings
-from django.db import models
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
+from django.db import models, transaction
 
-from shop.models import Color, Product, Size
+from shop.models import Color, Product, ProductVariant, Size
 
 MAX_QUANTITY_PER_LINE = 10
 
@@ -64,14 +65,20 @@ class Cart(models.Model):
             self.add(line.product, line.size, line.color, line.quantity, clamp=True)
         other.delete()
 
+    @transaction.atomic
     def add(self, product, size=None, color=None, quantity=1, clamp=False):
+        """Add (or increase) a line. Raises ValidationError and leaves no trace if it is invalid."""
         item, created = CartItem.objects.get_or_create(
             cart=self, product=product, size=size, color=color,
             defaults={"quantity": 0},
         )
         new_qty = item.quantity + quantity
-        if clamp:
-            new_qty = min(new_qty, MAX_QUANTITY_PER_LINE)
+        if clamp:  # used when merging carts: take as much as is allowed
+            new_qty = min(new_qty, item.max_allowed())
+            if new_qty < 1:
+                if created:
+                    item.delete()
+                return None
         item.quantity = new_qty
         item.full_clean()
         item.save()
@@ -96,36 +103,85 @@ class CartItem(models.Model):
     def __str__(self):
         return f"{self.product} x{self.quantity}"
 
+    # --- Stock / variants ------------------------------------------------
+    @property
+    def variant(self):
+        """The ProductVariant this line points at, or None (product without variants)."""
+        if not self.product.variants.exists():
+            return None
+        return ProductVariant.objects.filter(
+            product_id=self.product_id, size_id=self.size_id, color_id=self.color_id).first()
+
+    def max_allowed(self):
+        """Largest quantity this line may have right now."""
+        if not self.product.variants.exists():
+            return MAX_QUANTITY_PER_LINE
+        v = self.variant
+        if v is None or not v.is_active:
+            return 0
+        return min(MAX_QUANTITY_PER_LINE, v.stock)
+
     # --- Validation ------------------------------------------------------
     def clean(self):
-        from django.core.exceptions import ValidationError
-
         errors = {}
+        p = self.product
         if not 1 <= self.quantity <= MAX_QUANTITY_PER_LINE:
             errors["quantity"] = f"تعداد باید بین ۱ تا {MAX_QUANTITY_PER_LINE} باشد."
-        p = self.product
-        # A size/color is mandatory when the product offers any; it must be one of them.
-        if p.sizes.exists():
-            if self.size_id is None:
-                errors["size"] = "انتخاب سایز الزامی است."
-            elif not p.sizes.filter(pk=self.size_id).exists():
-                errors["size"] = "این سایز برای محصول موجود نیست."
-        elif self.size_id is not None:
-            errors["size"] = "این محصول سایز ندارد."
-        if p.colors.exists():
-            if self.color_id is None:
-                errors["color"] = "انتخاب رنگ الزامی است."
-            elif not p.colors.filter(pk=self.color_id).exists():
-                errors["color"] = "این رنگ برای محصول موجود نیست."
-        elif self.color_id is not None:
-            errors["color"] = "این محصول رنگ ندارد."
+
+        if p.variants.exists():
+            variants = p.variants.all()
+            if variants.filter(size__isnull=False).exists():
+                if self.size_id is None:
+                    errors["size"] = "انتخاب سایز الزامی است."
+            elif self.size_id is not None:
+                errors["size"] = "این محصول سایز ندارد."
+            if variants.filter(color__isnull=False).exists():
+                if self.color_id is None:
+                    errors["color"] = "انتخاب رنگ الزامی است."
+            elif self.color_id is not None:
+                errors["color"] = "این محصول رنگ ندارد."
+            if not errors:
+                v = self.variant
+                if v is None or not v.is_active:
+                    errors[NON_FIELD_ERRORS] = "این ترکیب سایز و رنگ موجود نیست."
+                elif v.stock <= 0:
+                    errors[NON_FIELD_ERRORS] = "این ترکیب سایز و رنگ ناموجود است."
+                elif self.quantity > v.stock and "quantity" not in errors:
+                    errors["quantity"] = f"فقط {v.stock} عدد از این ترکیب موجود است."
+        else:  # product without stock tracking: size/colour just have to be offered by the product
+            if p.sizes.exists():
+                if self.size_id is None:
+                    errors["size"] = "انتخاب سایز الزامی است."
+                elif not p.sizes.filter(pk=self.size_id).exists():
+                    errors["size"] = "این سایز برای محصول موجود نیست."
+            elif self.size_id is not None:
+                errors["size"] = "این محصول سایز ندارد."
+            if p.colors.exists():
+                if self.color_id is None:
+                    errors["color"] = "انتخاب رنگ الزامی است."
+                elif not p.colors.filter(pk=self.color_id).exists():
+                    errors["color"] = "این رنگ برای محصول موجود نیست."
+            elif self.color_id is not None:
+                errors["color"] = "این محصول رنگ ندارد."
         if errors:
             raise ValidationError(errors)
 
     # --- Pricing ---------------------------------------------------------
     @property
     def is_available(self):
-        return self.product.is_active
+        """Counted in totals: product is active and (if stock-tracked) the variant has stock."""
+        if not self.product.is_active:
+            return False
+        if self.product.variants.exists():
+            v = self.variant
+            return bool(v and v.is_active and v.stock > 0)
+        return True
+
+    @property
+    def exceeds_stock(self):
+        """True when the line asks for more units than are in stock (customer should lower it)."""
+        v = self.variant
+        return bool(v and self.quantity > v.stock)
 
     @property
     def unit_price(self):

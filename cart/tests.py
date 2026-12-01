@@ -84,3 +84,70 @@ class CartTests(TestCase):
 
     def test_cart_page_renders(self):
         self.assertEqual(self.client.get(reverse("cart:detail")).status_code, 200)
+
+class CartStockTests(TestCase):
+    """Per-variant stock: black/S and black/M are tracked separately."""
+
+    def setUp(self):
+        from shop.models import ProductVariant
+        self.s, self.m = Size.objects.create(name="S"), Size.objects.create(name="M")
+        self.black = Color.objects.create(name="مشکی")
+        self.p = Product.objects.create(name="مانتو", price=Decimal("1000"))
+        self.v_s = ProductVariant.objects.create(product=self.p, color=self.black, size=self.s, stock=3)
+        self.v_m = ProductVariant.objects.create(product=self.p, color=self.black, size=self.m, stock=0)
+
+    def add(self, size, qty=1, color=None):
+        return self.client.post(
+            reverse("cart:add", args=[self.p.pk]),
+            {"size": size.pk, "color": (color or self.black).pk, "quantity": qty},
+            headers={"X-Requested-With": "XMLHttpRequest"},
+        )
+
+    def test_in_stock_size_can_be_added_out_of_stock_size_cannot(self):
+        self.assertTrue(self.add(self.s, 2).json()["ok"])
+        r = self.add(self.m, 1)
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("ناموجود", r.json()["message"])
+
+    def test_cannot_exceed_stock_even_across_several_adds(self):
+        self.assertTrue(self.add(self.s, 2).json()["ok"])
+        r = self.add(self.s, 2)  # 2 + 2 > 3
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("3", r.json()["message"])
+        self.assertEqual(Cart.objects.get().items.get().quantity, 2)
+
+    def test_failed_add_leaves_no_empty_line(self):
+        self.add(self.m, 1)                     # out of stock
+        self.client.post(reverse("cart:add", args=[self.p.pk]), {"quantity": 1})  # size missing
+        cart = Cart.objects.first()
+        self.assertTrue(cart is None or cart.items.count() == 0)
+
+    def test_combination_that_does_not_exist_is_rejected(self):
+        white = Color.objects.create(name="سفید")
+        self.assertEqual(self.add(self.s, 1, color=white).status_code, 400)
+
+    def test_line_whose_stock_dropped_to_zero_leaves_the_totals(self):
+        self.add(self.s, 2)
+        self.v_s.stock = 0; self.v_s.save()
+        cart = Cart.objects.get()
+        self.assertEqual((cart.total, cart.total_quantity), (0, 0))
+        item = cart.items.get()
+        self.assertFalse(item.is_available)
+
+    def test_update_quantity_respects_stock(self):
+        self.add(self.s, 1)
+        item = Cart.objects.get().items.get()
+        r = self.client.post(reverse("cart:update", args=[item.pk]), {"quantity": 5},
+                            headers={"X-Requested-With": "XMLHttpRequest"})
+        self.assertEqual(r.status_code, 400)
+        r = self.client.post(reverse("cart:update", args=[item.pk]), {"quantity": 3},
+                             headers={"X-Requested-With": "XMLHttpRequest"})
+        self.assertTrue(r.json()["ok"])
+
+    def test_merge_is_capped_by_stock(self):
+        User = get_user_model()
+        u = User.objects.create_user("ali", password="pw12345!")
+        Cart.objects.create(user=u).add(self.p, self.s, self.black, 2)
+        self.add(self.s, 2)  # guest
+        self.client.login(username="ali", password="pw12345!")
+        self.assertEqual(u.cart.items.get().quantity, 3)  # 2 + 2 capped at stock 3
