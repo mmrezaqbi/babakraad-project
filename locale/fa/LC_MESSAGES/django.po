@@ -349,3 +349,163 @@ msgstr "ثانیه"
 
 msgid "View All Deals"
 msgstr "مشاهدهٔ همهٔ تخفیف‌ها"
+
+# --- accounts: login / register ---
+
+msgid "Login"
+msgstr "ورود"
+
+msgid "Welcome Back"
+msgstr "خوش آمدید"
+
+msgid "Sign in to your account"
+msgstr "وارد حساب کاربری خود شوید"
+
+msgid "Email address"
+msgstr "آدرس ایمیل"
+
+msgid "Password"
+msgstr "رمز عبور"
+
+msgid "Show password"
+msgstr "نمایش رمز عبور"
+
+msgid "Remember me"
+msgstr "مرا به خاطر بسپار"
+
+msgid "Forgot password?"
+msgstr "رمز عبور را فراموش کرده‌اید؟"
+
+msgid "Don't have an account?"
+msgstr "حساب کاربری ندارید؟"
+
+msgid "Create account"
+msgstr "ساخت حساب"
+
+msgid "Create Your Account"
+msgstr "حساب کاربری خود را بسازید"
+
+msgid "Create your account and start shopping with us"
+msgstr "حساب کاربری بسازید و خرید را با ما شروع کنید"
+
+msgid "Full Name"
+msgstr "نام و نام خانوادگی"
+
+msgid "Confirm Password"
+msgstr "تکرار رمز عبور"
+
+msgid "I agree to the <a href=\"#\">Terms of Service</a> and <a href=\"#\">Privacy Policy</a>"
+msgstr "من <a href=\"#\">شرایط استفاده از خدمات</a> و <a href=\"#\">سیاست حریم خصوصی</a> را می‌پذیرم"
+
+msgid "Create Account"
+msgstr "ایجاد حساب"
+
+msgid "Already have an account?"
+msgstr "قبلاً حساب ساخته‌اید؟"
+
+msgid "Email"
+msgstr "ایمیل"
+
+msgid "Enter a valid email address."
+msgstr "یک ایمیل معتبر وارد کنید."
+
+msgid "Incorrect email or password."
+msgstr "ایمیل یا رمز عبور اشتباه است."
+
+msgid "This account is inactive."
+msgstr "این حساب غیرفعال است."
+
+msgid "You must accept the terms to create an account."
+msgstr "برای ساخت حساب باید قوانین را بپذیرید."
+
+msgid "Please enter your name."
+msgstr "نام را وارد کنید."
+
+msgid "An account with this email already exists. Please sign in."
+msgstr "با این ایمیل قبلاً حساب ساخته شده است. وارد شوید."
+
+msgid "The password and its confirmation do not match."
+msgstr "رمز عبور و تکرار آن یکسان نیستند."
+
+msgid "Welcome, %(name)s."
+msgstr "%(name)s عزیز، خوش آمدید."
+
+msgid "Your account has been created successfully."
+msgstr "حساب شما با موفقیت ساخته شد."
+
+msgid "You have been signed out."
+msgstr "از حساب خود خارج شدید."
+
+# --- admin panel ---
+
+msgid "Babak Raad Admin"
+msgstr "پنل مدیریت بابک راد"
+
+msgid "Dashboard"
+msgstr "داشبورد"
+
+msgid "Switch between light and dark theme"
+msgstr "تغییر بین تم روشن و تیره"
+
+msgid "Light"
+msgstr "روشن"
+
+msgid "Dark"
+msgstr "تیره"
+
+msgid "Welcome back, %(name)s"
+msgstr "%(name)s، خوش آمدید"
+
+msgid "Here is what is happening in your store today."
+msgstr "خلاصهٔ آنچه امروز در فروشگاه شما می‌گذرد."
+
+msgid "Add product"
+msgstr "افزودن محصول"
+
+msgid "New order"
+msgstr "سفارش جدید"
+
+msgid "Add article"
+msgstr "افزودن مقاله"
+
+msgid "Total orders"
+msgstr "کل سفارش‌ها"
+
+msgid "Pending orders"
+msgstr "سفارش‌های در انتظار"
+
+msgid "Active products"
+msgstr "محصولات فعال"
+
+msgid "Customers"
+msgstr "مشتریان"
+
+msgid "Orders in the last 14 days"
+msgstr "سفارش‌های ۱۴ روز گذشته"
+
+msgid "Paid revenue"
+msgstr "درآمد پرداخت‌شده"
+
+msgid "No paid orders yet."
+msgstr "هنوز سفارش پرداخت‌شده‌ای وجود ندارد."
+
+msgid "Latest orders"
+msgstr "آخرین سفارش‌ها"
+
+msgid "View all"
+msgstr "مشاهدهٔ همه"
+
+msgid "Order"
+msgstr "سفارش"
+
+msgid "Customer"
+msgstr "مشتری"
+
+msgid "Date"
+msgstr "تاریخ"
+
+msgid "No orders yet."
+msgstr "هنوز سفارشی ثبت نشده است."
+
+msgid "All sections"
+msgstr "همهٔ بخش‌ها"

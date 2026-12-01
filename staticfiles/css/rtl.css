@@ -1,0 +1,42 @@
+/* RTL overrides for NiceShop (loaded by base.html only when the page language is RTL).
+   main.css uses physical properties (left/right/margin-left), so they are mirrored here. */
+
+/* ---- Fonts (Persian / Arabic) ---- */
+:root {
+  --default-font: "Vazirmatn", "Roboto", sans-serif;
+  --heading-font: "Vazirmatn", "Roboto", sans-serif;
+  --nav-font: "Vazirmatn", "Roboto", sans-serif;
+}
+html[dir="rtl"] body,
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3,
+html[dir="rtl"] h4, html[dir="rtl"] h5, html[dir="rtl"] h6,
+html[dir="rtl"] .navmenu a, html[dir="rtl"] .btn {
+  font-family: var(--default-font);
+}
+
+/* ---- Home: promo / category cards ----
+   The image is absolutely positioned at right:0 while the text starts on the right in RTL,
+   so they overlapped. Move the image to the left side. */
+[dir="rtl"] .promo-cards .category-featured .category-image,
+[dir="rtl"] .promo-cards .category-card .category-image {
+  right: auto;
+  left: 0;
+}
+
+/* Arrow icons: spacing on the other side, pointing left, nudging left on hover */
+[dir="rtl"] .promo-cards .category-featured .category-content .btn-shop i,
+[dir="rtl"] .promo-cards .category-card .category-content .card-link i {
+  margin-left: 0;
+  margin-right: 8px;
+  transform: scaleX(-1);
+}
+[dir="rtl"] .promo-cards .category-featured:hover .btn-shop i,
+[dir="rtl"] .promo-cards .category-card:hover .card-link i {
+  transform: scaleX(-1) translateX(5px);
+}
+
+/* Latin-only letter-spacing breaks Arabic/Persian letter joining */
+[dir="rtl"] .promo-cards .category-featured .category-content .category-tag {
+  letter-spacing: 0;
+  text-transform: none;
+}

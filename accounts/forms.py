@@ -1,18 +1,19 @@
 from django import forms
 from django.contrib.auth import authenticate, get_user_model, password_validation
+from django.utils.translation import gettext_lazy as _
 
 User = get_user_model()
 
 
 class LoginForm(forms.Form):
-    email = forms.EmailField(label="ایمیل", max_length=254,
-                             error_messages={"invalid": "یک ایمیل معتبر وارد کنید."})
-    password = forms.CharField(label="رمز عبور", strip=False, widget=forms.PasswordInput)
-    remember = forms.BooleanField(label="مرا به خاطر بسپار", required=False)
+    email = forms.EmailField(label=_("Email"), max_length=254,
+                             error_messages={"invalid": _("Enter a valid email address.")})
+    password = forms.CharField(label=_("Password"), strip=False, widget=forms.PasswordInput)
+    remember = forms.BooleanField(label=_("Remember me"), required=False)
 
     error_messages = {
-        "invalid_login": "ایمیل یا رمز عبور اشتباه است.",
-        "inactive": "این حساب غیرفعال است.",
+        "invalid_login": _("Incorrect email or password."),
+        "inactive": _("This account is inactive."),
     }
 
     def __init__(self, request=None, *args, **kwargs):
@@ -37,34 +38,34 @@ class LoginForm(forms.Form):
 
 
 class RegisterForm(forms.Form):
-    full_name = forms.CharField(label="نام و نام خانوادگی", max_length=150)
-    email = forms.EmailField(label="ایمیل", max_length=254)
-    password = forms.CharField(label="رمز عبور", strip=False, widget=forms.PasswordInput)
-    confirm_password = forms.CharField(label="تکرار رمز عبور", strip=False, widget=forms.PasswordInput)
+    full_name = forms.CharField(label=_("Full Name"), max_length=150)
+    email = forms.EmailField(label=_("Email"), max_length=254)
+    password = forms.CharField(label=_("Password"), strip=False, widget=forms.PasswordInput)
+    confirm_password = forms.CharField(label=_("Confirm Password"), strip=False, widget=forms.PasswordInput)
     terms = forms.BooleanField(
-        label="قوانین", error_messages={"required": "برای ساخت حساب باید قوانین را بپذیرید."},
+        label=_("Terms"), error_messages={"required": _("You must accept the terms to create an account.")},
     )
 
     def clean_full_name(self):
         name = " ".join(self.cleaned_data["full_name"].split())
         if not name:
-            raise forms.ValidationError("نام را وارد کنید.")
+            raise forms.ValidationError(_("Please enter your name."))
         return name
 
     def clean_email(self):
         email = User._default_manager.normalize_email(self.cleaned_data["email"]).lower()
         if User._default_manager.filter(email__iexact=email).exists() or \
                 User._default_manager.filter(**{f"{User.USERNAME_FIELD}__iexact": email}).exists():
-            raise forms.ValidationError("با این ایمیل قبلاً حساب ساخته شده است. وارد شوید.")
+            raise forms.ValidationError(_("An account with this email already exists. Please sign in."))
         return email
 
     def clean(self):
         cleaned = super().clean()
         password, confirm = cleaned.get("password"), cleaned.get("confirm_password")
         if password and confirm and password != confirm:
-            self.add_error("confirm_password", "رمز عبور و تکرار آن یکسان نیستند.")
+            self.add_error("confirm_password", _("The password and its confirmation do not match."))
         elif password:
-            first, _, last = cleaned.get("full_name", "").partition(" ")
+            first, _sep, last = cleaned.get("full_name", "").partition(" ")
             probe = User(username=cleaned.get("email", ""), email=cleaned.get("email", ""),
                          first_name=first, last_name=last)
             try:
@@ -74,7 +75,7 @@ class RegisterForm(forms.Form):
         return cleaned
 
     def save(self):
-        first, _, last = self.cleaned_data["full_name"].partition(" ")
+        first, _sep, last = self.cleaned_data["full_name"].partition(" ")
         email = self.cleaned_data["email"]
         return User.objects.create_user(
             username=email,  # email doubles as the username (max 150 chars, unique)

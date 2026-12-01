@@ -349,3 +349,163 @@ msgstr "ثوانٍ"
 
 msgid "View All Deals"
 msgstr "عرض جميع العروض"
+
+# --- accounts: login / register ---
+
+msgid "Login"
+msgstr "تسجيل الدخول"
+
+msgid "Welcome Back"
+msgstr "مرحباً بعودتك"
+
+msgid "Sign in to your account"
+msgstr "سجّل الدخول إلى حسابك"
+
+msgid "Email address"
+msgstr "عنوان البريد الإلكتروني"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Show password"
+msgstr "إظهار كلمة المرور"
+
+msgid "Remember me"
+msgstr "تذكّرني"
+
+msgid "Forgot password?"
+msgstr "هل نسيت كلمة المرور؟"
+
+msgid "Don't have an account?"
+msgstr "ليس لديك حساب؟"
+
+msgid "Create account"
+msgstr "إنشاء حساب"
+
+msgid "Create Your Account"
+msgstr "أنشئ حسابك"
+
+msgid "Create your account and start shopping with us"
+msgstr "أنشئ حسابك وابدأ التسوق معنا"
+
+msgid "Full Name"
+msgstr "الاسم الكامل"
+
+msgid "Confirm Password"
+msgstr "تأكيد كلمة المرور"
+
+msgid "I agree to the <a href=\"#\">Terms of Service</a> and <a href=\"#\">Privacy Policy</a>"
+msgstr "أوافق على <a href=\"#\">شروط الخدمة</a> و<a href=\"#\">سياسة الخصوصية</a>"
+
+msgid "Create Account"
+msgstr "إنشاء الحساب"
+
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Enter a valid email address."
+msgstr "أدخل بريداً إلكترونياً صالحاً."
+
+msgid "Incorrect email or password."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+
+msgid "This account is inactive."
+msgstr "هذا الحساب غير نشط."
+
+msgid "You must accept the terms to create an account."
+msgstr "يجب قبول الشروط لإنشاء الحساب."
+
+msgid "Please enter your name."
+msgstr "يرجى إدخال اسمك."
+
+msgid "An account with this email already exists. Please sign in."
+msgstr "يوجد حساب بهذا البريد الإلكتروني بالفعل. يرجى تسجيل الدخول."
+
+msgid "The password and its confirmation do not match."
+msgstr "كلمة المرور وتأكيدها غير متطابقتين."
+
+msgid "Welcome, %(name)s."
+msgstr "مرحباً بك، %(name)s."
+
+msgid "Your account has been created successfully."
+msgstr "تم إنشاء حسابك بنجاح."
+
+msgid "You have been signed out."
+msgstr "تم تسجيل خروجك."
+
+# --- admin panel ---
+
+msgid "Babak Raad Admin"
+msgstr "لوحة إدارة بابك راد"
+
+msgid "Dashboard"
+msgstr "لوحة المعلومات"
+
+msgid "Switch between light and dark theme"
+msgstr "التبديل بين السمة الفاتحة والداكنة"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Welcome back, %(name)s"
+msgstr "مرحباً بعودتك، %(name)s"
+
+msgid "Here is what is happening in your store today."
+msgstr "إليك ملخص ما يحدث في متجرك اليوم."
+
+msgid "Add product"
+msgstr "إضافة منتج"
+
+msgid "New order"
+msgstr "طلب جديد"
+
+msgid "Add article"
+msgstr "إضافة مقال"
+
+msgid "Total orders"
+msgstr "إجمالي الطلبات"
+
+msgid "Pending orders"
+msgstr "الطلبات قيد الانتظار"
+
+msgid "Active products"
+msgstr "المنتجات النشطة"
+
+msgid "Customers"
+msgstr "العملاء"
+
+msgid "Orders in the last 14 days"
+msgstr "الطلبات في آخر 14 يوماً"
+
+msgid "Paid revenue"
+msgstr "الإيرادات المدفوعة"
+
+msgid "No paid orders yet."
+msgstr "لا توجد طلبات مدفوعة بعد."
+
+msgid "Latest orders"
+msgstr "أحدث الطلبات"
+
+msgid "View all"
+msgstr "عرض الكل"
+
+msgid "Order"
+msgstr "الطلب"
+
+msgid "Customer"
+msgstr "العميل"
+
+msgid "Date"
+msgstr "التاريخ"
+
+msgid "No orders yet."
+msgstr "لا توجد طلبات بعد."
+
+msgid "All sections"
+msgstr "جميع الأقسام"

@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.shortcuts import redirect, render, resolve_url
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
@@ -35,7 +36,7 @@ def login_view(request):
         login(request, user, backend=BACKEND)  # fires user_logged_in -> guest cart is merged
         if not form.cleaned_data["remember"]:
             request.session.set_expiry(0)  # end the session when the browser closes
-        messages.success(request, f"{user.first_name or user.email} عزیز، خوش آمدید.")
+        messages.success(request, _("Welcome, %(name)s.") % {"name": user.first_name or user.email})
         return redirect(_next_url(request))
 
     return render(request, "login.html", {"form": form, "next": request.GET.get("next", request.POST.get("next", ""))})
@@ -52,7 +53,7 @@ def register_view(request):
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user, backend=BACKEND)
-        messages.success(request, "حساب شما با موفقیت ساخته شد.")
+        messages.success(request, _("Your account has been created successfully."))
         return redirect(_next_url(request))
 
     return render(request, "register.html", {"form": form, "next": request.GET.get("next", request.POST.get("next", ""))})
@@ -61,5 +62,5 @@ def register_view(request):
 @require_POST
 def logout_view(request):
     logout(request)
-    messages.info(request, "از حساب خود خارج شدید.")
+    messages.info(request, _("You have been signed out."))
     return redirect(settings.LOGOUT_REDIRECT_URL)

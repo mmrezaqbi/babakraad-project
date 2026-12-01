@@ -36,7 +36,7 @@ SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000').rstrip('/')
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    'config.apps.BabakAdminConfig',   # django.contrib.admin with the custom dashboard site
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
