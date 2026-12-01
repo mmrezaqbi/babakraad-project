@@ -22,10 +22,11 @@ def _base(start, end, only_paid):
 
 
 def _aggregate(qs, fields):
+    # Amounts in different currencies are never added together: every row has its "currency".
     rows = (
-        qs.values(*fields)
+        qs.values("currency", *fields)
         .annotate(orders=Count("id"), revenue=Sum("total"), avg_order_value=Avg("total"))
-        .order_by("-revenue")
+        .order_by("currency", "-revenue")
     )
     return list(rows)
 

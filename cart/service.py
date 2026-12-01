@@ -1,10 +1,20 @@
 """Request <-> Cart glue. The cart id lives in the session, which survives login."""
+from shop.currency import get_currency
+
 from .models import Cart
 
 SESSION_KEY = "cart_id"
 
 
 def get_cart(request, create=False):
+    """The visitor's cart (or None), priced in the request's currency."""
+    cart = _find_cart(request, create)
+    if cart is not None:
+        cart.currency = get_currency(request)
+    return cart
+
+
+def _find_cart(request, create):
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated:
         if create:

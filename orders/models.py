@@ -8,6 +8,7 @@ from django.db import models, transaction
 from django.db.models import F
 from django.utils import timezone
 
+from shop.currency import BASE_CURRENCY, CURRENCIES
 from shop.models import Product, ProductVariant
 
 
@@ -147,11 +148,15 @@ class Order(models.Model):
     note = models.TextField("توضیحات مشتری", blank=True)
 
     # --- Amounts (snapshot at the time of the order) ----------------------
-    subtotal = models.DecimalField("جمع قیمت اصلی", max_digits=14, decimal_places=2, default=0)
-    discount_total = models.DecimalField("مجموع تخفیف", max_digits=14, decimal_places=2, default=0)
-    shipping_cost = models.DecimalField("هزینه ارسال", max_digits=12, decimal_places=2, default=0,
+    currency = models.CharField(
+        "ارز", max_length=3, default=BASE_CURRENCY, db_index=True,
+        choices=[(code, name) for code, (name, _) in CURRENCIES.items()],
+    )
+    subtotal = models.DecimalField("جمع قیمت اصلی", max_digits=17, decimal_places=3, default=0)
+    discount_total = models.DecimalField("مجموع تخفیف", max_digits=17, decimal_places=3, default=0)
+    shipping_cost = models.DecimalField("هزینه ارسال", max_digits=15, decimal_places=3, default=0,
                                         validators=[MinValueValidator(Decimal("0"))])
-    total = models.DecimalField("مبلغ نهایی", max_digits=14, decimal_places=2, default=0)
+    total = models.DecimalField("مبلغ نهایی", max_digits=17, decimal_places=3, default=0)
 
     # --- Attribution: LAST touch (the visit that led to the order) --------
     source = models.ForeignKey(
@@ -246,8 +251,8 @@ class OrderItem(models.Model):
     sku = models.CharField("SKU", max_length=64, blank=True)
     size_name = models.CharField("سایز", max_length=20, blank=True)
     color_name = models.CharField("رنگ", max_length=50, blank=True)
-    unit_price = models.DecimalField("قیمت واحد پرداختی", max_digits=12, decimal_places=2, blank=True, null=True)
-    original_unit_price = models.DecimalField("قیمت واحد اصلی", max_digits=12, decimal_places=2, blank=True, null=True)
+    unit_price = models.DecimalField("قیمت واحد پرداختی", max_digits=15, decimal_places=3, blank=True, null=True)
+    original_unit_price = models.DecimalField("قیمت واحد اصلی", max_digits=15, decimal_places=3, blank=True, null=True)
     quantity = models.PositiveSmallIntegerField("تعداد", default=1, validators=[MinValueValidator(1)])
 
     class Meta:
@@ -260,6 +265,11 @@ class OrderItem(models.Model):
     def clean(self):
         if self._state.adding and self.variant_id and self.variant.stock < self.quantity:
             raise ValidationError({"quantity": f"موجودی «{self.variant}» فقط {self.variant.stock} عدد است."})
+        product = self.product or (self.variant.product if self.variant_id else None)
+        order = getattr(self, "order", None)
+        currency = order.currency if order else BASE_CURRENCY
+        if product and self.unit_price is None and product.price_in(currency) is None:
+            raise ValidationError("این محصول در ارز سفارش قیمت ندارد؛ قیمت واحد را دستی وارد کنید.")
 
     def save(self, *args, **kwargs):
         # Manual (admin) orders: fill the snapshot from the chosen variant/product.
@@ -273,10 +283,15 @@ class OrderItem(models.Model):
             p = self.product
             self.product_name = self.product_name or p.name
             self.sku = self.sku or (p.sku or "")
-            if self.unit_price is None:
-                self.unit_price = p.final_price
-            if self.original_unit_price is None:
-                self.original_unit_price = p.price
+            if self.unit_price is None or self.original_unit_price is None:
+                prices = p.price_in(self.order.currency)
+                if prices is None and self.unit_price is None:
+                    raise ValidationError("این محصول در ارز سفارش قیمت ندارد.")
+                if prices is not None:
+                    if self.original_unit_price is None:
+                        self.original_unit_price = prices[0]
+                    if self.unit_price is None:
+                        self.unit_price = prices[1]
         if self.unit_price is None:
             self.unit_price = Decimal("0")
         if self.original_unit_price is None:

@@ -12606,3 +12606,21 @@ section,
     justify-content: center;
   }
 }
+/*--------------------------------------------------------------
+# Narrow phones: keep logo and header actions (incl. language) on one line
+--------------------------------------------------------------*/
+@media (max-width: 400px) {
+  .header .main-header .logo .sitename {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+
+  .header .main-header .header-actions {
+    gap: 4px;
+  }
+
+  .header .main-header .header-actions .header-action-btn {
+    flex-shrink: 0;
+    padding: 4px;
+  }
+}

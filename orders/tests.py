@@ -1,15 +1,17 @@
 from datetime import date
 from decimal import Decimal
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from cart.models import Cart
 from orders import reports
 from orders.attribution import resolve
 from orders.models import Order, TrafficSource
-from shop.models import Color, Product, Size
+from shop.models import Color, Product, ProductPrice, Size
 
 BROWSER = {"Accept": "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5.0 (Windows NT 10.0)"}
 
@@ -148,7 +150,7 @@ class AttributionFlowTests(TestCase):
         order = Order.objects.get()
         self.assertEqual(self.client_class().get(reverse("orders:confirmation", args=[order.token])).status_code, 200)
         self.assertEqual(self.client.get(reverse("orders:confirmation", args=["wrong"])).status_code, 404)
-        self.assertEqual(self.client.get(f"/orders/{order.number}/confirmation/").status_code, 404)
+        self.assertEqual(self.client.get(f"/fa/orders/{order.number}/confirmation/").status_code, 404)
 
     def test_logged_in_order_is_linked_to_user(self):
         u = get_user_model().objects.create_user("ali", password="pw12345!")
@@ -205,7 +207,7 @@ class AdminManualOrderTests(TestCase):
         data = {
             "first_name": "x", "last_name": "y", "phone": "09120000001", "country": "IR", "province": "p",
             "city": "c", "address": "z", "status": "pending", "payment_status": "unpaid",
-            "payment_method": "cash_on_delivery", "shipping_cost": "0", "source": src.pk,
+            "payment_method": "cash_on_delivery", "shipping_cost": "0", "source": src.pk, "currency": "IRT",
             "items-TOTAL_FORMS": "1", "items-INITIAL_FORMS": "0", "items-MIN_NUM_FORMS": "0",
             "items-MAX_NUM_FORMS": "1000", "items-0-product": p.pk, "items-0-quantity": "3",
         }
@@ -291,7 +293,7 @@ class StockOrderTests(TestCase):
             return self.client.post("/admin/orders/order/add/", {
                 "first_name": "x", "last_name": "y", "phone": "09120000001", "country": "IR", "province": "p",
                 "city": "c", "address": "z", "status": "pending", "payment_status": "unpaid",
-                "payment_method": "cash_on_delivery", "shipping_cost": "0",
+                "payment_method": "cash_on_delivery", "shipping_cost": "0", "currency": "IRT",
                 "source": TrafficSource.objects.get(key="phone").pk,
                 "items-TOTAL_FORMS": "1", "items-INITIAL_FORMS": "0", "items-MIN_NUM_FORMS": "0",
                 "items-MAX_NUM_FORMS": "1000", "items-0-variant": self.v_m.pk, "items-0-product": self.p.pk,
@@ -303,3 +305,53 @@ class StockOrderTests(TestCase):
         self.assertEqual(self.stock(self.v_m), 0)
         o = Order.objects.get()
         self.assertEqual((o.items.get().size_name, o.items.get().color_name), ("M", "مشکی"))
+
+
+class CurrencyOrderTests(TestCase):
+    def setUp(self):
+        # Requests to /en/ or /ar/ leave that language active; don't leak it into later tests.
+        self.addCleanup(translation.activate, settings.LANGUAGE_CODE)
+        self.p = Product.objects.create(name="شال", price=Decimal("1000000"), discount_percent=10)
+
+    def price(self, currency, amount):
+        ProductPrice.objects.create(product=self.p, currency=currency, price=Decimal(amount))
+
+    def add(self, lang):
+        return self.client.post(f"/{lang}/cart/add/{self.p.pk}/", {"quantity": 2},
+                                headers={"X-Requested-With": "XMLHttpRequest"})
+
+    def test_english_order_is_in_dollars(self):
+        self.price("USD", "20.00")
+        self.assertEqual(Decimal(self.add("en").json()["total"]), Decimal("36"))
+        self.assertContains(self.client.get("/en/cart/"), "36.00 USD")
+        self.assertContains(self.client.get("/en/orders/checkout/"), 'name="currency" value="USD"')
+        r = self.client.post("/en/orders/checkout/", {**CUSTOMER, "currency": "USD"})
+        order = Order.objects.get()
+        self.assertEqual((order.currency, order.total), ("USD", Decimal("36")))
+        self.assertContains(self.client.get(r.url), "36.00 USD")
+
+    def test_arabic_visitor_picks_a_currency(self):
+        self.price("OMR", "5.000")
+        self.price("KWD", "4.000")
+        self.assertEqual(self.add("ar").json()["currency"], "OMR")
+        self.client.post("/currency/", {"currency": "KWD", "next": "/ar/cart/"})
+        self.assertContains(self.client.get("/ar/cart/"), "7.200")
+        self.client.post("/ar/orders/checkout/", {**CUSTOMER, "currency": "KWD"})
+        self.assertEqual(Order.objects.get().currency, "KWD")
+
+    def test_product_without_a_price_in_the_currency_cannot_be_bought(self):
+        self.assertEqual(self.add("en").status_code, 400)
+        self.add("fa")
+        self.assertRedirects(self.client.get("/en/orders/checkout/"), "/en/cart/", fetch_redirect_response=False)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_currency_change_before_submit_does_not_place_the_order(self):
+        self.price("USD", "20.00")
+        self.add("en")
+        r = self.client.post("/en/orders/checkout/", {**CUSTOMER, "currency": "IRT"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_currency_switch_rejects_external_redirect(self):
+        r = self.client.post("/currency/", {"currency": "KWD", "next": "https://evil.com/"})
+        self.assertRedirects(r, "/", fetch_redirect_response=False)

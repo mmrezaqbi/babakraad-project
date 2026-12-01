@@ -5,7 +5,8 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from .models import Color, Product, ProductVariant, Size
+from .currency import choose_currency
+from .models import Color, Product, ProductPrice, ProductVariant, Size
 
 
 class VariantTests(TestCase):
@@ -69,3 +70,37 @@ class VariantTests(TestCase):
         r = self.client.post("/admin/shop/product/", {"action": "generate_variants", "_selected_action": [self.p.pk]})
         self.assertEqual(r.status_code, 302)
         self.assertEqual(self.p.variants.count(), 1)
+
+
+class CurrencyTests(TestCase):
+    def setUp(self):
+        self.p = Product.objects.create(name="شال", price=Decimal("1000000"), discount_percent=15)
+
+    def test_each_language_offers_its_own_currencies(self):
+        self.assertEqual(choose_currency("fa"), "IRT")
+        self.assertEqual(choose_currency("en", "KWD"), "USD")
+        self.assertEqual(choose_currency("ar"), "OMR")
+        self.assertEqual(choose_currency("ar", "IQD"), "IQD")
+
+    def test_toman_price_comes_from_the_product(self):
+        self.assertEqual(self.p.price_in("IRT"), (Decimal("1000000"), Decimal("850000")))
+
+    def test_missing_currency_price_is_none(self):
+        self.assertIsNone(self.p.price_in("USD"))
+
+    def test_discount_is_rounded_to_the_currency(self):
+        ProductPrice.objects.create(product=self.p, currency="KWD", price=Decimal("3.999"))
+        ProductPrice.objects.create(product=self.p, currency="USD", price=Decimal("12.99"))
+        self.assertEqual(self.p.price_in("KWD")[1], Decimal("3.399"))
+        self.assertEqual(self.p.price_in("USD")[1], Decimal("11.04"))
+
+    def test_special_price_wins_over_percent(self):
+        ProductPrice.objects.create(product=self.p, currency="OMR", price=Decimal("5"), special_price=Decimal("4"))
+        self.assertEqual(self.p.price_in("OMR"), (Decimal("5"), Decimal("4")))
+
+    def test_too_many_decimals_and_duplicates_are_rejected(self):
+        with self.assertRaises(ValidationError):
+            ProductPrice(product=self.p, currency="USD", price=Decimal("1.999")).full_clean()
+        ProductPrice.objects.create(product=self.p, currency="USD", price=Decimal("1"))
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ProductPrice.objects.create(product=self.p, currency="USD", price=Decimal("2"))

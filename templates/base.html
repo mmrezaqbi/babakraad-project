@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n seo_tags %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as IS_RTL %}
 <!DOCTYPE html>
@@ -11,6 +11,18 @@
   <meta name="description" content="{% block meta_description %}{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}{% endblock %}">
   {% block extra_meta %}{% endblock %}
+
+  <!-- Canonical & language alternates (pages that must not be indexed can empty this block) -->
+  {% block seo_links %}
+  {% if request.resolver_match %}
+  <link rel="canonical" href="{% abs_url_for_lang LANGUAGE_CODE %}">
+  {% get_available_languages as LANGS %}
+  {% for code, name in LANGS %}
+  <link rel="alternate" hreflang="{{ code }}" href="{% abs_url_for_lang code %}">
+  {% endfor %}
+  <link rel="alternate" hreflang="x-default" href="{% abs_url_for_lang 'fa' %}">
+  {% endif %}
+  {% endblock %}
 
   <!-- Favicons -->
   <link href="{% static 'img/favicon.png' %}" rel="icon">

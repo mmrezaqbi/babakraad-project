@@ -32,7 +32,12 @@ def create_order(cart, data, request=None):
     Turn a cart into an order: re-validate every line, reserve stock, snapshot names and
     prices, attach the visitor's traffic source, then empty the cart. All or nothing.
     """
-    lines = [line for line in cart.lines() if line.is_available]
+    all_lines = list(cart.lines())
+    for line in all_lines:
+        if line.product.is_active and not line.has_price:
+            # Never drop an item silently just because it has no price in this currency.
+            raise OrderError(f"«{line.product.name}» در ارز انتخابی قیمت ندارد. آن را حذف یا ارز را عوض کنید.")
+    lines = [line for line in all_lines if line.is_available]
     if not lines:
         raise EmptyCartError("سبد خرید خالی است یا محصولات آن دیگر در دسترس نیستند.")
     for line in lines:
@@ -51,7 +56,7 @@ def create_order(cart, data, request=None):
         if not reserved:
             raise OutOfStockError(f"موجودی «{line.product.name}» ({variant.size or ''} {variant.color or ''}) کافی نیست.")
 
-    order = Order(**data, created_via=Order.CreatedVia.WEBSITE)
+    order = Order(**data, created_via=Order.CreatedVia.WEBSITE, currency=cart.currency)
     if request is not None:
         if request.user.is_authenticated:
             order.user = request.user

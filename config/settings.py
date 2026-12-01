@@ -28,6 +28,10 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# آدرس کامل سایت برای canonical ،hreflang و robots.txt (بدون / انتهایی).
+# روی سرور متغیر محیطی SITE_URL را تنظیم کن، مثلاً https://example.com
+SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000').rstrip('/')
+
 
 # Application definition
 
@@ -72,6 +76,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'cart.context_processors.cart',
+                'shop.context_processors.currency',
                 'blog.context_processors.language_popup',
             ],
         },

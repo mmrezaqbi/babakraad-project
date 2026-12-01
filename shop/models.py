@@ -15,6 +15,8 @@ from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 
+from .currency import BASE_CURRENCY, FOREIGN_CURRENCY_CHOICES, fits_precision, quantize
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -324,6 +326,11 @@ class Product(models.Model):
         """True when a discount/special price exists and we're inside its window."""
         if self.special_price is None and not self.discount_percent:
             return False
+        return self.in_sale_window
+
+    @property
+    def in_sale_window(self):
+        """True when now is between the (optional) start and end of the sale."""
         now = timezone.now()
         if self.sale_starts_at and now < self.sale_starts_at:
             return False
@@ -350,6 +357,26 @@ class Product(models.Model):
         if not self.is_sale_active or not self.price:
             return 0
         return int((self.discount_amount / self.price * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+    # --- Prices per currency ---------------------------------------------
+    def price_in(self, currency):
+        """
+        (regular price, price to pay) in `currency`, or None when the product has no price
+        in it. The discount percent and sale window apply to every currency; a special
+        price is entered separately for each one.
+        """
+        if currency == BASE_CURRENCY:
+            return self.price, self.final_price
+        row = next((r for r in self.currency_prices.all() if r.currency == currency), None)
+        if row is None:
+            return None
+        final = row.price
+        if self.in_sale_window:
+            if row.special_price is not None:
+                final = row.special_price
+            elif self.discount_percent:
+                final = quantize(row.price * (Decimal(100) - self.discount_percent) / Decimal(100), currency)
+        return row.price, final
 
     # --- Description rendering -------------------------------------------
     @property
@@ -395,6 +422,42 @@ class Product(models.Model):
                 seen.add(t)
                 out.append(t)
         return ", ".join(out)
+
+
+class ProductPrice(models.Model):
+    """Hand-entered price of a product in a currency other than Toman."""
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="currency_prices")
+    currency = models.CharField("ارز", max_length=3, choices=FOREIGN_CURRENCY_CHOICES)
+    price = models.DecimalField(
+        "قیمت", max_digits=12, decimal_places=3, validators=[MinValueValidator(Decimal("0"))],
+    )
+    special_price = models.DecimalField(
+        "قیمت ویژه", max_digits=12, decimal_places=3, null=True, blank=True,
+        validators=[MinValueValidator(Decimal("0"))],
+    )
+
+    class Meta:
+        ordering = ["currency"]
+        verbose_name = "قیمت ارزی"
+        verbose_name_plural = "قیمت‌های ارزی"
+        constraints = [
+            models.UniqueConstraint(fields=["product", "currency"], name="uniq_price_per_currency"),
+        ]
+
+    def __str__(self):
+        return f"{self.product.name} - {self.currency}"
+
+    def clean(self):
+        errors = {}
+        if self.currency in dict(FOREIGN_CURRENCY_CHOICES):
+            for field in ("price", "special_price"):
+                value = getattr(self, field)
+                if value is not None and not fits_precision(value, self.currency):
+                    errors[field] = "تعداد رقم اعشار برای این ارز بیش از حد مجاز است."
+        if self.price is not None and self.special_price is not None and self.special_price >= self.price:
+            errors["special_price"] = "قیمت ویژه باید کمتر از قیمت اصلی باشد."
+        if errors:
+            raise ValidationError(errors)
 
 
 class ProductImage(models.Model):

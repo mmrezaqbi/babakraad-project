@@ -10,13 +10,18 @@ from .services import OrderError, create_order
 
 def checkout(request):
     cart = get_cart(request)
+    if cart is not None and any(l.product.is_active and not l.has_price for l in cart.lines()):
+        messages.error(request, "بعضی کالاها در ارز انتخابی قیمت ندارند.")
+        return redirect("cart:detail")
     if cart is None or not cart.available_lines:
         messages.error(request, "سبد خرید شما خالی است.")
         return redirect("cart:detail")
 
     if request.method == "POST":
         form = CheckoutForm(request.POST)
-        if form.is_valid():
+        if request.POST.get("currency", cart.currency) != cart.currency:
+            messages.error(request, "ارز سفارش تغییر کرده است. مبلغ جدید را بررسی و دوباره ثبت کنید.")
+        elif form.is_valid():
             try:
                 order = create_order(cart, form.cleaned_data, request)
             except OrderError as exc:

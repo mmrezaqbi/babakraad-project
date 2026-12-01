@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
@@ -5,6 +7,10 @@ from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse
 from django.urls import include, path
+from django.utils import translation
+from django.views.i18n import set_language
+
+from shop.views import set_currency
 
 from .sitemaps import StaticViewSitemap
 
@@ -13,14 +19,26 @@ def robots_txt(request):
     lines = [
         "User-agent: *",
         "Disallow: /admin/",
-        f"Sitemap: {settings.SITE_URL}/sitemap.xml",
+        f"Sitemap: {settings.SITE_URL.rstrip('/')}/sitemap.xml",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain")
 
 
+def switch_language(request):
+    """
+    set_language ی جنگو فقط وقتی آدرس را ترجمه می‌کند که زبان فعال با پیشوند آدرس یکی باشد
+    (تیکت‌های #28567 و #37086). پس اول زبانِ خودِ آدرس next را فعال می‌کنیم.
+    """
+    next_path = urlsplit(request.POST.get("next", "")).path
+    source = translation.get_language_from_path(next_path) or settings.LANGUAGE_CODE
+    with translation.override(source):
+        return set_language(request)
+
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('i18n/', include('django.conf.urls.i18n')),   # set_language
+    path('i18n/setlang/', switch_language, name='set_language'),
+    path('currency/', set_currency, name='set_currency'),
     path('robots.txt', robots_txt),
     path('sitemap.xml', sitemap, {'sitemaps': {'static': StaticViewSitemap}},
          name='django.contrib.sitemaps.views.sitemap'),

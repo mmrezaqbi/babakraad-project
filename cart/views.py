@@ -1,6 +1,8 @@
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from shop.models import Color, Product, Size
@@ -19,13 +21,20 @@ def _summary(cart):
         "subtotal": str(cart.subtotal) if cart else "0",
         "discount": str(cart.discount_total) if cart else "0",
         "total": str(cart.total) if cart else "0",
+        "currency": cart.currency if cart else None,
     }
 
 
 def _respond(request, ok, message, cart, status=200):
     if _wants_json(request):
         return JsonResponse({"ok": ok, "message": message, **_summary(cart)}, status=status if not ok else 200)
-    return redirect(request.POST.get("next") or "cart:detail")
+    if not ok:
+        messages.error(request, message)
+    target = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()},
+                                           require_https=request.is_secure()):
+        target = "cart:detail"
+    return redirect(target)
 
 
 def _error_text(exc):
@@ -60,6 +69,7 @@ def cart_update(request, item_id):
     item = get_object_or_404(CartItem, pk=item_id, cart=cart) if cart else None
     if item is None:
         return _respond(request, False, "آیتم پیدا نشد.", cart, status=404)
+    item.cart = cart  # validate in the request's currency
     try:
         item.quantity = int(request.POST.get("quantity", item.quantity))
         if item.quantity <= 0:

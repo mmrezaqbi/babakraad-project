@@ -2,7 +2,14 @@ from django import forms
 from django.contrib import admin, messages
 from django.forms.models import BaseInlineFormSet
 
-from .models import Category, Color, Product, ProductImage, ProductVariant, Size, SizeChartRow
+from .currency import FOREIGN_CURRENCY_CHOICES
+from .models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Size, SizeChartRow
+
+
+class ProductPriceInline(admin.TabularInline):
+    model = ProductPrice
+    extra = 0
+    max_num = len(FOREIGN_CURRENCY_CHOICES)
 
 
 class ProductImageInline(admin.TabularInline):
@@ -67,7 +74,7 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ("name", "sku", "slug", "focus_keyword")
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("categories", "sizes", "colors")
-    inlines = [ProductVariantInline, ProductImageInline, SizeChartRowInline]
+    inlines = [ProductPriceInline, ProductVariantInline, ProductImageInline, SizeChartRowInline]
     actions = ["generate_variants"]
     fieldsets = (
         ("اطلاعات اصلی", {"fields": ("name", "price", "is_active")}),

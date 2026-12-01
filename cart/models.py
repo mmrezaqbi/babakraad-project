@@ -4,6 +4,7 @@ from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models, transaction
 
+from shop.currency import BASE_CURRENCY
 from shop.models import Color, Product, ProductVariant, Size
 
 MAX_QUANTITY_PER_LINE = 10
@@ -11,6 +12,10 @@ MAX_QUANTITY_PER_LINE = 10
 
 class Cart(models.Model):
     """One cart per visitor (anonymous, tracked via session) or per user."""
+
+    # Not stored: the currency totals are computed in. cart.service.get_cart sets it per request.
+    currency = BASE_CURRENCY
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, verbose_name="کاربر", null=True, blank=True,
         on_delete=models.CASCADE, related_name="cart",
@@ -27,7 +32,8 @@ class Cart(models.Model):
 
     # --- Queries ---------------------------------------------------------
     def lines(self):
-        return self.items.select_related("product", "size", "color").order_by("id")
+        return (self.items.select_related("product", "size", "color")
+                .prefetch_related("product__currency_prices").order_by("id"))
 
     @property
     def available_lines(self):
@@ -72,6 +78,7 @@ class Cart(models.Model):
             cart=self, product=product, size=size, color=color,
             defaults={"quantity": 0},
         )
+        item.cart = self  # validate in this cart's currency
         new_qty = item.quantity + quantity
         if clamp:  # used when merging carts: take as much as is allowed
             new_qty = min(new_qty, item.max_allowed())
@@ -163,14 +170,16 @@ class CartItem(models.Model):
                     errors["color"] = "این رنگ برای محصول موجود نیست."
             elif self.color_id is not None:
                 errors["color"] = "این محصول رنگ ندارد."
+        if not errors and not self.has_price:
+            errors[NON_FIELD_ERRORS] = "این محصول در ارز انتخابی قیمت ندارد."
         if errors:
             raise ValidationError(errors)
 
     # --- Pricing ---------------------------------------------------------
     @property
     def is_available(self):
-        """Counted in totals: product is active and (if stock-tracked) the variant has stock."""
-        if not self.product.is_active:
+        """Counted in totals: active, priced in the cart's currency and (if tracked) in stock."""
+        if not self.product.is_active or not self.has_price:
             return False
         if self.product.variants.exists():
             v = self.variant
@@ -184,12 +193,22 @@ class CartItem(models.Model):
         return bool(v and self.quantity > v.stock)
 
     @property
+    def _prices(self):
+        return self.product.price_in(self.cart.currency)
+
+    @property
+    def has_price(self):
+        return self._prices is not None
+
+    @property
     def unit_price(self):
-        return self.product.final_price
+        prices = self._prices
+        return prices[1] if prices else Decimal("0")
 
     @property
     def unit_original_price(self):
-        return self.product.price
+        prices = self._prices
+        return prices[0] if prices else Decimal("0")
 
     @property
     def line_total(self):

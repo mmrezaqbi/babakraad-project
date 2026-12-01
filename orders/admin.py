@@ -45,8 +45,8 @@ ATTRIBUTION_FIELDS = (
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ("number", "full_name", "phone", "total", "status", "payment_status", "source", "channel", "created_at")
-    list_filter = ("status", "payment_status", "payment_method", "channel", "source", "first_channel", "created_via", "created_at")
+    list_display = ("number", "full_name", "phone", "total", "currency", "status", "payment_status", "source", "channel", "created_at")
+    list_filter = ("currency", "status", "payment_status", "payment_method", "channel", "source", "first_channel", "created_via", "created_at")
     search_fields = ("number", "first_name", "last_name", "phone", "email", "campaign")
     date_hierarchy = "created_at"
     inlines = [OrderItemInline]
@@ -54,7 +54,7 @@ class OrderAdmin(admin.ModelAdmin):
     fieldsets = (
         ("سفارش", {"fields": ("number", "created_via", "user", "status", "payment_status", "payment_method", "paid_at")}),
         ("مشتری و ارسال", {"fields": ("first_name", "last_name", "phone", "email", "country", "province", "city", "address", "address_line2", "postal_code", "note")}),
-        ("مبالغ", {"fields": ("subtotal", "discount_total", "shipping_cost", "total")}),
+        ("مبالغ", {"fields": ("currency", "subtotal", "discount_total", "shipping_cost", "total")}),
         ("منبع ورود (آخرین تماس)", {"fields": ("source",) + ATTRIBUTION_FIELDS[:10]}),
         ("منبع ورود (اولین تماس)", {"fields": ATTRIBUTION_FIELDS[10:]}),
     )
@@ -66,8 +66,9 @@ class OrderAdmin(admin.ModelAdmin):
         if obj is None:  # manual order: admin may set the source by hand
             return always + ["created_via", "subtotal", "discount_total", "total"]
         if obj.created_via == Order.CreatedVia.WEBSITE:
-            return always + ["created_via", "source", "subtotal", "discount_total", "total", *ATTRIBUTION_FIELDS]
-        return always + ["created_via", "subtotal", "discount_total", "total"]
+            return always + ["created_via", "currency", "source", "subtotal", "discount_total", "total", *ATTRIBUTION_FIELDS]
+        # the currency is fixed once the order exists: its line prices are in it
+        return always + ["created_via", "currency", "subtotal", "discount_total", "total"]
 
     def save_model(self, request, obj, form, change):
         if not change:

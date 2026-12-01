@@ -37,22 +37,14 @@
         </div>
 
         <div class="col-lg-4 d-none d-lg-block">
-          <div class="d-flex justify-content-end">
+          <div class="d-flex justify-content-end align-items-center gap-3">
+            {% include "partials/currency_form.html" %}
             {% get_current_language as LANGUAGE_CODE %}
             <div class="top-bar-item dropdown">
               <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
                 <i class="bi bi-translate me-2"></i>{{ LANGUAGE_CODE|upper }}
               </a>
-              <form action="{% url 'set_language' %}" method="post" class="dropdown-menu">
-                {% csrf_token %}
-                <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                {% get_available_languages as LANGS %}
-                {% for code, name in LANGS %}
-                  <button type="submit" name="language" value="{{ code }}" class="dropdown-item" lang="{{ code }}">
-                    {% if code == LANGUAGE_CODE %}<i class="bi bi-check2 me-2"></i>{% endif %}{{ name }}
-                  </button>
-                {% endfor %}
-              </form>
+              {% include "partials/language_form.html" %}
             </div>
           </div>
         </div>
@@ -88,6 +80,14 @@
           <button class="header-action-btn mobile-search-toggle d-xl-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false" aria-controls="mobileSearch">
             <i class="bi bi-search"></i>
           </button>
+
+          <!-- Language (below lg the top-bar switcher is hidden) -->
+          <div class="dropdown d-lg-none mobile-language">
+            <button class="header-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Language">
+              <i class="bi bi-translate"></i>
+            </button>
+            {% include "partials/language_form.html" %}
+          </div>
 
           <!-- Account -->
           <div class="dropdown account-dropdown">
