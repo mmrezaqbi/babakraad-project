@@ -8,9 +8,9 @@
         <div class="col-lg-4 d-none d-lg-flex">
           <div class="top-bar-item">
             <i class="bi bi-telephone-fill me-2"></i>
-            <span>Need help? Call us: </span>
+            <span>{% trans 'Need help? Call us:' %}</span>
             {# TODO: replace with the real phone number #}
-            <a href="tel:+1234567890">+1 (234) 567-890</a>
+            <a href="tel:+1234567890" dir="ltr">+1 (234) 567-890</a>
           </div>
         </div>
 
@@ -29,9 +29,10 @@
               }
             </script>
             <div class="swiper-wrapper">
-              <div class="swiper-slide">🚚 Free shipping on orders over $50</div>
-              <div class="swiper-slide">💰 30 days money back guarantee.</div>
-              <div class="swiper-slide">🎁 20% off on your first order</div>
+              {# TODO: placeholder offers (amounts are in dollars; review per currency) #}
+              <div class="swiper-slide">🚚 {% trans 'Free shipping on orders over $50' %}</div>
+              <div class="swiper-slide">💰 {% trans '30 days money back guarantee.' %}</div>
+              <div class="swiper-slide">🎁 {% trans '20 percent off on your first order' %}</div>
             </div>
           </div>
         </div>
@@ -66,8 +67,8 @@
         {# TODO: no search view exists yet, so this form does nothing #}
         <form class="search-form desktop-search-form">
           <div class="input-group">
-            <input type="text" class="form-control" placeholder="Search for products">
-            <button class="btn" type="submit">
+            <input type="text" class="form-control" placeholder="{% trans 'Search for products' %}" aria-label="{% trans 'Search for products' %}">
+            <button class="btn" type="submit" aria-label="{% trans 'Search' %}">
               <i class="bi bi-search"></i>
             </button>
           </div>
@@ -77,13 +78,13 @@
         <div class="header-actions d-flex align-items-center justify-content-end">
 
           <!-- Mobile Search Toggle -->
-          <button class="header-action-btn mobile-search-toggle d-xl-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false" aria-controls="mobileSearch">
+          <button class="header-action-btn mobile-search-toggle d-xl-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false" aria-controls="mobileSearch" aria-label="{% trans 'Search' %}">
             <i class="bi bi-search"></i>
           </button>
 
           <!-- Language (below lg the top-bar switcher is hidden) -->
           <div class="dropdown d-lg-none mobile-language">
-            <button class="header-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Language">
+            <button class="header-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Language' %}">
               <i class="bi bi-translate"></i>
             </button>
             {% include "partials/language_form.html" %}
@@ -91,16 +92,16 @@
 
           <!-- Account -->
           <div class="dropdown account-dropdown">
-            <button class="header-action-btn" data-bs-toggle="dropdown">
+            <button class="header-action-btn" data-bs-toggle="dropdown" aria-label="{% trans 'Account' %}">
               <i class="bi bi-person"></i>
             </button>
             <div class="dropdown-menu">
               <div class="dropdown-header">
-                <h6>Welcome to <span class="sitename">Babak Raad</span></h6>
+                <h6>{% blocktrans %}Welcome to <span class="sitename">Babak Raad</span>{% endblocktrans %}</h6>
                 {% if user.is_authenticated %}
                 <p class="mb-0">{{ user.get_full_name|default:user.email }}</p>
                 {% else %}
-                <p class="mb-0">Access account &amp; manage orders</p>
+                <p class="mb-0">{% trans 'Access account and manage orders' %}</p>
                 {% endif %}
               </div>
               {% if user.is_authenticated %}
@@ -108,11 +109,11 @@
               <div class="dropdown-body">
                 <a class="dropdown-item d-flex align-items-center" href="#">
                   <i class="bi bi-person-circle me-2"></i>
-                  <span>My Profile</span>
+                  <span>{% trans 'My Profile' %}</span>
                 </a>
                 <a class="dropdown-item d-flex align-items-center" href="#">
                   <i class="bi bi-bag-check me-2"></i>
-                  <span>My Orders</span>
+                  <span>{% trans 'My Orders' %}</span>
                 </a>
               </div>
               {% endif %}
@@ -120,18 +121,18 @@
                 {% if user.is_authenticated %}
                 <form action="{% url 'accounts:logout' %}" method="post">
                   {% csrf_token %}
-                  <button type="submit" class="btn btn-outline-primary w-100">Sign Out</button>
+                  <button type="submit" class="btn btn-outline-primary w-100">{% trans 'Sign Out' %}</button>
                 </form>
                 {% else %}
-                <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary w-100 mb-2">Sign In</a>
-                <a href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-primary w-100">Register</a>
+                <a href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-primary w-100 mb-2">{% trans 'Sign In' %}</a>
+                <a href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}" class="btn btn-outline-primary w-100">{% trans 'Register' %}</a>
                 {% endif %}
               </div>
             </div>
           </div>
 
           <!-- Cart -->
-          <a href="{% url 'cart:detail' %}" class="header-action-btn">
+          <a href="{% url 'cart:detail' %}" class="header-action-btn" aria-label="{% trans 'Cart' %}">
             <i class="bi bi-cart3"></i>
             <span class="badge">{{ cart_count|default:0 }}</span>
           </a>
@@ -149,13 +150,13 @@
     <div class="container-fluid container-xl position-relative">
       <nav id="navmenu" class="navmenu">
         <ul>
-          <li><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>Home</a></li>
+          <li><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>{% trans 'Home' %}</a></li>
           {# TODO: about / categories / contact have templates but no views or URLs yet #}
-          <li><a href="#">About</a></li>
-          <li><a href="#">Categories</a></li>
-          <li><a href="{% url 'cart:detail' %}" {% if request.resolver_match.view_name == 'cart:detail' %}class="active"{% endif %}>Cart</a></li>
-          <li><a href="{% url 'orders:checkout' %}" {% if request.resolver_match.view_name == 'orders:checkout' %}class="active"{% endif %}>Checkout</a></li>
-          <li><a href="#">Contact</a></li>
+          <li><a href="#">{% trans 'About' %}</a></li>
+          <li><a href="#">{% trans 'Categories' %}</a></li>
+          <li><a href="{% url 'cart:detail' %}" {% if request.resolver_match.view_name == 'cart:detail' %}class="active"{% endif %}>{% trans 'Cart' %}</a></li>
+          <li><a href="{% url 'orders:checkout' %}" {% if request.resolver_match.view_name == 'orders:checkout' %}class="active"{% endif %}>{% trans 'Checkout' %}</a></li>
+          <li><a href="#">{% trans 'Contact' %}</a></li>
         </ul>
       </nav>
     </div>
@@ -166,8 +167,8 @@
     <div class="container">
       <form class="search-form">
         <div class="input-group">
-          <input type="text" class="form-control" placeholder="Search for products">
-          <button class="btn" type="submit">
+          <input type="text" class="form-control" placeholder="{% trans 'Search for products' %}" aria-label="{% trans 'Search for products' %}">
+          <button class="btn" type="submit" aria-label="{% trans 'Search' %}">
             <i class="bi bi-search"></i>
           </button>
         </div>

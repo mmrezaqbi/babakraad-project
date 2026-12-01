@@ -1,0 +1,351 @@
+# Babak Raad - ar translations
+msgid ""
+msgstr ""
+"Project-Id-Version: babakraad-project\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
+
+msgid "Cart"
+msgstr "سلة التسوق"
+
+msgid "Your cart is empty."
+msgstr "سلة التسوق فارغة."
+
+msgid "Continue shopping"
+msgstr "متابعة التسوق"
+
+msgid "Color"
+msgstr "اللون"
+
+msgid "Size"
+msgstr "المقاس"
+
+msgid "Not priced in this currency."
+msgstr "لا يوجد سعر لهذا المنتج بهذه العملة."
+
+msgid "Unavailable"
+msgstr "غير متوفر"
+
+msgid "Not enough stock. Please lower the quantity."
+msgstr "المخزون غير كافٍ. يرجى تقليل الكمية."
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Clear cart"
+msgstr "إفراغ السلة"
+
+msgid "Proceed to checkout"
+msgstr "المتابعة إلى الدفع"
+
+msgid "Subtotal"
+msgstr "المجموع الفرعي"
+
+msgid "Discount"
+msgstr "الخصم"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Checkout"
+msgstr "إتمام الشراء"
+
+msgid "Place order"
+msgstr "تأكيد الطلب"
+
+msgid "Order Confirmation"
+msgstr "تأكيد الطلب"
+
+msgid "Thanks for your order!"
+msgstr "شكرًا لطلبك!"
+
+msgid "Order number"
+msgstr "رقم الطلب"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Payment method"
+msgstr "طريقة الدفع"
+
+msgid "Shipping"
+msgstr "الشحن"
+
+msgid "Currency"
+msgstr "العملة"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Need help? Call us:"
+msgstr "هل تحتاج إلى مساعدة؟ اتصل بنا:"
+
+msgid "Free shipping on orders over $50"
+msgstr "شحن مجاني للطلبات التي تزيد عن 50 دولارًا"
+
+msgid "30 days money back guarantee."
+msgstr "ضمان استرداد الأموال خلال 30 يومًا."
+
+msgid "20 percent off on your first order"
+msgstr "خصم 20 بالمئة على طلبك الأول"
+
+msgid "Search for products"
+msgstr "ابحث عن المنتجات"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "Welcome to <span class=\"sitename\">Babak Raad</span>"
+msgstr "مرحبًا بك في <span class=\"sitename\">Babak Raad</span>"
+
+msgid "Access account and manage orders"
+msgstr "الوصول إلى حسابك وإدارة طلباتك"
+
+msgid "My Profile"
+msgstr "ملفي الشخصي"
+
+msgid "My Orders"
+msgstr "طلباتي"
+
+msgid "Sign Out"
+msgstr "تسجيل الخروج"
+
+msgid "Sign In"
+msgstr "تسجيل الدخول"
+
+msgid "Register"
+msgstr "إنشاء حساب"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "About"
+msgstr "من نحن"
+
+msgid "Categories"
+msgstr "الأقسام"
+
+msgid "Contact"
+msgstr "اتصل بنا"
+
+msgid "Connect With Us"
+msgstr "تواصل معنا"
+
+msgid "Shop"
+msgstr "المتجر"
+
+msgid "New Arrivals"
+msgstr "وصل حديثًا"
+
+msgid "Bestsellers"
+msgstr "الأكثر مبيعًا"
+
+msgid "Women's Clothing"
+msgstr "ملابس نسائية"
+
+msgid "Men's Clothing"
+msgstr "ملابس رجالية"
+
+msgid "Accessories"
+msgstr "الإكسسوارات"
+
+msgid "Sale"
+msgstr "التخفيضات"
+
+msgid "Support"
+msgstr "الدعم"
+
+msgid "Help Center"
+msgstr "مركز المساعدة"
+
+msgid "Order Status"
+msgstr "حالة الطلب"
+
+msgid "Shipping Info"
+msgstr "معلومات الشحن"
+
+msgid "Returns and Exchanges"
+msgstr "الإرجاع والاستبدال"
+
+msgid "Size Guide"
+msgstr "دليل المقاسات"
+
+msgid "Contact Us"
+msgstr "اتصل بنا"
+
+msgid "Contact Information"
+msgstr "معلومات الاتصال"
+
+msgid "Monday-Friday: 9am-6pm<br>Saturday: 10am-4pm<br>Sunday: Closed"
+msgstr "الاثنين - الجمعة: 9 ص - 6 م<br>السبت: 10 ص - 4 م<br>الأحد: مغلق"
+
+msgid "Copyright"
+msgstr "حقوق النشر"
+
+msgid "All Rights Reserved."
+msgstr "جميع الحقوق محفوظة."
+
+msgid "Designed by"
+msgstr "تصميم"
+
+msgid "Credit Card"
+msgstr "بطاقة ائتمان"
+
+msgid "Cash on Delivery"
+msgstr "الدفع عند الاستلام"
+
+msgid "Terms"
+msgstr "الشروط"
+
+msgid "Privacy"
+msgstr "الخصوصية"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Back to top"
+msgstr "العودة إلى الأعلى"
+
+msgid "Discover Amazing Products"
+msgstr "اكتشف منتجات رائعة"
+
+msgid "Explore our curated collection of premium items designed to enhance your lifestyle. From fashion to tech, find everything you need with exclusive deals and fast shipping."
+msgstr "تصفح مجموعتنا المختارة من المنتجات الفاخرة التي تُحسّن أسلوب حياتك. من الأزياء إلى التقنية، ستجد كل ما تحتاجه مع عروض حصرية وشحن سريع."
+
+msgid "Shop Now"
+msgstr "تسوّق الآن"
+
+msgid "Browse Categories"
+msgstr "تصفح الأقسام"
+
+msgid "Free Shipping"
+msgstr "شحن مجاني"
+
+msgid "Quality Guarantee"
+msgstr "ضمان الجودة"
+
+msgid "24/7 Support"
+msgstr "دعم على مدار الساعة"
+
+msgid "Featured Product"
+msgstr "منتج مميز"
+
+msgid "Best Seller"
+msgstr "الأكثر مبيعًا"
+
+msgid "Product"
+msgstr "منتج"
+
+msgid "Women's Collection"
+msgstr "مجموعة النساء"
+
+msgid "Trending Now"
+msgstr "رائج الآن"
+
+msgid "New Summer Collection"
+msgstr "مجموعة الصيف الجديدة"
+
+msgid "Discover our latest arrivals designed for the modern lifestyle. Elegant, comfortable, and sustainable fashion for every occasion."
+msgstr "اكتشف أحدث وصولاتنا المصممة لأسلوب الحياة العصري. أزياء أنيقة ومريحة ومستدامة لكل مناسبة."
+
+msgid "Explore Collection"
+msgstr "استكشف المجموعة"
+
+msgid "Men's Fashion"
+msgstr "أزياء الرجال"
+
+msgid "Men's Wear"
+msgstr "ملابس الرجال"
+
+msgid "%(n)s products"
+msgstr "%(n)s منتج"
+
+msgid "Kid's Fashion"
+msgstr "أزياء الأطفال"
+
+msgid "Cosmetics"
+msgstr "مستحضرات التجميل"
+
+msgid "Beauty Products"
+msgstr "منتجات التجميل"
+
+msgid "Best Sellers"
+msgstr "الأكثر مبيعًا"
+
+msgid "Limited"
+msgstr "كمية محدودة"
+
+msgid "Product Image"
+msgstr "صورة المنتج"
+
+msgid "Add to wishlist"
+msgstr "أضف إلى المفضلة"
+
+msgid "Compare"
+msgstr "مقارنة"
+
+msgid "Quick view"
+msgstr "عرض سريع"
+
+msgid "Select Options"
+msgstr "اختر الخيارات"
+
+msgid "Premium Collection"
+msgstr "المجموعة المميزة"
+
+msgid "Off"
+msgstr "خصم"
+
+msgid "Add to Cart"
+msgstr "أضف إلى السلة"
+
+msgid "Trending"
+msgstr "رائج"
+
+msgid "Designer Series"
+msgstr "سلسلة المصممين"
+
+msgid "New"
+msgstr "جديد"
+
+msgid "Hot"
+msgstr "رائج جدًا"
+
+msgid "Featured Items"
+msgstr "منتجات مميزة"
+
+msgid "Limited Time"
+msgstr "لفترة محدودة"
+
+msgid "Exclusive Flash Sale"
+msgstr "تخفيضات حصرية سريعة"
+
+msgid "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices for the next 48 hours only."
+msgstr "لا تفوّت أكبر تخفيضات العام. منتجات عالية الجودة بأسعار لا تُقاوم خلال الـ 48 ساعة القادمة فقط."
+
+msgid "Days"
+msgstr "أيام"
+
+msgid "Hours"
+msgstr "ساعات"
+
+msgid "Minutes"
+msgstr "دقائق"
+
+msgid "Seconds"
+msgstr "ثوانٍ"
+
+msgid "View All Deals"
+msgstr "عرض جميع العروض"

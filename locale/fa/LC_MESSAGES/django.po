@@ -1,0 +1,351 @@
+# Babak Raad - fa translations
+msgid ""
+msgstr ""
+"Project-Id-Version: babakraad-project\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Cart"
+msgstr "سبد خرید"
+
+msgid "Your cart is empty."
+msgstr "سبد خرید شما خالی است."
+
+msgid "Continue shopping"
+msgstr "ادامهٔ خرید"
+
+msgid "Color"
+msgstr "رنگ"
+
+msgid "Size"
+msgstr "سایز"
+
+msgid "Not priced in this currency."
+msgstr "این محصول در این ارز قیمت ندارد."
+
+msgid "Unavailable"
+msgstr "ناموجود"
+
+msgid "Not enough stock. Please lower the quantity."
+msgstr "موجودی کافی نیست. لطفاً تعداد را کم کنید."
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Update"
+msgstr "به‌روزرسانی"
+
+msgid "Clear cart"
+msgstr "خالی کردن سبد"
+
+msgid "Proceed to checkout"
+msgstr "ادامه برای پرداخت"
+
+msgid "Subtotal"
+msgstr "جمع جزء"
+
+msgid "Discount"
+msgstr "تخفیف"
+
+msgid "Total"
+msgstr "مجموع"
+
+msgid "Checkout"
+msgstr "تسویه حساب"
+
+msgid "Place order"
+msgstr "ثبت سفارش"
+
+msgid "Order Confirmation"
+msgstr "تأیید سفارش"
+
+msgid "Thanks for your order!"
+msgstr "از سفارش شما سپاسگزاریم!"
+
+msgid "Order number"
+msgstr "شمارهٔ سفارش"
+
+msgid "Status"
+msgstr "وضعیت"
+
+msgid "Payment method"
+msgstr "روش پرداخت"
+
+msgid "Shipping"
+msgstr "هزینهٔ ارسال"
+
+msgid "Currency"
+msgstr "واحد پول"
+
+msgid "Apply"
+msgstr "اعمال"
+
+msgid "Need help? Call us:"
+msgstr "نیاز به راهنمایی دارید؟ تماس بگیرید:"
+
+msgid "Free shipping on orders over $50"
+msgstr "ارسال رایگان برای سفارش‌های بالای ۵۰ دلار"
+
+msgid "30 days money back guarantee."
+msgstr "ضمانت بازگشت وجه تا ۳۰ روز."
+
+msgid "20 percent off on your first order"
+msgstr "۲۰ درصد تخفیف برای اولین سفارش شما"
+
+msgid "Search for products"
+msgstr "جستجوی محصولات"
+
+msgid "Search"
+msgstr "جستجو"
+
+msgid "Language"
+msgstr "زبان"
+
+msgid "Account"
+msgstr "حساب کاربری"
+
+msgid "Welcome to <span class=\"sitename\">Babak Raad</span>"
+msgstr "به <span class=\"sitename\">Babak Raad</span> خوش آمدید"
+
+msgid "Access account and manage orders"
+msgstr "ورود به حساب و مدیریت سفارش‌ها"
+
+msgid "My Profile"
+msgstr "پروفایل من"
+
+msgid "My Orders"
+msgstr "سفارش‌های من"
+
+msgid "Sign Out"
+msgstr "خروج"
+
+msgid "Sign In"
+msgstr "ورود"
+
+msgid "Register"
+msgstr "ثبت‌نام"
+
+msgid "Home"
+msgstr "خانه"
+
+msgid "About"
+msgstr "دربارهٔ ما"
+
+msgid "Categories"
+msgstr "دسته‌بندی‌ها"
+
+msgid "Contact"
+msgstr "تماس با ما"
+
+msgid "Connect With Us"
+msgstr "با ما در ارتباط باشید"
+
+msgid "Shop"
+msgstr "فروشگاه"
+
+msgid "New Arrivals"
+msgstr "تازه‌ها"
+
+msgid "Bestsellers"
+msgstr "پرفروش‌ترین‌ها"
+
+msgid "Women's Clothing"
+msgstr "پوشاک زنانه"
+
+msgid "Men's Clothing"
+msgstr "پوشاک مردانه"
+
+msgid "Accessories"
+msgstr "اکسسوری"
+
+msgid "Sale"
+msgstr "حراج"
+
+msgid "Support"
+msgstr "پشتیبانی"
+
+msgid "Help Center"
+msgstr "مرکز راهنما"
+
+msgid "Order Status"
+msgstr "وضعیت سفارش"
+
+msgid "Shipping Info"
+msgstr "اطلاعات ارسال"
+
+msgid "Returns and Exchanges"
+msgstr "مرجوعی و تعویض"
+
+msgid "Size Guide"
+msgstr "راهنمای سایز"
+
+msgid "Contact Us"
+msgstr "تماس با ما"
+
+msgid "Contact Information"
+msgstr "اطلاعات تماس"
+
+msgid "Monday-Friday: 9am-6pm<br>Saturday: 10am-4pm<br>Sunday: Closed"
+msgstr "دوشنبه تا جمعه: ۹ صبح تا ۶ عصر<br>شنبه: ۱۰ صبح تا ۴ عصر<br>یکشنبه: تعطیل"
+
+msgid "Copyright"
+msgstr "حق نشر"
+
+msgid "All Rights Reserved."
+msgstr "تمامی حقوق محفوظ است."
+
+msgid "Designed by"
+msgstr "طراحی توسط"
+
+msgid "Credit Card"
+msgstr "کارت بانکی"
+
+msgid "Cash on Delivery"
+msgstr "پرداخت در محل"
+
+msgid "Terms"
+msgstr "قوانین"
+
+msgid "Privacy"
+msgstr "حریم خصوصی"
+
+msgid "Close"
+msgstr "بستن"
+
+msgid "Back to top"
+msgstr "بازگشت به بالا"
+
+msgid "Discover Amazing Products"
+msgstr "محصولات شگفت‌انگیز را کشف کنید"
+
+msgid "Explore our curated collection of premium items designed to enhance your lifestyle. From fashion to tech, find everything you need with exclusive deals and fast shipping."
+msgstr "مجموعهٔ منتخب ما از محصولات باکیفیت را ببینید؛ از مد تا فناوری، هر آنچه نیاز دارید را با تخفیف‌های ویژه و ارسال سریع پیدا کنید."
+
+msgid "Shop Now"
+msgstr "همین حالا بخرید"
+
+msgid "Browse Categories"
+msgstr "مشاهدهٔ دسته‌بندی‌ها"
+
+msgid "Free Shipping"
+msgstr "ارسال رایگان"
+
+msgid "Quality Guarantee"
+msgstr "ضمانت کیفیت"
+
+msgid "24/7 Support"
+msgstr "پشتیبانی ۲۴ ساعته"
+
+msgid "Featured Product"
+msgstr "محصول ویژه"
+
+msgid "Best Seller"
+msgstr "پرفروش"
+
+msgid "Product"
+msgstr "محصول"
+
+msgid "Women's Collection"
+msgstr "مجموعهٔ زنانه"
+
+msgid "Trending Now"
+msgstr "پرطرفدار این روزها"
+
+msgid "New Summer Collection"
+msgstr "مجموعهٔ جدید تابستان"
+
+msgid "Discover our latest arrivals designed for the modern lifestyle. Elegant, comfortable, and sustainable fashion for every occasion."
+msgstr "تازه‌ترین محصولات ما را که برای سبک زندگی مدرن طراحی شده‌اند ببینید؛ مدی شیک، راحت و پایدار برای هر مناسبت."
+
+msgid "Explore Collection"
+msgstr "مشاهدهٔ مجموعه"
+
+msgid "Men's Fashion"
+msgstr "مد مردانه"
+
+msgid "Men's Wear"
+msgstr "پوشاک مردانه"
+
+msgid "%(n)s products"
+msgstr "%(n)s محصول"
+
+msgid "Kid's Fashion"
+msgstr "مد کودکانه"
+
+msgid "Cosmetics"
+msgstr "لوازم آرایشی"
+
+msgid "Beauty Products"
+msgstr "محصولات زیبایی"
+
+msgid "Best Sellers"
+msgstr "پرفروش‌ترین‌ها"
+
+msgid "Limited"
+msgstr "محدود"
+
+msgid "Product Image"
+msgstr "تصویر محصول"
+
+msgid "Add to wishlist"
+msgstr "افزودن به علاقه‌مندی‌ها"
+
+msgid "Compare"
+msgstr "مقایسه"
+
+msgid "Quick view"
+msgstr "مشاهدهٔ سریع"
+
+msgid "Select Options"
+msgstr "انتخاب گزینه‌ها"
+
+msgid "Premium Collection"
+msgstr "مجموعهٔ ویژه"
+
+msgid "Off"
+msgstr "تخفیف"
+
+msgid "Add to Cart"
+msgstr "افزودن به سبد خرید"
+
+msgid "Trending"
+msgstr "پرطرفدار"
+
+msgid "Designer Series"
+msgstr "سری طراحان"
+
+msgid "New"
+msgstr "جدید"
+
+msgid "Hot"
+msgstr "داغ"
+
+msgid "Featured Items"
+msgstr "محصولات ویژه"
+
+msgid "Limited Time"
+msgstr "برای مدت محدود"
+
+msgid "Exclusive Flash Sale"
+msgstr "حراج ویژهٔ برق‌آسا"
+
+msgid "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices for the next 48 hours only."
+msgstr "بزرگ‌ترین حراج سال را از دست ندهید. محصولات باکیفیت با قیمت‌های بی‌نظیر، فقط تا ۴۸ ساعت آینده."
+
+msgid "Days"
+msgstr "روز"
+
+msgid "Hours"
+msgstr "ساعت"
+
+msgid "Minutes"
+msgstr "دقیقه"
+
+msgid "Seconds"
+msgstr "ثانیه"
+
+msgid "View All Deals"
+msgstr "مشاهدهٔ همهٔ تخفیف‌ها"

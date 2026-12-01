@@ -1,10 +1,13 @@
 {% extends "base.html" %}
-{% load static %}   
+{% load static i18n %}
 
 {% block title %}Babak Raad{% endblock %}
 {% block body_class %}index-page{% endblock %}
 
 {% block content %}
+
+  {# NOTE: product names, prices, ratings and the lorem-ipsum text below are demo placeholders.
+     They should be replaced by real data (shop.Product) in a view; UI texts are already translatable. #}
 
   <main class="main">
 
@@ -14,24 +17,24 @@
       <div class="hero-container">
         <div class="hero-content">
           <div class="content-wrapper" data-aos="fade-up" data-aos-delay="100">
-            <h1 class="hero-title">Discover Amazing Products</h1>
-            <p class="hero-description">Explore our curated collection of premium items designed to enhance your lifestyle. From fashion to tech, find everything you need with exclusive deals and fast shipping.</p>
+            <h1 class="hero-title">{% trans 'Discover Amazing Products' %}</h1>
+            <p class="hero-description">{% trans 'Explore our curated collection of premium items designed to enhance your lifestyle. From fashion to tech, find everything you need with exclusive deals and fast shipping.' %}</p>
             <div class="hero-actions" data-aos="fade-up" data-aos-delay="200">
-              <a href="#products" class="btn-primary">Shop Now</a>
-              <a href="#categories" class="btn-secondary">Browse Categories</a>
+              <a href="#best-sellers" class="btn-primary">{% trans 'Shop Now' %}</a>
+              <a href="#promo-cards" class="btn-secondary">{% trans 'Browse Categories' %}</a>
             </div>
             <div class="features-list" data-aos="fade-up" data-aos-delay="300">
               <div class="feature-item">
                 <i class="bi bi-truck"></i>
-                <span>Free Shipping</span>
+                <span>{% trans 'Free Shipping' %}</span>
               </div>
               <div class="feature-item">
                 <i class="bi bi-award"></i>
-                <span>Quality Guarantee</span>
+                <span>{% trans 'Quality Guarantee' %}</span>
               </div>
               <div class="feature-item">
                 <i class="bi bi-headset"></i>
-                <span>24/7 Support</span>
+                <span>{% trans '24/7 Support' %}</span>
               </div>
             </div>
           </div>
@@ -40,11 +43,11 @@
         <div class="hero-visuals">
           <div class="product-showcase" data-aos="fade-left" data-aos-delay="200">
             <div class="product-card featured">
-              <img src="{% static 'img/product/product-2.webp' %}" alt="Featured Product" class="img-fluid">
-              <div class="product-badge">Best Seller</div>
+              <img src="{% static 'img/product/product-2.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
+              <div class="product-badge">{% trans 'Best Seller' %}</div>
               <div class="product-info">
                 <h4>Premium Wireless Headphones</h4>
-                <div class="price">
+                <div class="price" dir="ltr">
                   <span class="sale-price">$299</span>
                   <span class="original-price">$399</span>
                 </div>
@@ -53,12 +56,12 @@
 
             <div class="product-grid">
               <div class="product-mini" data-aos="zoom-in" data-aos-delay="400">
-                <img src="{% static 'img/product/product-3.webp' %}" alt="Product" class="img-fluid">
-                <span class="mini-price">$89</span>
+                <img src="{% static 'img/product/product-3.webp' %}" alt="{% trans 'Product' %}" class="img-fluid">
+                <span class="mini-price" dir="ltr">$89</span>
               </div>
               <div class="product-mini" data-aos="zoom-in" data-aos-delay="500">
-                <img src="{% static 'img/product/product-5.webp' %}" alt="Product" class="img-fluid">
-                <span class="mini-price">$149</span>
+                <img src="{% static 'img/product/product-5.webp' %}" alt="{% trans 'Product' %}" class="img-fluid">
+                <span class="mini-price" dir="ltr">$149</span>
               </div>
             </div>
           </div>
@@ -88,13 +91,13 @@
           <div class="col-lg-6">
             <div class="category-featured" data-aos="fade-right" data-aos-delay="200">
               <div class="category-image">
-                <img src="{% static 'img/product/product-f-2.webp' %}" alt="Women's Collection" class="img-fluid">
+                <img src="{% static 'img/product/product-f-2.webp' %}" alt="{% trans "Women's Collection" %}" class="img-fluid">
               </div>
               <div class="category-content">
-                <span class="category-tag">Trending Now</span>
-                <h2>New Summer Collection</h2>
-                <p>Discover our latest arrivals designed for the modern lifestyle. Elegant, comfortable, and sustainable fashion for every occasion.</p>
-                <a href="#" class="btn-shop">Explore Collection <i class="bi bi-arrow-right"></i></a>
+                <span class="category-tag">{% trans 'Trending Now' %}</span>
+                <h2>{% trans 'New Summer Collection' %}</h2>
+                <p>{% trans 'Discover our latest arrivals designed for the modern lifestyle. Elegant, comfortable, and sustainable fashion for every occasion.' %}</p>
+                <a href="#" class="btn-shop">{% trans 'Explore Collection' %} <i class="bi bi-arrow-right"></i></a>
               </div>
             </div>
           </div>
@@ -106,12 +109,12 @@
               <div class="col-xl-6">
                 <div class="category-card cat-men" data-aos="fade-up" data-aos-delay="300">
                   <div class="category-image">
-                    <img src="{% static 'img/product/product-m-5.webp' %}" alt="Men's Fashion" class="img-fluid">
+                    <img src="{% static 'img/product/product-m-5.webp' %}" alt="{% trans "Men's Fashion" %}" class="img-fluid">
                   </div>
                   <div class="category-content">
-                    <h4>Men's Wear</h4>
-                    <p>242 products</p>
-                    <a href="#" class="card-link">Shop Now <i class="bi bi-arrow-right"></i></a>
+                    <h4>{% trans "Men's Wear" %}</h4>
+                    <p>{% blocktrans with n=242 %}{{ n }} products{% endblocktrans %}</p>
+                    <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </div>
@@ -119,12 +122,12 @@
               <div class="col-xl-6">
                 <div class="category-card cat-kids" data-aos="fade-up" data-aos-delay="400">
                   <div class="category-image">
-                    <img src="{% static 'img/product/product-8.webp' %}" alt="Kid's Fashion" class="img-fluid">
+                    <img src="{% static 'img/product/product-8.webp' %}" alt="{% trans "Kid's Fashion" %}" class="img-fluid">
                   </div>
                   <div class="category-content">
-                    <h4>Kid's Fashion</h4>
-                    <p>185 products</p>
-                    <a href="#" class="card-link">Shop Now <i class="bi bi-arrow-right"></i></a>
+                    <h4>{% trans "Kid's Fashion" %}</h4>
+                    <p>{% blocktrans with n=185 %}{{ n }} products{% endblocktrans %}</p>
+                    <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </div>
@@ -132,12 +135,12 @@
               <div class="col-xl-6">
                 <div class="category-card cat-cosmetics" data-aos="fade-up" data-aos-delay="500">
                   <div class="category-image">
-                    <img src="{% static 'img/product/product-3.webp' %}" alt="Cosmetics" class="img-fluid">
+                    <img src="{% static 'img/product/product-3.webp' %}" alt="{% trans 'Cosmetics' %}" class="img-fluid">
                   </div>
                   <div class="category-content">
-                    <h4>Beauty Products</h4>
-                    <p>127 products</p>
-                    <a href="#" class="card-link">Shop Now <i class="bi bi-arrow-right"></i></a>
+                    <h4>{% trans 'Beauty Products' %}</h4>
+                    <p>{% blocktrans with n=127 %}{{ n }} products{% endblocktrans %}</p>
+                    <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </div>
@@ -145,12 +148,12 @@
               <div class="col-xl-6">
                 <div class="category-card cat-accessories" data-aos="fade-up" data-aos-delay="600">
                   <div class="category-image">
-                    <img src="{% static 'img/product/product-12.webp' %}" alt="Accessories" class="img-fluid">
+                    <img src="{% static 'img/product/product-12.webp' %}" alt="{% trans 'Accessories' %}" class="img-fluid">
                   </div>
                   <div class="category-content">
-                    <h4>Accessories</h4>
-                    <p>308 products</p>
-                    <a href="#" class="card-link">Shop Now <i class="bi bi-arrow-right"></i></a>
+                    <h4>{% trans 'Accessories' %}</h4>
+                    <p>{% blocktrans with n=308 %}{{ n }} products{% endblocktrans %}</p>
+                    <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </div>
@@ -168,7 +171,7 @@
 
       <!-- Section Title -->
       <div class="container section-title" data-aos="fade-up">
-        <h2>Best Sellers</h2>
+        <h2>{% trans 'Best Sellers' %}</h2>
         <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
       </div><!-- End Section Title -->
 
@@ -180,24 +183,24 @@
           <div class="col-lg-3 col-md-6">
             <div class="product-item">
               <div class="product-image">
-                <div class="product-badge">Limited</div>
-                <img src="{% static 'img/product/product-1.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
+                <div class="product-badge">{% trans 'Limited' %}</div>
+                <img src="{% static 'img/product/product-1.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
                 <div class="product-actions">
-                  <button class="action-btn wishlist-btn">
+                  <button class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
                     <i class="bi bi-heart"></i>
                   </button>
-                  <button class="action-btn compare-btn">
+                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
                     <i class="bi bi-arrow-left-right"></i>
                   </button>
-                  <button class="action-btn quickview-btn">
+                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
                     <i class="bi bi-zoom-in"></i>
                   </button>
                 </div>
-                <button class="cart-btn">Select Options</button>
+                <button class="cart-btn">{% trans 'Select Options' %}</button>
               </div>
               <div class="product-info">
-                <div class="product-category">Premium Collection</div>
-                <h4 class="product-name"><a href="product-details.html">Mauris blandit aliquet elit</a></h4>
+                <div class="product-category">{% trans 'Premium Collection' %}</div>
+                <h4 class="product-name"><a href="#">Mauris blandit aliquet elit</a></h4>
                 <div class="product-rating">
                   <div class="stars">
                     <i class="bi bi-star-fill"></i>
@@ -208,7 +211,7 @@
                   </div>
                   <span class="rating-count">(24)</span>
                 </div>
-                <div class="product-price">$189.00</div>
+                <div class="product-price" dir="ltr">$189.00</div>
                 <div class="color-swatches">
                   <span class="swatch active" style="background-color: #2563eb;"></span>
                   <span class="swatch" style="background-color: #059669;"></span>
@@ -223,24 +226,24 @@
           <div class="col-lg-3 col-md-6">
             <div class="product-item">
               <div class="product-image">
-                <div class="product-badge sale-badge">25% Off</div>
-                <img src="{% static 'img/product/product-4.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
+                <div class="product-badge sale-badge"><span dir="ltr">25%</span> {% trans 'Off' %}</div>
+                <img src="{% static 'img/product/product-4.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
                 <div class="product-actions">
-                  <button class="action-btn wishlist-btn">
+                  <button class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
                     <i class="bi bi-heart"></i>
                   </button>
-                  <button class="action-btn compare-btn">
+                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
                     <i class="bi bi-arrow-left-right"></i>
                   </button>
-                  <button class="action-btn quickview-btn">
+                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
                     <i class="bi bi-zoom-in"></i>
                   </button>
                 </div>
-                <button class="cart-btn">Add to Cart</button>
+                <button class="cart-btn">{% trans 'Add to Cart' %}</button>
               </div>
               <div class="product-info">
-                <div class="product-category">Best Sellers</div>
-                <h4 class="product-name"><a href="product-details.html">Sed do eiusmod tempor incididunt</a></h4>
+                <div class="product-category">{% trans 'Best Sellers' %}</div>
+                <h4 class="product-name"><a href="#">Sed do eiusmod tempor incididunt</a></h4>
                 <div class="product-rating">
                   <div class="stars">
                     <i class="bi bi-star-fill"></i>
@@ -251,7 +254,7 @@
                   </div>
                   <span class="rating-count">(38)</span>
                 </div>
-                <div class="product-price">
+                <div class="product-price" dir="ltr">
                   <span class="old-price">$240.00</span>
                   <span class="current-price">$180.00</span>
                 </div>
@@ -269,23 +272,23 @@
           <div class="col-lg-3 col-md-6">
             <div class="product-item">
               <div class="product-image">
-                <img src="{% static 'img/product/product-7.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
+                <img src="{% static 'img/product/product-7.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
                 <div class="product-actions">
-                  <button class="action-btn wishlist-btn">
+                  <button class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
                     <i class="bi bi-heart"></i>
                   </button>
-                  <button class="action-btn compare-btn">
+                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
                     <i class="bi bi-arrow-left-right"></i>
                   </button>
-                  <button class="action-btn quickview-btn">
+                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
                     <i class="bi bi-zoom-in"></i>
                   </button>
                 </div>
-                <button class="cart-btn">Add to Cart</button>
+                <button class="cart-btn">{% trans 'Add to Cart' %}</button>
               </div>
               <div class="product-info">
-                <div class="product-category">New Arrivals</div>
-                <h4 class="product-name"><a href="product-details.html">Lorem ipsum dolor sit amet consectetur</a></h4>
+                <div class="product-category">{% trans 'New Arrivals' %}</div>
+                <h4 class="product-name"><a href="#">Lorem ipsum dolor sit amet consectetur</a></h4>
                 <div class="product-rating">
                   <div class="stars">
                     <i class="bi bi-star-fill"></i>
@@ -296,7 +299,7 @@
                   </div>
                   <span class="rating-count">(12)</span>
                 </div>
-                <div class="product-price">$95.00</div>
+                <div class="product-price" dir="ltr">$95.00</div>
                 <div class="color-swatches">
                   <span class="swatch active" style="background-color: #ef4444;"></span>
                   <span class="swatch" style="background-color: #06b6d4;"></span>
@@ -311,24 +314,24 @@
           <div class="col-lg-3 col-md-6">
             <div class="product-item">
               <div class="product-image">
-                <div class="product-badge trending-badge">Trending</div>
-                <img src="{% static 'img/product/product-10.webp' %}" alt="Product Image" class="img-fluid" loading="lazy">
+                <div class="product-badge trending-badge">{% trans 'Trending' %}</div>
+                <img src="{% static 'img/product/product-10.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
                 <div class="product-actions">
-                  <button class="action-btn wishlist-btn active">
+                  <button class="action-btn wishlist-btn active" aria-label="{% trans 'Add to wishlist' %}">
                     <i class="bi bi-heart-fill"></i>
                   </button>
-                  <button class="action-btn compare-btn">
+                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
                     <i class="bi bi-arrow-left-right"></i>
                   </button>
-                  <button class="action-btn quickview-btn">
+                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
                     <i class="bi bi-zoom-in"></i>
                   </button>
                 </div>
-                <button class="cart-btn">Add to Cart</button>
+                <button class="cart-btn">{% trans 'Add to Cart' %}</button>
               </div>
               <div class="product-info">
-                <div class="product-category">Designer Series</div>
-                <h4 class="product-name"><a href="product-details.html">Ut enim ad minim veniam quis</a></h4>
+                <div class="product-category">{% trans 'Designer Series' %}</div>
+                <h4 class="product-name"><a href="#">Ut enim ad minim veniam quis</a></h4>
                 <div class="product-rating">
                   <div class="stars">
                     <i class="bi bi-star-fill"></i>
@@ -339,7 +342,7 @@
                   </div>
                   <span class="rating-count">(56)</span>
                 </div>
-                <div class="product-price">$165.00</div>
+                <div class="product-price" dir="ltr">$165.00</div>
                 <div class="color-swatches">
                   <span class="swatch" style="background-color: #64748b;"></span>
                   <span class="swatch active" style="background-color: #7c3aed;"></span>
@@ -365,14 +368,14 @@
           <div class="col-lg-4 col-md-6 mb-5 mb-md-0" data-aos="fade-up" data-aos-delay="200">
             <div class="product-category">
               <h3 class="category-title">
-                <i class="bi bi-fire"></i> Trending Now
+                <i class="bi bi-fire"></i> {% trans 'Trending Now' %}
               </h3>
               <div class="product-list">
                 <div class="product-card">
                   <div class="product-image">
                     <img src="{% static 'img/product/product-1.webp' %}" alt="Premium Leather Tote" class="img-fluid">
                     <div class="product-badges">
-                      <span class="badge-new">New</span>
+                      <span class="badge-new">{% trans 'New' %}</span>
                     </div>
                   </div>
                   <div class="product-info">
@@ -385,7 +388,7 @@
                       <i class="bi bi-star-half"></i>
                       <span>(24)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$87.50</span>
                     </div>
                   </div>
@@ -405,7 +408,7 @@
                       <i class="bi bi-star-fill"></i>
                       <span>(41)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$39.99</span>
                     </div>
                   </div>
@@ -425,7 +428,7 @@
                       <i class="bi bi-star"></i>
                       <span>(18)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$45.00</span>
                     </div>
                   </div>
@@ -437,14 +440,14 @@
           <div class="col-lg-4 col-md-6 mb-5 mb-md-0" data-aos="fade-up" data-aos-delay="300">
             <div class="product-category">
               <h3 class="category-title">
-                <i class="bi bi-award"></i> Best Sellers
+                <i class="bi bi-award"></i> {% trans 'Best Sellers' %}
               </h3>
               <div class="product-list">
                 <div class="product-card">
                   <div class="product-image">
                     <img src="{% static 'img/product/product-2.webp' %}" alt="Slim Fit Denim" class="img-fluid">
                     <div class="product-badges">
-                      <span class="badge-sale">-15%</span>
+                      <span class="badge-sale" dir="ltr">-15%</span>
                     </div>
                   </div>
                   <div class="product-info">
@@ -457,7 +460,7 @@
                       <i class="bi bi-star-fill"></i>
                       <span>(87)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$68.00</span>
                       <span class="old-price">$80.00</span>
                     </div>
@@ -478,7 +481,7 @@
                       <i class="bi bi-star-half"></i>
                       <span>(56)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$129.99</span>
                     </div>
                   </div>
@@ -488,7 +491,7 @@
                   <div class="product-image">
                     <img src="{% static 'img/product/product-8.webp' %}" alt="Leather Crossbody" class="img-fluid">
                     <div class="product-badges">
-                      <span class="badge-hot">Hot</span>
+                      <span class="badge-hot">{% trans 'Hot' %}</span>
                     </div>
                   </div>
                   <div class="product-info">
@@ -501,7 +504,7 @@
                       <i class="bi bi-star-fill"></i>
                       <span>(112)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$95.50</span>
                     </div>
                   </div>
@@ -513,7 +516,7 @@
           <div class="col-lg-4 col-md-6 mb-5 mb-md-0" data-aos="fade-up" data-aos-delay="400">
             <div class="product-category">
               <h3 class="category-title">
-                <i class="bi bi-star"></i> Featured Items
+                <i class="bi bi-star"></i> {% trans 'Featured Items' %}
               </h3>
               <div class="product-list">
                 <div class="product-card">
@@ -530,7 +533,7 @@
                       <i class="bi bi-star"></i>
                       <span>(32)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$75.00</span>
                     </div>
                   </div>
@@ -540,7 +543,7 @@
                   <div class="product-image">
                     <img src="{% static 'img/product/product-4.webp' %}" alt="Geometric Earrings" class="img-fluid">
                     <div class="product-badges">
-                      <span class="badge-limited">Limited</span>
+                      <span class="badge-limited">{% trans 'Limited' %}</span>
                     </div>
                   </div>
                   <div class="product-info">
@@ -553,7 +556,7 @@
                       <i class="bi bi-star-half"></i>
                       <span>(47)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$42.99</span>
                     </div>
                   </div>
@@ -573,7 +576,7 @@
                       <i class="bi bi-star-fill"></i>
                       <span>(64)</span>
                     </div>
-                    <div class="product-price">
+                    <div class="product-price" dir="ltr">
                       <span class="current-price">$89.99</span>
                     </div>
                   </div>
@@ -596,38 +599,39 @@
           <div class="col-lg-8 mx-auto">
             <div class="main-content text-center" data-aos="zoom-in" data-aos-delay="200">
               <div class="offer-badge" data-aos="fade-down" data-aos-delay="250">
-                <span class="limited-time">Limited Time</span>
-                <span class="offer-text">50% OFF</span>
+                <span class="limited-time">{% trans 'Limited Time' %}</span>
+                <span class="offer-text"><span dir="ltr">50%</span> {% trans 'Off' as off_label %}{{ off_label|upper }}</span>
               </div>
 
-              <h2 data-aos="fade-up" data-aos-delay="300">Exclusive Flash Sale</h2>
+              <h2 data-aos="fade-up" data-aos-delay="300">{% trans 'Exclusive Flash Sale' %}</h2>
 
-              <p class="subtitle" data-aos="fade-up" data-aos-delay="350">Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices for the next 48 hours only.</p>
+              <p class="subtitle" data-aos="fade-up" data-aos-delay="350">{% trans "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices for the next 48 hours only." %}</p>
 
               <div class="countdown-wrapper" data-aos="fade-up" data-aos-delay="400">
-                <div class="countdown d-flex justify-content-center" data-count="2025/12/31">
+                {# TODO: data-count is a date in the past (2025/12/31): set the real end date of the sale #}
+                <div class="countdown d-flex justify-content-center" data-count="2025/12/31" dir="ltr">
                   <div>
                     <h3 class="count-days"></h3>
-                    <h4>Days</h4>
+                    <h4>{% trans 'Days' %}</h4>
                   </div>
                   <div>
                     <h3 class="count-hours"></h3>
-                    <h4>Hours</h4>
+                    <h4>{% trans 'Hours' %}</h4>
                   </div>
                   <div>
                     <h3 class="count-minutes"></h3>
-                    <h4>Minutes</h4>
+                    <h4>{% trans 'Minutes' %}</h4>
                   </div>
                   <div>
                     <h3 class="count-seconds"></h3>
-                    <h4>Seconds</h4>
+                    <h4>{% trans 'Seconds' %}</h4>
                   </div>
                 </div>
               </div>
 
               <div class="action-buttons" data-aos="fade-up" data-aos-delay="450">
-                <a href="#" class="btn-shop-now">Shop Now</a>
-                <a href="#" class="btn-view-deals">View All Deals</a>
+                <a href="#" class="btn-shop-now">{% trans 'Shop Now' %}</a>
+                <a href="#" class="btn-view-deals">{% trans 'View All Deals' %}</a>
               </div>
             </div>
           </div>
@@ -637,12 +641,12 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="100">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="{% static 'img/product/product-5.webp' %}" alt="Featured Product" class="img-fluid">
-                <div class="discount-badge">-45%</div>
+                <img src="{% static 'img/product/product-5.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
+                <div class="discount-badge" dir="ltr">-45%</div>
               </div>
               <div class="product-details">
                 <h6>Premium Wireless Headphones</h6>
-                <div class="price-section">
+                <div class="price-section" dir="ltr">
                   <span class="original-price">$129</span>
                   <span class="sale-price">$71</span>
                 </div>
@@ -661,12 +665,12 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="150">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="{% static 'img/product/product-7.webp' %}" alt="Featured Product" class="img-fluid">
-                <div class="discount-badge">-60%</div>
+                <img src="{% static 'img/product/product-7.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
+                <div class="discount-badge" dir="ltr">-60%</div>
               </div>
               <div class="product-details">
                 <h6>Smart Fitness Tracker</h6>
-                <div class="price-section">
+                <div class="price-section" dir="ltr">
                   <span class="original-price">$89</span>
                   <span class="sale-price">$36</span>
                 </div>
@@ -685,12 +689,12 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="200">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="{% static 'img/product/product-11.webp' %}" alt="Featured Product" class="img-fluid">
-                <div class="discount-badge">-35%</div>
+                <img src="{% static 'img/product/product-11.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
+                <div class="discount-badge" dir="ltr">-35%</div>
               </div>
               <div class="product-details">
                 <h6>Luxury Travel Backpack</h6>
-                <div class="price-section">
+                <div class="price-section" dir="ltr">
                   <span class="original-price">$159</span>
                   <span class="sale-price">$103</span>
                 </div>
@@ -709,12 +713,12 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="250">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="{% static 'img/product/product-1.webp' %}" alt="Featured Product" class="img-fluid">
-                <div class="discount-badge">-55%</div>
+                <img src="{% static 'img/product/product-1.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
+                <div class="discount-badge" dir="ltr">-55%</div>
               </div>
               <div class="product-details">
                 <h6>Artisan Coffee Mug Set</h6>
-                <div class="price-section">
+                <div class="price-section" dir="ltr">
                   <span class="original-price">$75</span>
                   <span class="sale-price">$34</span>
                 </div>
