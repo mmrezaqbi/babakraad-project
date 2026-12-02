@@ -714,3 +714,47 @@ msgstr "لغو شده"
 
 msgid "Returned"
 msgstr "مرجوع شده"
+
+msgid "Wishlist"
+msgstr "علاقه‌مندی‌ها"
+
+msgid "Remove from wishlist"
+msgstr "حذف از علاقه‌مندی‌ها"
+
+msgid "Added to your wishlist."
+msgstr "به علاقه‌مندی‌ها اضافه شد."
+
+msgid "Removed from your wishlist."
+msgstr "از علاقه‌مندی‌ها حذف شد."
+
+msgid "Your wishlist is empty."
+msgstr "فهرست علاقه‌مندی‌های شما خالی است."
+
+msgid "Tap the heart on a product to save it here for later."
+msgstr "روی قلب محصول بزنید تا برای بعد اینجا ذخیره شود."
+
+msgid "Added to compare."
+msgstr "به مقایسه اضافه شد."
+
+msgid "Removed from compare."
+msgstr "از مقایسه حذف شد."
+
+#, python-format
+msgid "You can compare up to %(max)s products. Remove one first."
+msgstr "حداکثر %(max)s محصول را می‌توان مقایسه کرد. ابتدا یکی را حذف کنید."
+
+msgid "Your compare list is empty."
+msgstr "فهرست مقایسهٔ شما خالی است."
+
+#, python-format
+msgid "Add up to %(n)s products to compare them side by side."
+msgstr "تا %(n)s محصول اضافه کنید تا کنار هم مقایسه شوند."
+
+msgid "Clear all"
+msgstr "پاک کردن همه"
+
+msgid "Price"
+msgstr "قیمت"
+
+msgid "Availability"
+msgstr "موجودی"

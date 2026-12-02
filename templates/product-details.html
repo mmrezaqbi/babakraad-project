@@ -190,6 +190,21 @@
                   </div>
                 </div>
               </form>
+
+              <div class="product-extra-actions">
+                <form method="post" action="{% url 'wishlist:toggle' product.pk %}" class="js-toggle-form">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn extra-action wishlist-btn{% if product.pk in wishlist_ids %} active{% endif %}" aria-pressed="{% if product.pk in wishlist_ids %}true{% else %}false{% endif %}">
+                    <i class="bi bi-heart{% if product.pk in wishlist_ids %}-fill{% endif %}"></i> <span>{% trans 'Wishlist' %}</span>
+                  </button>
+                </form>
+                <form method="post" action="{% url 'wishlist:compare_toggle' product.pk %}" class="js-toggle-form">
+                  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn extra-action compare-btn{% if product.pk in compare_ids %} active{% endif %}" aria-pressed="{% if product.pk in compare_ids %}true{% else %}false{% endif %}">
+                    <i class="bi bi-arrow-left-right"></i> <span>{% trans 'Compare' %}</span>
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>

@@ -84,6 +84,12 @@ def _cards(products, currency):
     return [c for c in (_card(p, currency) for p in products) if c is not None]
 
 
+def catalog_cards(product_ids, currency):
+    """Cards for the given product ids, in that order (inactive products and ones without a price are skipped)."""
+    products = {p.pk: p for p in _catalog(currency).filter(pk__in=list(product_ids))}
+    return _cards([products[i] for i in product_ids if i in products], currency)
+
+
 def related_cards(product, currency, limit=4):
     """Other active products of the same categories (newest first), topped up with the newest ones."""
     category_ids = list(product.categories.values_list("pk", flat=True))

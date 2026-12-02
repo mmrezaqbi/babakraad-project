@@ -714,3 +714,47 @@ msgstr "ملغى"
 
 msgid "Returned"
 msgstr "مُرتجع"
+
+msgid "Wishlist"
+msgstr "المفضلة"
+
+msgid "Remove from wishlist"
+msgstr "إزالة من المفضلة"
+
+msgid "Added to your wishlist."
+msgstr "تمت الإضافة إلى المفضلة."
+
+msgid "Removed from your wishlist."
+msgstr "تمت الإزالة من المفضلة."
+
+msgid "Your wishlist is empty."
+msgstr "قائمة المفضلة فارغة."
+
+msgid "Tap the heart on a product to save it here for later."
+msgstr "اضغط على القلب في أي منتج لحفظه هنا لاحقًا."
+
+msgid "Added to compare."
+msgstr "تمت الإضافة إلى المقارنة."
+
+msgid "Removed from compare."
+msgstr "تمت الإزالة من المقارنة."
+
+#, python-format
+msgid "You can compare up to %(max)s products. Remove one first."
+msgstr "يمكنك مقارنة %(max)s منتجات كحد أقصى. أزل أحدها أولًا."
+
+msgid "Your compare list is empty."
+msgstr "قائمة المقارنة فارغة."
+
+#, python-format
+msgid "Add up to %(n)s products to compare them side by side."
+msgstr "أضف حتى %(n)s منتجات لمقارنتها جنبًا إلى جنب."
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Price"
+msgstr "السعر"
+
+msgid "Availability"
+msgstr "التوفر"

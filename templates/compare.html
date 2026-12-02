@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static i18n money %}
+{% block title %}{% trans 'Compare' %} - {{ site.site_name|default:"Babak Raad" }}{% endblock %}
+{% block body_class %}compare-page{% endblock %}
+{% block extra_meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block seo_links %}{% endblock %}
+
+{% block content %}
+  <main class="main">
+    <div class="page-title light-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">{% trans 'Compare' %}</h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
+            <li class="current">{% trans 'Compare' %}</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <section class="section compare">
+      <div class="container">
+        {% if not cards %}
+        <div class="text-center py-5">
+          <i class="bi bi-arrow-left-right display-4 d-block mb-3"></i>
+          <p>{% trans 'Your compare list is empty.' %}</p>
+          <p class="text-muted">{% blocktrans with n=compare_max %}Add up to {{ n }} products to compare them side by side.{% endblocktrans %}</p>
+          <a href="{% url 'home' %}" class="btn btn-primary">{% trans 'Continue shopping' %}</a>
+        </div>
+        {% else %}
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <form method="post" action="{% url 'wishlist:compare_clear' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm">{% trans 'Clear all' %}</button>
+          </form>
+          {% include "partials/currency_form.html" %}
+        </div>
+        <div class="table-responsive">
+          <table class="table compare-table align-middle">
+            <tbody>
+              <tr>
+                <th scope="row" class="visually-hidden">{% trans 'Product' %}</th>
+                {% for card in cards %}
+                <td class="compare-product">
+                  <a href="{{ card.product.get_absolute_url }}"><img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid" loading="lazy"></a>
+                  <h6 class="mt-2"><a href="{{ card.product.get_absolute_url }}">{{ card.product.localized_name }}</a></h6>
+                  <form method="post" action="{% url 'wishlist:compare_toggle' card.product.pk %}" class="js-toggle-form" data-remove-column>
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-x-circle"></i> {% trans 'Remove' %}</button>
+                  </form>
+                </td>
+                {% endfor %}
+              </tr>
+              <tr>
+                <th scope="row">{% trans 'Price' %}</th>
+                {% for card in cards %}
+                <td>
+                  {% if card.on_sale %}<span class="old-price text-decoration-line-through text-muted">{{ card.regular|money:currency }}</span> {% endif %}
+                  <strong>{{ card.final|money:currency }}</strong>
+                </td>
+                {% endfor %}
+              </tr>
+              <tr>
+                <th scope="row">{% trans 'Categories' %}</th>
+                {% for card in cards %}<td>{{ card.category|default:"—" }}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th scope="row">{% trans 'Size' %}</th>
+                {% for card in cards %}<td>{% for s in card.product.sizes.all %}{{ s.localized_name }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th scope="row">{% trans 'Color' %}</th>
+                {% for card in cards %}<td>{% for c in card.product.colors.all %}{{ c.localized_name }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th scope="row">{% trans 'Fabric' %}</th>
+                {% for card in cards %}<td>{{ card.product.localized_fabric|default:"—" }}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th scope="row">{% trans 'Pieces' %}</th>
+                {% for card in cards %}<td>{{ card.product.piece_count|default:"—" }}</td>{% endfor %}
+              </tr>
+              <tr>
+                <th scope="row">{% trans 'Availability' %}</th>
+                {% for card in cards %}
+                <td>{% if card.in_stock %}<span class="text-success">{% trans 'Available' %}</span>{% else %}<span class="text-danger">{% trans 'Unavailable' %}</span>{% endif %}</td>
+                {% endfor %}
+              </tr>
+              <tr>
+                <th scope="row"></th>
+                {% for card in cards %}
+                <td>
+                  {% if not card.in_stock %}
+                  <button type="button" class="btn btn-secondary btn-sm" disabled>{% trans 'Unavailable' %}</button>
+                  {% elif card.needs_options %}
+                  <a href="{{ card.product.get_absolute_url }}" class="btn btn-primary btn-sm">{% trans 'Select Options' %}</a>
+                  {% else %}
+                  <form action="{% url 'cart:add' card.product.pk %}" method="post">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-primary btn-sm">{% trans 'Add to Cart' %}</button>
+                  </form>
+                  {% endif %}
+                </td>
+                {% endfor %}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+{% endblock %}

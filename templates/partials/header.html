@@ -123,6 +123,16 @@
             </div>
           </div>
 
+          <!-- Compare & Wishlist -->
+          <a href="{% url 'wishlist:compare' %}" class="header-action-btn" aria-label="{% trans 'Compare' %}">
+            <i class="bi bi-arrow-left-right"></i>
+            <span class="badge" data-compare-count>{{ compare_count|default:0 }}</span>
+          </a>
+          <a href="{% url 'wishlist:list' %}" class="header-action-btn" aria-label="{% trans 'Wishlist' %}">
+            <i class="bi bi-heart"></i>
+            <span class="badge" data-wishlist-count>{{ wishlist_count|default:0 }}</span>
+          </a>
+
           <!-- Cart -->
           <a href="{% url 'cart:detail' %}" class="header-action-btn" aria-label="{% trans 'Cart' %}">
             <i class="bi bi-cart3"></i>
