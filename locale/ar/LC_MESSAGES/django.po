@@ -512,3 +512,77 @@ msgstr "لا توجد طلبات بعد."
 
 msgid "All sections"
 msgstr "جميع الأقسام"
+
+# --- product page ---
+
+msgid "Previous"
+msgstr "السابق"
+
+msgid "Next"
+msgstr "التالي"
+
+msgid "You save"
+msgstr "وفّرت"
+
+msgid "Available"
+msgstr "متوفر"
+
+msgid "Quantity"
+msgstr "الكمية"
+
+msgid "Decrease"
+msgstr "تقليل"
+
+msgid "Increase"
+msgstr "زيادة"
+
+msgid "Buy Now"
+msgstr "اشترِ الآن"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Try-on Video"
+msgstr "فيديو التجربة"
+
+msgid "Fabric"
+msgstr "نوع القماش"
+
+msgid "Pieces"
+msgstr "عدد القطع"
+
+msgid "Related Products"
+msgstr "منتجات ذات صلة"
+
+msgid "Only %(n)s left"
+msgstr "تبقّى %(n)s فقط"
+
+msgid "Added to cart."
+msgstr "تمت الإضافة إلى السلة."
+
+msgid "Please choose a size."
+msgstr "يرجى اختيار المقاس."
+
+msgid "Please choose a color."
+msgstr "يرجى اختيار اللون."
+
+msgid "Chest"
+msgstr "محيط الصدر"
+
+msgid "Waist"
+msgstr "محيط الخصر"
+
+msgid "Hip"
+msgstr "محيط الورك"
+
+msgid "Shoulder"
+msgstr "عرض الكتف"
+
+msgid "Sleeve"
+msgstr "طول الكم"
+
+msgid "Length"
+msgstr "الطول"
+
+msgid "Note"
+msgstr "ملاحظة"

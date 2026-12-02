@@ -10,7 +10,7 @@
       {% elif card.is_new %}
       <div class="product-badge">{% trans 'New' %}</div>
       {% endif %}
-      <img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid" loading="lazy">
+      <a href="{{ card.product.get_absolute_url }}" aria-label="{{ card.product.localized_name }}"><img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid" loading="lazy"></a>
       <div class="product-actions">
         <button type="button" class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
           <i class="bi bi-heart"></i>
@@ -18,15 +18,15 @@
         <button type="button" class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
           <i class="bi bi-arrow-left-right"></i>
         </button>
-        <button type="button" class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
+        <a href="{{ card.product.get_absolute_url }}" class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
           <i class="bi bi-zoom-in"></i>
-        </button>
+        </a>
       </div>
       {% if not card.in_stock %}
       <button type="button" class="cart-btn" disabled>{% trans 'Unavailable' %}</button>
       {% elif card.needs_options %}
-      {# TODO: link to the product page once it exists (the shop has no product view yet): size / colour must be chosen there #}
-      <a href="#" class="cart-btn text-center text-decoration-none">{% trans 'Select Options' %}</a>
+      {# size / colour must be chosen on the product page #}
+      <a href="{{ card.product.get_absolute_url }}" class="cart-btn text-center text-decoration-none">{% trans 'Select Options' %}</a>
       {% else %}
       <form action="{% url 'cart:add' card.product.pk %}" method="post">
         {% csrf_token %}
@@ -37,8 +37,7 @@
     </div>
     <div class="product-info">
       {% if card.category %}<div class="product-category">{{ card.category }}</div>{% endif %}
-      {# TODO: point to the product page once it exists #}
-      <h4 class="product-name"><a href="#">{{ card.product.localized_name }}</a></h4>
+      <h4 class="product-name"><a href="{{ card.product.get_absolute_url }}">{{ card.product.localized_name }}</a></h4>
       <div class="product-price">
         {% if card.on_sale %}
         <span class="old-price">{{ card.regular|money:currency }}</span>

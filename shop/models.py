@@ -10,6 +10,7 @@ from django.core.validators import (
 )
 from django.db import models, transaction
 from django.db.models import Q
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
@@ -40,6 +41,20 @@ def localized(obj, base, lang=None):
     lang = (lang or get_language() or "fa")[:2]
     if lang in ("en", "ar"):
         value = getattr(obj, f"{base}_{lang}", "")
+        if value:
+            return value
+    return getattr(obj, base)
+
+
+def localized_file(obj, base, lang=None):
+    """
+    Same idea as `localized`, for image / file fields: `<base>_en` / `<base>_ar` hold the version
+    made for that language; when it has not been uploaded the default (Persian) file is used.
+    Returns the field file (falsy when nothing is uploaded at all).
+    """
+    lang = (lang or get_language() or "fa")[:2]
+    if lang in ("en", "ar"):
+        value = getattr(obj, f"{base}_{lang}", None)
         if value:
             return value
     return getattr(obj, base)
@@ -239,6 +254,14 @@ class Product(models.Model):
     featured_image = models.ImageField(
         "تصویر شاخص", upload_to="products/featured/", null=True, blank=True,
     )
+    featured_image_en = models.ImageField(
+        "تصویر شاخص (English)", upload_to="products/featured/en/", null=True, blank=True,
+        help_text="اختیاری. خالی = تصویر شاخص اصلی در نسخهٔ انگلیسی نمایش داده می‌شود.",
+    )
+    featured_image_ar = models.ImageField(
+        "تصویر شاخص (العربية)", upload_to="products/featured/ar/", null=True, blank=True,
+        help_text="اختیاری. خالی = تصویر شاخص اصلی در نسخهٔ عربی نمایش داده می‌شود.",
+    )
     try_on_video = models.FileField(
         "ویدیو تن‌خور", upload_to="products/videos/", null=True, blank=True,
         validators=[FileExtensionValidator(["mp4", "webm", "mov"])],
@@ -296,6 +319,10 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        """Product page in the active language: /<lang>/product/<slug>/"""
+        return reverse("shop:product", kwargs={"slug": self.slug})
 
     # --- Validation ------------------------------------------------------
     def clean(self):
@@ -442,6 +469,22 @@ class Product(models.Model):
     def localized_fabric(self):
         return localized(self, "fabric")
 
+    # --- Images in the active language (see `localized_file`) --------------
+    @property
+    def localized_featured_image(self):
+        return localized_file(self, "featured_image")
+
+    @property
+    def display_image(self):
+        """Featured image in the active language, else the first gallery image; None when there is none."""
+        if self.localized_featured_image:
+            return self.localized_featured_image
+        for g in self.gallery.all():          # uses prefetch_related("gallery") when present
+            image = g.localized_image
+            if image:
+                return image
+        return None
+
     # --- SEO helpers (fall back to sensible defaults) ---------------------
     @property
     def seo_title_or_name(self):
@@ -524,6 +567,10 @@ class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="gallery")
     image = models.ImageField("تصویر", upload_to="products/gallery/")
     alt_text = models.CharField("متن جایگزین (alt)", max_length=200, blank=True)
+    image_en = models.ImageField("تصویر (English)", upload_to="products/gallery/en/", null=True, blank=True)
+    image_ar = models.ImageField("تصویر (العربية)", upload_to="products/gallery/ar/", null=True, blank=True)
+    alt_text_en = models.CharField("متن جایگزین (English)", max_length=200, blank=True)
+    alt_text_ar = models.CharField("متن جایگزین (العربية)", max_length=200, blank=True)
     order = models.PositiveSmallIntegerField("ترتیب", default=0)
 
     class Meta:
@@ -533,6 +580,14 @@ class ProductImage(models.Model):
 
     def __str__(self):
         return f"{self.product.name} #{self.pk}"
+
+    @property
+    def localized_image(self):
+        return localized_file(self, "image")
+
+    @property
+    def localized_alt(self):
+        return localized(self, "alt_text") or self.product.localized_name
 
 
 class SizeChartRow(models.Model):

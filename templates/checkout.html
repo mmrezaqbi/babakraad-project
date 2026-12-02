@@ -39,7 +39,7 @@
             <div class="card card-body mb-3">
               {% for item in cart_lines %}{% if item.is_available %}
               <div class="d-flex justify-content-between gap-3 mb-2">
-                <span>{{ item.product.localized_name }} &times; {{ item.quantity }}</span>
+                <span><a href="{{ item.product.get_absolute_url }}">{{ item.product.localized_name }}</a> &times; {{ item.quantity }}</span>
                 <span class="text-nowrap">{{ item.line_total|money:cart.currency }}</span>
               </div>
               {% endif %}{% endfor %}

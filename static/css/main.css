@@ -12624,3 +12624,19 @@ section,
     padding: 4px;
   }
 }
+
+/* Product links: titles and images that became links should look like the text/pictures they replaced */
+.product-card .product-info h4 a,
+.product-card .product-name a,
+.product-item .product-name a,
+.product-showcase .product-details h6 a,
+.cart-items .product-title a,
+.product-mini > a { color: inherit; text-decoration: none; }
+.product-card .product-name a:hover,
+.product-item .product-name a:hover,
+.product-showcase .product-details h6 a:hover,
+.cart-items .product-title a:hover { color: var(--accent-color); }
+.product-image > a,
+.product-card.featured > a,
+.product-mini > a,
+.cart-items .product-image > a { display: block; }

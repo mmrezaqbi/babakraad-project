@@ -28,7 +28,7 @@ HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 class Card:
     """A product as the home page needs it (prices already worked out for one currency)."""
     product: Product
-    image: object                 # ImageFieldFile (featured or first gallery image) or None
+    image: object                 # ImageFieldFile (featured or first gallery image, in the active language) or None
     category: str
     regular: Decimal
     final: Decimal
@@ -60,7 +60,7 @@ def _card(product, currency):
     if on_sale and regular:
         percent = int(((regular - final) / regular * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
-    image = product.featured_image or next((g.image for g in product.gallery.all() if g.image), None)
+    image = product.display_image
     category = next(iter(product.categories.all()), None)
     sizes, colors = list(product.sizes.all()), list(product.colors.all())
     variants = list(product.variants.all())
@@ -82,6 +82,19 @@ def _card(product, currency):
 
 def _cards(products, currency):
     return [c for c in (_card(p, currency) for p in products) if c is not None]
+
+
+def related_cards(product, currency, limit=4):
+    """Other active products of the same categories (newest first), topped up with the newest ones."""
+    category_ids = list(product.categories.values_list("pk", flat=True))
+    cards = []
+    if category_ids:
+        qs = (_catalog(currency).filter(categories__in=category_ids).exclude(pk=product.pk)
+              .distinct().order_by("-created_at", "-pk")[:limit])
+        cards = _cards(qs, currency)
+    if len(cards) < limit:
+        cards += _newest(currency, limit - len(cards), exclude=[product.pk] + [c.product.pk for c in cards])
+    return cards
 
 
 def _newest(currency, limit, exclude=()):
@@ -136,7 +149,7 @@ def _categories(currency):
         if not image:
             with_image = (products.prefetch_related(None)
                           .exclude(featured_image__isnull=True).exclude(featured_image="").first())
-            image = with_image.featured_image if with_image else None
+            image = with_image.localized_featured_image if with_image else None
         result.append({"category": category, "count": count, "image": image or None})
         if len(result) == CATEGORY_CARDS:
             break

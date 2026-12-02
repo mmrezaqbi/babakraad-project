@@ -512,3 +512,77 @@ msgstr "هنوز سفارشی ثبت نشده است."
 
 msgid "All sections"
 msgstr "همهٔ بخش‌ها"
+
+# --- product page ---
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Next"
+msgstr "بعدی"
+
+msgid "You save"
+msgstr "سود شما"
+
+msgid "Available"
+msgstr "موجود"
+
+msgid "Quantity"
+msgstr "تعداد"
+
+msgid "Decrease"
+msgstr "کاهش"
+
+msgid "Increase"
+msgstr "افزایش"
+
+msgid "Buy Now"
+msgstr "خرید فوری"
+
+msgid "Overview"
+msgstr "معرفی"
+
+msgid "Try-on Video"
+msgstr "ویدیو تن‌خور"
+
+msgid "Fabric"
+msgstr "جنس پارچه"
+
+msgid "Pieces"
+msgstr "تعداد تکه"
+
+msgid "Related Products"
+msgstr "محصولات مرتبط"
+
+msgid "Only %(n)s left"
+msgstr "فقط %(n)s عدد باقی مانده"
+
+msgid "Added to cart."
+msgstr "به سبد خرید اضافه شد."
+
+msgid "Please choose a size."
+msgstr "لطفاً سایز را انتخاب کنید."
+
+msgid "Please choose a color."
+msgstr "لطفاً رنگ را انتخاب کنید."
+
+msgid "Chest"
+msgstr "دور سینه"
+
+msgid "Waist"
+msgstr "دور کمر"
+
+msgid "Hip"
+msgstr "دور باسن"
+
+msgid "Shoulder"
+msgstr "عرض شانه"
+
+msgid "Sleeve"
+msgstr "قد آستین"
+
+msgid "Length"
+msgstr "قد"
+
+msgid "Note"
+msgstr "توضیح"

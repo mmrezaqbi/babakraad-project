@@ -8,6 +8,8 @@ from django.utils.html import escape, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 
+from shop.models import localized, localized_file
+
 
 def split_terms(value):
     """Split a comma / Persian-comma / newline separated string into a clean list."""
@@ -141,6 +143,34 @@ class Article(models.Model):
         "تصویر شاخص", upload_to="blog/featured/", null=True, blank=True,
     )
     featured_image_alt = models.CharField("متن جایگزین تصویر شاخص (alt)", max_length=200, blank=True)
+    # --- Translations (empty = the Persian text above is shown) -------------
+    title_en = models.CharField("عنوان مقاله (English)", max_length=255, blank=True)
+    title_ar = models.CharField("عنوان مقاله (العربية)", max_length=255, blank=True)
+    excerpt_en = models.TextField("خلاصه مقاله (English)", blank=True)
+    excerpt_ar = models.TextField("خلاصه مقاله (العربية)", blank=True)
+    content_en = models.TextField(
+        "متن مقاله HTML (English)", blank=True,
+        help_text="خالی = متن فارسی نمایش داده می‌شود. [[image:شناسه]] اینجا هم کار می‌کند.",
+    )
+    content_ar = models.TextField(
+        "متن مقاله HTML (العربية)", blank=True,
+        help_text="خالی = متن فارسی نمایش داده می‌شود. [[image:شناسه]] اینجا هم کار می‌کند.",
+    )
+    seo_title_en = models.CharField("عنوان سئو (English)", max_length=70, blank=True)
+    seo_title_ar = models.CharField("عنوان سئو (العربية)", max_length=70, blank=True)
+    meta_description_en = models.CharField("متا دسکریپشن (English)", max_length=320, blank=True)
+    meta_description_ar = models.CharField("متا دسکریپشن (العربية)", max_length=320, blank=True)
+
+    featured_image_en = models.ImageField(
+        "تصویر شاخص (English)", upload_to="blog/featured/en/", null=True, blank=True,
+        help_text="اختیاری. خالی = تصویر شاخص اصلی نمایش داده می‌شود.",
+    )
+    featured_image_ar = models.ImageField(
+        "تصویر شاخص (العربية)", upload_to="blog/featured/ar/", null=True, blank=True,
+        help_text="اختیاری. خالی = تصویر شاخص اصلی نمایش داده می‌شود.",
+    )
+    featured_image_alt_en = models.CharField("متن جایگزین تصویر شاخص (English)", max_length=200, blank=True)
+    featured_image_alt_ar = models.CharField("متن جایگزین تصویر شاخص (العربية)", max_length=200, blank=True)
 
     categories = models.ManyToManyField(
         ArticleCategory, verbose_name="دسته‌بندی‌ها", blank=True, related_name="articles",
@@ -213,27 +243,50 @@ class Article(models.Model):
             img = images.get(int(match.group(1)))
             return img.as_html() if img else ""
 
-        return mark_safe(IMAGE_PLACEHOLDER.sub(repl, self.content or ""))
+        return mark_safe(IMAGE_PLACEHOLDER.sub(repl, self.localized_content or ""))
 
     @property
     def plain_text(self):
-        return strip_tags(IMAGE_PLACEHOLDER.sub("", self.content or ""))
+        return strip_tags(IMAGE_PLACEHOLDER.sub("", self.localized_content or ""))
+
+    # --- Text in the active language (see shop.models.localized) -----------
+    @property
+    def localized_title(self):
+        return localized(self, "title")
+
+    @property
+    def localized_excerpt(self):
+        return localized(self, "excerpt")
+
+    @property
+    def localized_content(self):
+        return localized(self, "content")
 
     @property
     def reading_time_minutes(self):
         words = len(self.plain_text.split())
         return max(1, round(words / 200))
 
+    # --- Images in the active language (see shop.models.localized_file) ---
+    @property
+    def localized_featured_image(self):
+        return localized_file(self, "featured_image")
+
+    @property
+    def localized_featured_image_alt(self):
+        return localized(self, "featured_image_alt") or self.localized_title
+
     # --- SEO helpers -----------------------------------------------------
     @property
     def seo_title_or_title(self):
-        return self.seo_title or self.title
+        return localized(self, "seo_title") or self.localized_title
 
     @property
     def meta_description_or_excerpt(self):
-        if self.meta_description:
-            return self.meta_description
-        return (strip_tags(self.excerpt) or self.plain_text)[:160]
+        description = localized(self, "meta_description")
+        if description:
+            return description
+        return (strip_tags(self.localized_excerpt) or self.plain_text)[:160]
 
     @property
     def focus_keyword_synonyms_list(self):
@@ -268,6 +321,12 @@ class ArticleImage(models.Model):
     image = models.ImageField("تصویر", upload_to="blog/content/")
     alt_text = models.CharField("متن جایگزین (alt)", max_length=200, blank=True)
     caption = models.CharField("زیرنویس", max_length=250, blank=True)
+    image_en = models.ImageField("تصویر (English)", upload_to="blog/content/en/", null=True, blank=True)
+    image_ar = models.ImageField("تصویر (العربية)", upload_to="blog/content/ar/", null=True, blank=True)
+    alt_text_en = models.CharField("متن جایگزین (English)", max_length=200, blank=True)
+    alt_text_ar = models.CharField("متن جایگزین (العربية)", max_length=200, blank=True)
+    caption_en = models.CharField("زیرنویس (English)", max_length=250, blank=True)
+    caption_ar = models.CharField("زیرنویس (العربية)", max_length=250, blank=True)
     order = models.PositiveSmallIntegerField("ترتیب", default=0)
 
     class Meta:
@@ -282,9 +341,15 @@ class ArticleImage(models.Model):
     def placeholder(self):
         return f"[[image:{self.pk}]]" if self.pk else ""
 
+    @property
+    def localized_image(self):
+        return localized_file(self, "image")
+
     def as_html(self):
-        alt = escape(self.alt_text or self.article.title)
-        html = f'<figure class="article-figure"><img src="{escape(self.image.url)}" alt="{alt}" loading="lazy" style="max-width:100%;height:auto;">'
-        if self.caption:
-            html += f"<figcaption>{escape(self.caption)}</figcaption>"
+        """<figure> with the image made for the active language (falls back to the default one)."""
+        alt = escape(localized(self, "alt_text") or self.article.localized_title)
+        html = f'<figure class="article-figure"><img src="{escape(self.localized_image.url)}" alt="{alt}" loading="lazy" style="max-width:100%;height:auto;">'
+        caption = localized(self, "caption")
+        if caption:
+            html += f"<figcaption>{escape(caption)}</figcaption>"
         return html + "</figure>"

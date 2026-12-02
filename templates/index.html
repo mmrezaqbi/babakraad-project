@@ -43,10 +43,10 @@
           {% if hero_featured %}
           <div class="product-showcase" data-aos="fade-left" data-aos-delay="200">
             <div class="product-card featured">
-              <img src="{% if hero_featured.image %}{{ hero_featured.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ hero_featured.product.localized_name }}" class="img-fluid">
+              <a href="{{ hero_featured.product.get_absolute_url }}"><img src="{% if hero_featured.image %}{{ hero_featured.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ hero_featured.product.localized_name }}" class="img-fluid"></a>
               {% if hero_featured.ranked %}<div class="product-badge">{% trans 'Best Seller' %}</div>{% endif %}
               <div class="product-info">
-                <h4>{{ hero_featured.product.localized_name }}</h4>
+                <h4><a href="{{ hero_featured.product.get_absolute_url }}">{{ hero_featured.product.localized_name }}</a></h4>
                 <div class="price">
                   <span class="sale-price">{{ hero_featured.final|money:currency }}</span>
                   {% if hero_featured.on_sale %}<span class="original-price">{{ hero_featured.regular|money:currency }}</span>{% endif %}
@@ -58,7 +58,7 @@
             <div class="product-grid">
               {% for card in hero_minis %}
               <div class="product-mini" data-aos="zoom-in" data-aos-delay="{{ forloop.counter|add:3 }}00">
-                <img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid">
+                <a href="{{ card.product.get_absolute_url }}" aria-label="{{ card.product.localized_name }}"><img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid"></a>
                 <span class="mini-price">{{ card.final|money:currency }}</span>
               </div>
               {% endfor %}
@@ -266,11 +266,11 @@
           <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid">
+                <a href="{{ card.product.get_absolute_url }}" aria-label="{{ card.product.localized_name }}"><img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid"></a>
                 <div class="discount-badge" dir="ltr">-{{ card.percent }}%</div>
               </div>
               <div class="product-details">
-                <h6>{{ card.product.localized_name }}</h6>
+                <h6><a href="{{ card.product.get_absolute_url }}">{{ card.product.localized_name }}</a></h6>
                 <div class="price-section">
                   <span class="original-price">{{ card.regular|money:currency }}</span>
                   <span class="sale-price">{{ card.final|money:currency }}</span>

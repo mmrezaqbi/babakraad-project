@@ -5,6 +5,7 @@ from django.conf import settings
 from django.test import TestCase, override_settings
 from django.utils import timezone, translation
 
+from blog.models import Article, ArticleImage
 from orders.models import Order, OrderItem
 from shop.models import Category, Color, Product, ProductPrice, ProductVariant, Size
 
@@ -156,3 +157,59 @@ class HomePageDataTests(TestCase):
     def test_cart_count_in_the_hero_is_the_real_one(self):
         self.client.post(f"/fa/cart/add/{self.p1.pk}/", {"quantity": 2})
         self.assertContains(self.home(), '<span class="notification-dot">2</span>')
+
+
+class ArticleLanguageImageTests(TestCase):
+    def setUp(self):
+        from django.utils import translation
+        self.addCleanup(translation.activate, "fa")
+        self.a = Article.objects.create(
+            title="راهنمای سایز", featured_image="blog/featured/fa.jpg", featured_image_ar="blog/featured/ar/ar.jpg",
+            featured_image_alt_ar="دليل المقاس")
+        self.img = ArticleImage.objects.create(
+            article=self.a, image="blog/content/fa.jpg", alt_text="جدول", caption="جدول سایز",
+            image_en="blog/content/en/en.jpg", alt_text_en="Size chart", caption_en="Size chart")
+        self.a.content = f"<p>متن</p>{self.img.placeholder}"
+        self.a.save()
+
+    def test_featured_image_per_language(self):
+        from django.utils import translation
+        with translation.override("ar"):
+            self.assertEqual(self.a.localized_featured_image.name, "blog/featured/ar/ar.jpg")
+            self.assertEqual(self.a.localized_featured_image_alt, "دليل المقاس")
+        with translation.override("en"):                       # no English picture -> default
+            self.assertEqual(self.a.localized_featured_image.name, "blog/featured/fa.jpg")
+            self.assertEqual(self.a.localized_featured_image_alt, "راهنمای سایز")
+
+    def test_inline_image_placeholder_renders_the_language_version(self):
+        from django.utils import translation
+        with translation.override("en"):
+            html = str(Article.objects.get(pk=self.a.pk).content_html)
+            self.assertIn("blog/content/en/en.jpg", html)
+            self.assertIn("Size chart", html)
+        with translation.override("fa"):
+            html = str(Article.objects.get(pk=self.a.pk).content_html)
+            self.assertIn("blog/content/fa.jpg", html)
+            self.assertNotIn("en/en.jpg", html)
+
+
+class ArticleTextTranslationTests(TestCase):
+    def setUp(self):
+        from django.utils import translation
+        self.addCleanup(translation.activate, "fa")
+        self.a = Article.objects.create(
+            title="راهنمای سایز", title_en="Size guide", excerpt="خلاصه", content="<p>متن فارسی</p>",
+            content_en="<p>English body</p>", seo_title_ar="دليل")
+
+    def test_text_follows_language_with_persian_fallback(self):
+        from django.utils import translation
+        with translation.override("en"):
+            self.assertEqual(self.a.localized_title, "Size guide")
+            self.assertIn("English body", self.a.content_html)
+            self.assertEqual(self.a.localized_excerpt, "خلاصه")       # not translated -> Persian
+        with translation.override("ar"):
+            self.assertEqual(self.a.localized_title, "راهنمای سایز")
+            self.assertEqual(self.a.seo_title_or_title, "دليل")
+            self.assertIn("متن فارسی", self.a.content_html)
+        with translation.override("fa"):
+            self.assertEqual(self.a.seo_title_or_title, "راهنمای سایز")

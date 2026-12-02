@@ -15,6 +15,7 @@ class ProductPriceInline(admin.TabularInline):
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 1
+    fields = ("image", "alt_text", "order", "image_en", "alt_text_en", "image_ar", "alt_text_ar")
 
 
 class SizeChartRowInline(admin.TabularInline):
@@ -90,7 +91,7 @@ class ProductAdmin(admin.ModelAdmin):
         ("رسانه", {"fields": ("featured_image", "try_on_video")}),
         ("ترجمه (انگلیسی / عربی)", {
             "fields": ("name_en", "name_ar", "description_en", "description_ar", "fabric_en", "fabric_ar",
-                       "seo_title_en", "seo_title_ar", "meta_description_en", "meta_description_ar"),
+                       "featured_image_en", "featured_image_ar", "seo_title_en", "seo_title_ar", "meta_description_en", "meta_description_ar"),
             "description": "خالی بگذارید تا متن فارسی نمایش داده شود.",
         }),
         ("سئو", {

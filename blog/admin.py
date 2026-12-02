@@ -20,7 +20,8 @@ class ArticleCategoryAdmin(admin.ModelAdmin):
 class ArticleImageInline(admin.TabularInline):
     model = ArticleImage
     extra = 1
-    fields = ("image", "alt_text", "caption", "order", "insert_code")
+    fields = ("image", "alt_text", "caption", "order", "insert_code",
+              "image_en", "alt_text_en", "caption_en", "image_ar", "alt_text_ar", "caption_ar")
     readonly_fields = ("insert_code",)
 
     @admin.display(description="کد درج در متن")
@@ -34,7 +35,7 @@ class ArticleImageInline(admin.TabularInline):
 class ArticleAdmin(admin.ModelAdmin):
     list_display = ("title", "status", "published_at", "author", "noindex")
     list_filter = ("status", "categories", "noindex", "author")
-    search_fields = ("title", "slug", "focus_keyword")
+    search_fields = ("title", "title_en", "title_ar", "slug", "focus_keyword")
     date_hierarchy = "published_at"
     prepopulated_fields = {"slug": ("title",)}
     filter_horizontal = ("categories",)
@@ -43,6 +44,12 @@ class ArticleAdmin(admin.ModelAdmin):
     fieldsets = (
         ("اطلاعات اصلی", {"fields": ("title", "status", "published_at", "author", "categories")}),
         ("محتوا", {"fields": ("excerpt", "content", "featured_image", "featured_image_alt", "related_products")}),
+        ("ترجمه (انگلیسی / عربی)", {
+            "fields": ("title_en", "title_ar", "excerpt_en", "excerpt_ar", "content_en", "content_ar",
+                       "seo_title_en", "seo_title_ar", "meta_description_en", "meta_description_ar",
+                       "featured_image_en", "featured_image_alt_en", "featured_image_ar", "featured_image_alt_ar"),
+            "description": "خالی بگذارید تا متن و تصویر فارسی نمایش داده شود.",
+        }),
         ("سئو", {
             "fields": (
                 "slug", "seo_title", "meta_description",

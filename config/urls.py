@@ -12,7 +12,7 @@ from django.views.i18n import set_language
 
 from shop.views import set_currency
 
-from .sitemaps import StaticViewSitemap
+from .sitemaps import ProductSitemap, StaticViewSitemap
 
 
 def robots_txt(request):
@@ -40,13 +40,14 @@ urlpatterns = [
     path('i18n/setlang/', switch_language, name='set_language'),
     path('currency/', set_currency, name='set_currency'),
     path('robots.txt', robots_txt),
-    path('sitemap.xml', sitemap, {'sitemaps': {'static': StaticViewSitemap}},
+    path('sitemap.xml', sitemap, {'sitemaps': {'static': StaticViewSitemap, 'products': ProductSitemap}},
          name='django.contrib.sitemaps.views.sitemap'),
     path('panel/', include('dashboard.urls')),
 ]
 
 urlpatterns += i18n_patterns(
     path('', include('blog.urls')),
+    path('', include('shop.urls')),
     path('cart/', include('cart.urls')),
     path('orders/', include('orders.urls')),
     path('accounts/', include('accounts.urls')),

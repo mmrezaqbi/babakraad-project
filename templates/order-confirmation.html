@@ -27,7 +27,7 @@
             <div class="card card-body">
               {% for item in order.items.all %}
               <div class="d-flex justify-content-between gap-3 mb-2">
-                <span>{{ item.product_name }}{% if item.color_name %} - {{ item.color_name }}{% endif %}{% if item.size_name %} - {{ item.size_name }}{% endif %} &times; {{ item.quantity }}</span>
+                <span>{% if item.product and item.product.is_active %}<a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}{% if item.color_name %} - {{ item.color_name }}{% endif %}{% if item.size_name %} - {{ item.size_name }}{% endif %} &times; {{ item.quantity }}</span>
                 <span class="text-nowrap">{{ item.line_total|money:order.currency }}</span>
               </div>
               {% endfor %}
