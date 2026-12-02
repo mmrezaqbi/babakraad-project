@@ -95,7 +95,7 @@
             </button>
             <div class="dropdown-menu">
               <div class="dropdown-header">
-                <h6>{% trans 'Welcome to' %} <span class="sitename">{{ site.site_name|default:"Babak Raad" }}</span></h6>
+                <h6>{% with sitename=site.site_name|default:"Babak Raad" %}{% blocktrans %}Welcome to <span class="sitename">{{ sitename }}</span>{% endblocktrans %}{% endwith %}</h6>
                 {% if user.is_authenticated %}
                 <p class="mb-0">{{ user.get_full_name|default:user.email }}</p>
                 {% else %}

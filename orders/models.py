@@ -255,6 +255,17 @@ class OrderItem(models.Model):
     original_unit_price = models.DecimalField("قیمت واحد اصلی", max_digits=15, decimal_places=3, blank=True, null=True)
     quantity = models.PositiveSmallIntegerField("تعداد", default=1, validators=[MinValueValidator(1)])
 
+    @property
+    def localized_size_name(self):
+        """Size in the active language (the snapshot name when the size no longer exists)."""
+        size = self.variant.size if self.variant_id and self.variant.size_id else None
+        return size.localized_name if size and size.name == self.size_name else self.size_name
+
+    @property
+    def localized_color_name(self):
+        color = self.variant.color if self.variant_id and self.variant.color_id else None
+        return color.localized_name if color and color.name == self.color_name else self.color_name
+
     class Meta:
         verbose_name = "آیتم سفارش"
         verbose_name_plural = "آیتم‌های سفارش"

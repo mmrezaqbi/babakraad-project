@@ -107,9 +107,6 @@ msgstr "اللغة"
 msgid "Account"
 msgstr "الحساب"
 
-msgid "Welcome to <span class=\"sitename\">Babak Raad</span>"
-msgstr "مرحبًا بك في <span class=\"sitename\">Babak Raad</span>"
-
 msgid "Access account and manage orders"
 msgstr "الوصول إلى حسابك وإدارة طلباتك"
 
@@ -586,3 +583,134 @@ msgstr "الطول"
 
 msgid "Note"
 msgstr "ملاحظة"
+
+#, python-format
+msgid "Welcome to <span class=\"sitename\">%(name)s</span>"
+msgstr "مرحبًا بك في <span class=\"sitename\">%(name)s</span>"
+
+msgid "Added to your cart."
+msgstr "تمت الإضافة إلى سلة التسوق."
+
+msgid "Item not found."
+msgstr "العنصر غير موجود."
+
+msgid "Invalid quantity."
+msgstr "الكمية غير صالحة."
+
+msgid "Your cart has been updated."
+msgstr "تم تحديث سلة التسوق."
+
+msgid "Item removed."
+msgstr "تمت إزالة العنصر."
+
+msgid "Your cart has been cleared."
+msgstr "تم إفراغ سلة التسوق."
+
+#, python-format
+msgid "Quantity must be between 1 and %(max)s."
+msgstr "يجب أن تكون الكمية بين 1 و%(max)s."
+
+msgid "Please select a size."
+msgstr "يرجى اختيار المقاس."
+
+msgid "This product has no sizes."
+msgstr "هذا المنتج ليس له مقاسات."
+
+msgid "Please select a color."
+msgstr "يرجى اختيار اللون."
+
+msgid "This product has no colors."
+msgstr "هذا المنتج ليس له ألوان."
+
+msgid "This size and color combination is not available."
+msgstr "هذه التشكيلة من المقاس واللون غير متوفرة."
+
+msgid "This size and color combination is out of stock."
+msgstr "هذه التشكيلة من المقاس واللون نفدت من المخزون."
+
+#, python-format
+msgid "Only %(stock)s left of this combination."
+msgstr "يتوفر فقط %(stock)s من هذه التشكيلة."
+
+msgid "This size is not available for this product."
+msgstr "هذا المقاس غير متوفر لهذا المنتج."
+
+msgid "This color is not available for this product."
+msgstr "هذا اللون غير متوفر لهذا المنتج."
+
+msgid "This product has no price in the selected currency."
+msgstr "ليس لهذا المنتج سعر بالعملة المختارة."
+
+msgid "Some items have no price in the selected currency."
+msgstr "بعض المنتجات ليس لها سعر بالعملة المختارة."
+
+msgid "The order currency has changed. Please review the new amount and submit again."
+msgstr "تغيّرت عملة الطلب. يرجى مراجعة المبلغ الجديد ثم إرسال الطلب مرة أخرى."
+
+#, python-format
+msgid "“%(name)s” has no price in the selected currency. Remove it or change the currency."
+msgstr "«%(name)s» ليس له سعر بالعملة المختارة. أزله أو غيّر العملة."
+
+msgid "Your cart is empty or its products are no longer available."
+msgstr "سلة التسوق فارغة أو لم تعد منتجاتها متوفرة."
+
+#, python-format
+msgid "Not enough stock for “%(name)s” (%(variant)s)."
+msgstr "المخزون غير كافٍ لـ «%(name)s» (%(variant)s)."
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Last name"
+msgstr "اسم العائلة"
+
+msgid "Phone number"
+msgstr "رقم الهاتف"
+
+msgid "Country"
+msgstr "الدولة"
+
+msgid "Province / State"
+msgstr "المحافظة / الولاية"
+
+msgid "City"
+msgstr "المدينة"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Apartment / Unit"
+msgstr "الشقة / الوحدة"
+
+msgid "Postal code"
+msgstr "الرمز البريدي"
+
+msgid "Order notes"
+msgstr "ملاحظات الطلب"
+
+msgid "Enter a valid phone number."
+msgstr "أدخل رقم هاتف صالحًا."
+
+msgid "Online payment"
+msgstr "الدفع عبر الإنترنت"
+
+msgid "Card to card"
+msgstr "تحويل بطاقة إلى بطاقة"
+
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+msgid "Processing"
+msgstr "قيد المعالجة"
+
+msgid "Shipped"
+msgstr "تم الشحن"
+
+msgid "Delivered"
+msgstr "تم التسليم"
+
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgid "Returned"
+msgstr "مُرتجع"

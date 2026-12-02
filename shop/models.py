@@ -67,6 +67,9 @@ def localized_file(obj, base, lang=None):
 class Size(models.Model):
     name = models.CharField("سایز", max_length=20, unique=True)
     order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0)
+    # Translations (empty = the Persian name above is shown)
+    name_en = models.CharField("سایز (English)", max_length=20, blank=True)
+    name_ar = models.CharField("سایز (العربية)", max_length=20, blank=True)
 
     class Meta:
         ordering = ["order", "name"]
@@ -75,6 +78,10 @@ class Size(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def localized_name(self):
+        return localized(self, "name")
 
 
 class Color(models.Model):
@@ -86,6 +93,9 @@ class Color(models.Model):
         validators=[RegexValidator(r"^#[0-9A-Fa-f]{6}$", "کد رنگ باید مثل #6B8E23 باشد.")],
         help_text="اختیاری. مثل #6B8E23",
     )
+    # Translations (empty = the Persian name above is shown)
+    name_en = models.CharField("نام رنگ (English)", max_length=50, blank=True)
+    name_ar = models.CharField("نام رنگ (العربية)", max_length=50, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -94,6 +104,10 @@ class Color(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def localized_name(self):
+        return localized(self, "name")
 
 
 # ---------------------------------------------------------------------------

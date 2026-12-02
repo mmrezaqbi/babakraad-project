@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -60,7 +61,7 @@ def cart_add(request, product_id):
         cart.add(product, size, color, quantity)
     except ValidationError as exc:
         return _respond(request, False, _error_text(exc), cart, status=400)
-    return _respond(request, True, "به سبد خرید اضافه شد.", cart)
+    return _respond(request, True, _("Added to your cart."), cart)
 
 
 @require_POST
@@ -68,7 +69,7 @@ def cart_update(request, item_id):
     cart = get_cart(request)
     item = get_object_or_404(CartItem, pk=item_id, cart=cart) if cart else None
     if item is None:
-        return _respond(request, False, "آیتم پیدا نشد.", cart, status=404)
+        return _respond(request, False, _("Item not found."), cart, status=404)
     item.cart = cart  # validate in the request's currency
     try:
         item.quantity = int(request.POST.get("quantity", item.quantity))
@@ -78,8 +79,8 @@ def cart_update(request, item_id):
             item.full_clean()
             item.save()
     except (ValueError, ValidationError) as exc:
-        return _respond(request, False, _error_text(exc) if isinstance(exc, ValidationError) else "تعداد نامعتبر است.", cart, status=400)
-    return _respond(request, True, "سبد خرید به‌روز شد.", cart)
+        return _respond(request, False, _error_text(exc) if isinstance(exc, ValidationError) else _("Invalid quantity."), cart, status=400)
+    return _respond(request, True, _("Your cart has been updated."), cart)
 
 
 @require_POST
@@ -87,7 +88,7 @@ def cart_remove(request, item_id):
     cart = get_cart(request)
     if cart:
         CartItem.objects.filter(pk=item_id, cart=cart).delete()
-    return _respond(request, True, "آیتم حذف شد.", cart)
+    return _respond(request, True, _("Item removed."), cart)
 
 
 @require_POST
@@ -95,4 +96,4 @@ def cart_clear(request):
     cart = get_cart(request)
     if cart:
         cart.clear()
-    return _respond(request, True, "سبد خرید خالی شد.", cart)
+    return _respond(request, True, _("Your cart has been cleared."), cart)

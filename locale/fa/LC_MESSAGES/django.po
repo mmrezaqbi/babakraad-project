@@ -107,9 +107,6 @@ msgstr "زبان"
 msgid "Account"
 msgstr "حساب کاربری"
 
-msgid "Welcome to <span class=\"sitename\">Babak Raad</span>"
-msgstr "به <span class=\"sitename\">Babak Raad</span> خوش آمدید"
-
 msgid "Access account and manage orders"
 msgstr "ورود به حساب و مدیریت سفارش‌ها"
 
@@ -586,3 +583,134 @@ msgstr "قد"
 
 msgid "Note"
 msgstr "توضیح"
+
+#, python-format
+msgid "Welcome to <span class=\"sitename\">%(name)s</span>"
+msgstr "به <span class=\"sitename\">%(name)s</span> خوش آمدید"
+
+msgid "Added to your cart."
+msgstr "به سبد خرید اضافه شد."
+
+msgid "Item not found."
+msgstr "آیتم پیدا نشد."
+
+msgid "Invalid quantity."
+msgstr "تعداد نامعتبر است."
+
+msgid "Your cart has been updated."
+msgstr "سبد خرید به‌روز شد."
+
+msgid "Item removed."
+msgstr "آیتم حذف شد."
+
+msgid "Your cart has been cleared."
+msgstr "سبد خرید خالی شد."
+
+#, python-format
+msgid "Quantity must be between 1 and %(max)s."
+msgstr "تعداد باید بین ۱ تا %(max)s باشد."
+
+msgid "Please select a size."
+msgstr "انتخاب سایز الزامی است."
+
+msgid "This product has no sizes."
+msgstr "این محصول سایز ندارد."
+
+msgid "Please select a color."
+msgstr "انتخاب رنگ الزامی است."
+
+msgid "This product has no colors."
+msgstr "این محصول رنگ ندارد."
+
+msgid "This size and color combination is not available."
+msgstr "این ترکیب سایز و رنگ موجود نیست."
+
+msgid "This size and color combination is out of stock."
+msgstr "این ترکیب سایز و رنگ ناموجود است."
+
+#, python-format
+msgid "Only %(stock)s left of this combination."
+msgstr "فقط %(stock)s عدد از این ترکیب موجود است."
+
+msgid "This size is not available for this product."
+msgstr "این سایز برای محصول موجود نیست."
+
+msgid "This color is not available for this product."
+msgstr "این رنگ برای محصول موجود نیست."
+
+msgid "This product has no price in the selected currency."
+msgstr "این محصول در ارز انتخابی قیمت ندارد."
+
+msgid "Some items have no price in the selected currency."
+msgstr "بعضی کالاها در ارز انتخابی قیمت ندارند."
+
+msgid "The order currency has changed. Please review the new amount and submit again."
+msgstr "ارز سفارش تغییر کرده است. مبلغ جدید را بررسی و دوباره ثبت کنید."
+
+#, python-format
+msgid "“%(name)s” has no price in the selected currency. Remove it or change the currency."
+msgstr "«%(name)s» در ارز انتخابی قیمت ندارد. آن را حذف یا ارز را عوض کنید."
+
+msgid "Your cart is empty or its products are no longer available."
+msgstr "سبد خرید خالی است یا محصولات آن دیگر در دسترس نیستند."
+
+#, python-format
+msgid "Not enough stock for “%(name)s” (%(variant)s)."
+msgstr "موجودی «%(name)s» (%(variant)s) کافی نیست."
+
+msgid "First name"
+msgstr "نام"
+
+msgid "Last name"
+msgstr "نام خانوادگی"
+
+msgid "Phone number"
+msgstr "تلفن همراه"
+
+msgid "Country"
+msgstr "کشور"
+
+msgid "Province / State"
+msgstr "استان"
+
+msgid "City"
+msgstr "شهر"
+
+msgid "Address"
+msgstr "آدرس"
+
+msgid "Apartment / Unit"
+msgstr "پلاک / واحد"
+
+msgid "Postal code"
+msgstr "کد پستی"
+
+msgid "Order notes"
+msgstr "توضیحات مشتری"
+
+msgid "Enter a valid phone number."
+msgstr "شماره تلفن معتبر نیست."
+
+msgid "Online payment"
+msgstr "پرداخت آنلاین"
+
+msgid "Card to card"
+msgstr "کارت به کارت"
+
+msgid "Pending"
+msgstr "در انتظار"
+
+msgid "Processing"
+msgstr "در حال پردازش"
+
+msgid "Shipped"
+msgstr "ارسال شده"
+
+msgid "Delivered"
+msgstr "تحویل داده شده"
+
+msgid "Cancelled"
+msgstr "لغو شده"
+
+msgid "Returned"
+msgstr "مرجوع شده"

@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.db import models, transaction
+from django.utils.translation import gettext as _
 
 from shop.currency import BASE_CURRENCY
 from shop.models import Color, Product, ProductVariant, Size
@@ -133,45 +134,45 @@ class CartItem(models.Model):
         errors = {}
         p = self.product
         if not 1 <= self.quantity <= MAX_QUANTITY_PER_LINE:
-            errors["quantity"] = f"تعداد باید بین ۱ تا {MAX_QUANTITY_PER_LINE} باشد."
+            errors["quantity"] = _("Quantity must be between 1 and %(max)s.") % {"max": MAX_QUANTITY_PER_LINE}
 
         if p.variants.exists():
             variants = p.variants.all()
             if variants.filter(size__isnull=False).exists():
                 if self.size_id is None:
-                    errors["size"] = "انتخاب سایز الزامی است."
+                    errors["size"] = _("Please select a size.")
             elif self.size_id is not None:
-                errors["size"] = "این محصول سایز ندارد."
+                errors["size"] = _("This product has no sizes.")
             if variants.filter(color__isnull=False).exists():
                 if self.color_id is None:
-                    errors["color"] = "انتخاب رنگ الزامی است."
+                    errors["color"] = _("Please select a color.")
             elif self.color_id is not None:
-                errors["color"] = "این محصول رنگ ندارد."
+                errors["color"] = _("This product has no colors.")
             if not errors:
                 v = self.variant
                 if v is None or not v.is_active:
-                    errors[NON_FIELD_ERRORS] = "این ترکیب سایز و رنگ موجود نیست."
+                    errors[NON_FIELD_ERRORS] = _("This size and color combination is not available.")
                 elif v.stock <= 0:
-                    errors[NON_FIELD_ERRORS] = "این ترکیب سایز و رنگ ناموجود است."
+                    errors[NON_FIELD_ERRORS] = _("This size and color combination is out of stock.")
                 elif self.quantity > v.stock and "quantity" not in errors:
-                    errors["quantity"] = f"فقط {v.stock} عدد از این ترکیب موجود است."
+                    errors["quantity"] = _("Only %(stock)s left of this combination.") % {"stock": v.stock}
         else:  # product without stock tracking: size/colour just have to be offered by the product
             if p.sizes.exists():
                 if self.size_id is None:
-                    errors["size"] = "انتخاب سایز الزامی است."
+                    errors["size"] = _("Please select a size.")
                 elif not p.sizes.filter(pk=self.size_id).exists():
-                    errors["size"] = "این سایز برای محصول موجود نیست."
+                    errors["size"] = _("This size is not available for this product.")
             elif self.size_id is not None:
-                errors["size"] = "این محصول سایز ندارد."
+                errors["size"] = _("This product has no sizes.")
             if p.colors.exists():
                 if self.color_id is None:
-                    errors["color"] = "انتخاب رنگ الزامی است."
+                    errors["color"] = _("Please select a color.")
                 elif not p.colors.filter(pk=self.color_id).exists():
-                    errors["color"] = "این رنگ برای محصول موجود نیست."
+                    errors["color"] = _("This color is not available for this product.")
             elif self.color_id is not None:
-                errors["color"] = "این محصول رنگ ندارد."
+                errors["color"] = _("This product has no colors.")
         if not errors and not self.has_price:
-            errors[NON_FIELD_ERRORS] = "این محصول در ارز انتخابی قیمت ندارد."
+            errors[NON_FIELD_ERRORS] = _("This product has no price in the selected currency.")
         if errors:
             raise ValidationError(errors)
 

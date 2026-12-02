@@ -19,15 +19,15 @@
           <i class="bi bi-check-circle display-4 text-success"></i>
           <h2>{% trans 'Thanks for your order!' %}</h2>
           <p>{% trans 'Order number' %}: <strong dir="ltr">{{ order.number }}</strong></p>
-          <p>{% trans 'Status' %}: {{ order.get_status_display }}</p>
-          <p>{% trans 'Payment method' %}: {{ order.get_payment_method_display }}</p>
+          <p>{% trans 'Status' %}: {{ status_label }}</p>
+          <p>{% trans 'Payment method' %}: {{ payment_method_label }}</p>
         </div>
         <div class="row justify-content-center">
           <div class="col-lg-8">
             <div class="card card-body">
               {% for item in order.items.all %}
               <div class="d-flex justify-content-between gap-3 mb-2">
-                <span>{% if item.product and item.product.is_active %}<a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}{% if item.color_name %} - {{ item.color_name }}{% endif %}{% if item.size_name %} - {{ item.size_name }}{% endif %} &times; {{ item.quantity }}</span>
+                <span>{% if item.product and item.product.is_active %}<a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>{% else %}{{ item.product_name }}{% endif %}{% if item.color_name %} - {{ item.localized_color_name }}{% endif %}{% if item.size_name %} - {{ item.localized_size_name }}{% endif %} &times; {{ item.quantity }}</span>
                 <span class="text-nowrap">{{ item.line_total|money:order.currency }}</span>
               </div>
               {% endfor %}

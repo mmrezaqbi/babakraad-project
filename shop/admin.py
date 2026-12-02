@@ -46,13 +46,13 @@ class ProductVariantInline(admin.TabularInline):
 
 @admin.register(Size)
 class SizeAdmin(admin.ModelAdmin):
-    list_display = ("name", "order")
+    list_display = ("name", "name_en", "name_ar", "order")
     list_editable = ("order",)
 
 
 @admin.register(Color)
 class ColorAdmin(admin.ModelAdmin):
-    list_display = ("name", "hex_code")
+    list_display = ("name", "name_en", "name_ar", "hex_code")
 
 
 @admin.register(Category)

@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F
+from django.utils.translation import gettext as _
 
 from shop.models import ProductVariant
 
@@ -36,10 +37,10 @@ def create_order(cart, data, request=None):
     for line in all_lines:
         if line.product.is_active and not line.has_price:
             # Never drop an item silently just because it has no price in this currency.
-            raise OrderError(f"«{line.product.name}» در ارز انتخابی قیمت ندارد. آن را حذف یا ارز را عوض کنید.")
+            raise OrderError(_("“%(name)s” has no price in the selected currency. Remove it or change the currency.") % {"name": line.product.name})
     lines = [line for line in all_lines if line.is_available]
     if not lines:
-        raise EmptyCartError("سبد خرید خالی است یا محصولات آن دیگر در دسترس نیستند.")
+        raise EmptyCartError(_("Your cart is empty or its products are no longer available."))
     for line in lines:
         try:
             line.full_clean()  # size/colour/quantity/stock must still be valid
@@ -54,7 +55,9 @@ def create_order(cart, data, request=None):
         reserved = ProductVariant.objects.filter(pk=variant.pk, stock__gte=line.quantity)\
             .update(stock=F("stock") - line.quantity)
         if not reserved:
-            raise OutOfStockError(f"موجودی «{line.product.name}» ({variant.size or ''} {variant.color or ''}) کافی نیست.")
+            raise OutOfStockError(_("Not enough stock for “%(name)s” (%(variant)s).") % {
+                "name": line.product.name, "variant": f"{variant.size or ''} {variant.color or ''}",
+            })
 
     order = Order(**data, created_via=Order.CreatedVia.WEBSITE, currency=cart.currency)
     if request is not None:

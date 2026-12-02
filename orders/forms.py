@@ -1,6 +1,40 @@
 from django import forms
+from django.core.validators import RegexValidator
+from django.utils.translation import gettext_lazy as _
 
 from .models import Order
+
+# Customer-facing labels. The Order model keeps its Persian verbose names for the admin,
+# so the public checkout form and confirmation page translate them here.
+STATUS_LABELS = {
+    Order.Status.PENDING: _("Pending"),
+    Order.Status.PROCESSING: _("Processing"),
+    Order.Status.SHIPPED: _("Shipped"),
+    Order.Status.DELIVERED: _("Delivered"),
+    Order.Status.CANCELLED: _("Cancelled"),
+    Order.Status.RETURNED: _("Returned"),
+}
+
+PAYMENT_METHOD_LABELS = {
+    Order.PaymentMethod.ONLINE: _("Online payment"),
+    Order.PaymentMethod.CARD_TO_CARD: _("Card to card"),
+    Order.PaymentMethod.COD: _("Cash on Delivery"),
+}
+
+FIELD_LABELS = {
+    "first_name": _("First name"),
+    "last_name": _("Last name"),
+    "phone": _("Phone number"),
+    "email": _("Email"),
+    "country": _("Country"),
+    "province": _("Province / State"),
+    "city": _("City"),
+    "address": _("Address"),
+    "address_line2": _("Apartment / Unit"),
+    "postal_code": _("Postal code"),
+    "note": _("Order notes"),
+    "payment_method": _("Payment method"),
+}
 
 
 class CheckoutForm(forms.ModelForm):
@@ -14,6 +48,16 @@ class CheckoutForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
+        for name, field in self.fields.items():
             css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs.setdefault("class", css)
+            if name in FIELD_LABELS:
+                field.label = FIELD_LABELS[name]
+        self.fields["payment_method"].choices = [
+            (value, PAYMENT_METHOD_LABELS.get(value, label)) for value, label in self.fields["payment_method"].choices
+        ]
+        # Same pattern as Order.phone, but with a translated message.
+        phone = self.fields["phone"]
+        phone.validators = [v for v in phone.validators if not isinstance(v, RegexValidator)] + [
+            RegexValidator(r"^\+?[0-9\s\-]{7,20}$", _("Enter a valid phone number.")),
+        ]

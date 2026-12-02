@@ -38,8 +38,8 @@
                       <div class="product-details">
                         <h6 class="product-title"><a href="{{ item.product.get_absolute_url }}">{{ item.product.localized_name }}</a></h6>
                         <div class="product-meta">
-                          {% if item.color %}<span class="product-color">{% trans 'Color' %}: {{ item.color }}</span>{% endif %}
-                          {% if item.size %}<span class="product-size">{% trans 'Size' %}: {{ item.size }}</span>{% endif %}
+                          {% if item.color %}<span class="product-color">{% trans 'Color' %}: {{ item.color.localized_name }}</span>{% endif %}
+                          {% if item.size %}<span class="product-size">{% trans 'Size' %}: {{ item.size.localized_name }}</span>{% endif %}
                         </div>
                         {% if not item.has_price %}
                         <div class="text-danger small">{% trans 'Not priced in this currency.' %}</div>

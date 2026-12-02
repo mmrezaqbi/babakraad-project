@@ -278,3 +278,17 @@ class ProductPageTests(TestCase):
         sitemap = self.client.get("/sitemap.xml").content.decode()
         self.assertIn("/product/", sitemap)
         self.assertIn("/en/product/", sitemap)                       # one URL per language
+
+
+class SizeColorTranslationTests(TestCase):
+    def test_localized_name_uses_translation_and_falls_back_to_persian(self):
+        color = Color.objects.create(name="سبز", name_en="Green")
+        size = Size.objects.create(name="فری", name_en="Free size", name_ar="مقاس واحد")
+        with translation.override("en"):
+            self.assertEqual(color.localized_name, "Green")
+            self.assertEqual(size.localized_name, "Free size")
+        with translation.override("ar"):
+            self.assertEqual(color.localized_name, "سبز")      # no Arabic name -> Persian
+            self.assertEqual(size.localized_name, "مقاس واحد")
+        with translation.override("fa"):
+            self.assertEqual(color.localized_name, "سبز")

@@ -76,7 +76,7 @@ def _card(product, currency):
         in_stock=(not variants) or any(v.is_active and v.stock > 0 for v in variants),
         needs_options=bool(sizes or colors),
         is_new=product.created_at >= timezone.now() - timedelta(days=NEW_DAYS),
-        colors=[(c.name, c.hex_code) for c in colors if HEX_COLOR.match(c.hex_code or "")],
+        colors=[(c.localized_name, c.hex_code) for c in colors if HEX_COLOR.match(c.hex_code or "")],
     )
 
 

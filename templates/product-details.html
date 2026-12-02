@@ -139,7 +139,7 @@
                     <div class="size-grid" role="radiogroup" aria-label="{% trans 'Size' %}">
                       {% for s in sizes %}
                       <input type="radio" class="btn-check" name="size" id="size-{{ s.pk }}" value="{{ s.pk }}" data-id="{{ s.pk }}" autocomplete="off">
-                      <label class="size-chip" for="size-{{ s.pk }}">{{ s.name }}</label>
+                      <label class="size-chip" for="size-{{ s.pk }}">{{ s.localized_name }}</label>
                       {% endfor %}
                     </div>
                     <div class="selected-variant small" id="size-error" role="alert" hidden></div>
@@ -151,10 +151,10 @@
                     <label class="variant-label">{% trans 'Color' %}:</label>
                     <div class="color-grid" role="radiogroup" aria-label="{% trans 'Color' %}">
                       {% for c, hex in colors %}
-                      <input type="radio" class="btn-check" name="color" id="color-{{ c.pk }}" value="{{ c.pk }}" data-id="{{ c.pk }}" data-name="{{ c.name }}" autocomplete="off">
-                      <label class="color-chip{% if not hex %} no-hex{% endif %}" for="color-{{ c.pk }}" title="{{ c.name }}"{% if hex %} style="background-color: {{ hex }};"{% endif %}>
+                      <input type="radio" class="btn-check" name="color" id="color-{{ c.pk }}" value="{{ c.pk }}" data-id="{{ c.pk }}" data-name="{{ c.localized_name }}" autocomplete="off">
+                      <label class="color-chip{% if not hex %} no-hex{% endif %}" for="color-{{ c.pk }}" title="{{ c.localized_name }}"{% if hex %} style="background-color: {{ hex }};"{% endif %}>
                         <span class="selection-check"><i class="bi bi-check"></i></span>
-                        <span class="visually-hidden">{{ c.name }}</span>
+                        <span class="visually-hidden">{{ c.localized_name }}</span>
                       </label>
                       {% endfor %}
                     </div>
@@ -250,7 +250,8 @@
     </section><!-- /Product Details Section -->
 
     {% if related %}
-    <section class="section pt-0">
+    {# .best-sellers carries the product-card styles (hover actions, wishlist / compare buttons, cart button) #}
+    <section class="best-sellers section pt-0">
       <div class="container">
         <h3 class="mb-4">{% trans 'Related Products' %}</h3>
         <div class="row gy-4">
