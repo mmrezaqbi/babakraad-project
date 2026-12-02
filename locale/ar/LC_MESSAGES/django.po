@@ -335,6 +335,9 @@ msgstr "تخفيضات حصرية سريعة"
 msgid "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices for the next 48 hours only."
 msgstr "لا تفوّت أكبر تخفيضات العام. منتجات عالية الجودة بأسعار لا تُقاوم خلال الـ 48 ساعة القادمة فقط."
 
+msgid "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices."
+msgstr "لا تفوّت أكبر تخفيضات العام. منتجات عالية الجودة بأسعار لا تُقاوم."
+
 msgid "Days"
 msgstr "أيام"
 

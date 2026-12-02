@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% load static i18n %}
+{% load static i18n money %}
 
-{% block title %}Babak Raad{% endblock %}
+{% block title %}{{ site.site_name|default:"Babak Raad" }}{% endblock %}
 {% block body_class %}index-page{% endblock %}
 
 {% block content %}
 
-  
+  {# Every product, price, category and the sale countdown on this page comes from the database: see blog/homepage.py #}
 
   <main class="main">
 
@@ -40,35 +40,37 @@
         </div>
 
         <div class="hero-visuals">
+          {% if hero_featured %}
           <div class="product-showcase" data-aos="fade-left" data-aos-delay="200">
             <div class="product-card featured">
-              <img src="{% static 'img/product/product-2.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
-              <div class="product-badge">{% trans 'Best Seller' %}</div>
+              <img src="{% if hero_featured.image %}{{ hero_featured.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ hero_featured.product.localized_name }}" class="img-fluid">
+              {% if hero_featured.ranked %}<div class="product-badge">{% trans 'Best Seller' %}</div>{% endif %}
               <div class="product-info">
-                <h4>Premium Wireless Headphones</h4>
-                <div class="price" dir="ltr">
-                  <span class="sale-price">$299</span>
-                  <span class="original-price">$399</span>
+                <h4>{{ hero_featured.product.localized_name }}</h4>
+                <div class="price">
+                  <span class="sale-price">{{ hero_featured.final|money:currency }}</span>
+                  {% if hero_featured.on_sale %}<span class="original-price">{{ hero_featured.regular|money:currency }}</span>{% endif %}
                 </div>
               </div>
             </div>
 
+            {% if hero_minis %}
             <div class="product-grid">
-              <div class="product-mini" data-aos="zoom-in" data-aos-delay="400">
-                <img src="{% static 'img/product/product-3.webp' %}" alt="{% trans 'Product' %}" class="img-fluid">
-                <span class="mini-price" dir="ltr">$89</span>
+              {% for card in hero_minis %}
+              <div class="product-mini" data-aos="zoom-in" data-aos-delay="{{ forloop.counter|add:3 }}00">
+                <img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid">
+                <span class="mini-price">{{ card.final|money:currency }}</span>
               </div>
-              <div class="product-mini" data-aos="zoom-in" data-aos-delay="500">
-                <img src="{% static 'img/product/product-5.webp' %}" alt="{% trans 'Product' %}" class="img-fluid">
-                <span class="mini-price" dir="ltr">$149</span>
-              </div>
+              {% endfor %}
             </div>
+            {% endif %}
           </div>
+          {% endif %}
 
           <div class="floating-elements">
             <div class="floating-icon cart" data-aos="fade-up" data-aos-delay="600">
               <i class="bi bi-cart3"></i>
-              <span class="notification-dot">3</span>
+              {% if cart_count %}<span class="notification-dot">{{ cart_count }}</span>{% endif %}
             </div>
             <div class="floating-icon wishlist" data-aos="fade-up" data-aos-delay="700">
               <i class="bi bi-heart"></i>
@@ -82,514 +84,135 @@
 
     </section><!-- /Hero Section -->
 
-    <!-- Promo Cards Section -->
+    {% if featured_category %}
+    <!-- Promo Cards Section (top-level categories that have products) -->
     <section id="promo-cards" class="promo-cards section">
       <div class="container" data-aos="fade-up" data-aos-delay="100">
         <div class="row gy-4">
 
-          <div class="col-lg-6">
+          <div class="col-lg-{% if small_categories %}6{% else %}12{% endif %}">
             <div class="category-featured" data-aos="fade-right" data-aos-delay="200">
               <div class="category-image">
-                <img src="{% static 'img/product/product-f-2.webp' %}" alt="{% trans "Women's Collection" %}" class="img-fluid">
+                <img src="{% if featured_category.image %}{{ featured_category.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ featured_category.category.localized_name }}" class="img-fluid">
               </div>
               <div class="category-content">
                 <span class="category-tag">{% trans 'Trending Now' %}</span>
-                <h2>{% trans 'New Summer Collection' %}</h2>
-                <p>{% trans 'Discover our latest arrivals designed for the modern lifestyle. Elegant, comfortable, and sustainable fashion for every occasion.' %}</p>
+                <h2>{{ featured_category.category.localized_name }}</h2>
+                <p>{% if featured_category.category.localized_description %}{{ featured_category.category.localized_description|truncatewords:30 }}{% else %}{% blocktrans with n=featured_category.count %}{{ n }} products{% endblocktrans %}{% endif %}</p>
+                {# TODO: link to the category page once it exists (the shop has no category view yet) #}
                 <a href="#" class="btn-shop">{% trans 'Explore Collection' %} <i class="bi bi-arrow-right"></i></a>
               </div>
             </div>
           </div>
 
+          {% if small_categories %}
           <div class="col-lg-6">
 
             <div class="row gy-4">
 
+              {% for item in small_categories %}
               <div class="col-xl-6">
-                <div class="category-card cat-men" data-aos="fade-up" data-aos-delay="300">
+                <div class="category-card {% cycle 'cat-men' 'cat-kids' 'cat-cosmetics' 'cat-accessories' %}" data-aos="fade-up" data-aos-delay="{{ forloop.counter|add:2 }}00">
                   <div class="category-image">
-                    <img src="{% static 'img/product/product-m-5.webp' %}" alt="{% trans "Men's Fashion" %}" class="img-fluid">
+                    <img src="{% if item.image %}{{ item.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ item.category.localized_name }}" class="img-fluid">
                   </div>
                   <div class="category-content">
-                    <h4>{% trans "Men's Wear" %}</h4>
-                    <p>{% blocktrans with n=242 %}{{ n }} products{% endblocktrans %}</p>
+                    <h4>{{ item.category.localized_name }}</h4>
+                    <p>{% blocktrans with n=item.count %}{{ n }} products{% endblocktrans %}</p>
                     <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
                   </div>
                 </div>
               </div>
-
-              <div class="col-xl-6">
-                <div class="category-card cat-kids" data-aos="fade-up" data-aos-delay="400">
-                  <div class="category-image">
-                    <img src="{% static 'img/product/product-8.webp' %}" alt="{% trans "Kid's Fashion" %}" class="img-fluid">
-                  </div>
-                  <div class="category-content">
-                    <h4>{% trans "Kid's Fashion" %}</h4>
-                    <p>{% blocktrans with n=185 %}{{ n }} products{% endblocktrans %}</p>
-                    <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-xl-6">
-                <div class="category-card cat-cosmetics" data-aos="fade-up" data-aos-delay="500">
-                  <div class="category-image">
-                    <img src="{% static 'img/product/product-3.webp' %}" alt="{% trans 'Cosmetics' %}" class="img-fluid">
-                  </div>
-                  <div class="category-content">
-                    <h4>{% trans 'Beauty Products' %}</h4>
-                    <p>{% blocktrans with n=127 %}{{ n }} products{% endblocktrans %}</p>
-                    <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-xl-6">
-                <div class="category-card cat-accessories" data-aos="fade-up" data-aos-delay="600">
-                  <div class="category-image">
-                    <img src="{% static 'img/product/product-12.webp' %}" alt="{% trans 'Accessories' %}" class="img-fluid">
-                  </div>
-                  <div class="category-content">
-                    <h4>{% trans 'Accessories' %}</h4>
-                    <p>{% blocktrans with n=308 %}{{ n }} products{% endblocktrans %}</p>
-                    <a href="#" class="card-link">{% trans 'Shop Now' %} <i class="bi bi-arrow-right"></i></a>
-                  </div>
-                </div>
-              </div>
+              {% endfor %}
 
             </div>
           </div>
+          {% endif %}
 
         </div>
 
       </div>
     </section><!-- /Promo Cards Section -->
+    {% endif %}
 
+    {% if best_sellers %}
     <!-- Best Sellers Section -->
     <section id="best-sellers" class="best-sellers section">
 
       <!-- Section Title -->
       <div class="container section-title" data-aos="fade-up">
         <h2>{% trans 'Best Sellers' %}</h2>
-        <p>Necessitatibus eius consequatur ex aliquid fuga eum quidem sint consectetur velit</p>
       </div><!-- End Section Title -->
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
         <div class="row g-5">
-
-          <!-- Product 1 -->
-          <div class="col-lg-3 col-md-6">
-            <div class="product-item">
-              <div class="product-image">
-                <div class="product-badge">{% trans 'Limited' %}</div>
-                <img src="{% static 'img/product/product-1.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
-                <div class="product-actions">
-                  <button class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
-                    <i class="bi bi-heart"></i>
-                  </button>
-                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
-                    <i class="bi bi-arrow-left-right"></i>
-                  </button>
-                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
-                    <i class="bi bi-zoom-in"></i>
-                  </button>
-                </div>
-                <button class="cart-btn">{% trans 'Select Options' %}</button>
-              </div>
-              <div class="product-info">
-                <div class="product-category">{% trans 'Premium Collection' %}</div>
-                <h4 class="product-name"><a href="#">Mauris blandit aliquet elit</a></h4>
-                <div class="product-rating">
-                  <div class="stars">
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star"></i>
-                  </div>
-                  <span class="rating-count">(24)</span>
-                </div>
-                <div class="product-price" dir="ltr">$189.00</div>
-                <div class="color-swatches">
-                  <span class="swatch active" style="background-color: #2563eb;"></span>
-                  <span class="swatch" style="background-color: #059669;"></span>
-                  <span class="swatch" style="background-color: #dc2626;"></span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- End Product 1 -->
-
-          <!-- Product 2 -->
-          <div class="col-lg-3 col-md-6">
-            <div class="product-item">
-              <div class="product-image">
-                <div class="product-badge sale-badge"><span dir="ltr">25%</span> {% trans 'Off' %}</div>
-                <img src="{% static 'img/product/product-4.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
-                <div class="product-actions">
-                  <button class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
-                    <i class="bi bi-heart"></i>
-                  </button>
-                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
-                    <i class="bi bi-arrow-left-right"></i>
-                  </button>
-                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
-                    <i class="bi bi-zoom-in"></i>
-                  </button>
-                </div>
-                <button class="cart-btn">{% trans 'Add to Cart' %}</button>
-              </div>
-              <div class="product-info">
-                <div class="product-category">{% trans 'Best Sellers' %}</div>
-                <h4 class="product-name"><a href="#">Sed do eiusmod tempor incididunt</a></h4>
-                <div class="product-rating">
-                  <div class="stars">
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-half"></i>
-                  </div>
-                  <span class="rating-count">(38)</span>
-                </div>
-                <div class="product-price" dir="ltr">
-                  <span class="old-price">$240.00</span>
-                  <span class="current-price">$180.00</span>
-                </div>
-                <div class="color-swatches">
-                  <span class="swatch active" style="background-color: #1f2937;"></span>
-                  <span class="swatch" style="background-color: #f59e0b;"></span>
-                  <span class="swatch" style="background-color: #8b5cf6;"></span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- End Product 2 -->
-
-          <!-- Product 3 -->
-          <div class="col-lg-3 col-md-6">
-            <div class="product-item">
-              <div class="product-image">
-                <img src="{% static 'img/product/product-7.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
-                <div class="product-actions">
-                  <button class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
-                    <i class="bi bi-heart"></i>
-                  </button>
-                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
-                    <i class="bi bi-arrow-left-right"></i>
-                  </button>
-                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
-                    <i class="bi bi-zoom-in"></i>
-                  </button>
-                </div>
-                <button class="cart-btn">{% trans 'Add to Cart' %}</button>
-              </div>
-              <div class="product-info">
-                <div class="product-category">{% trans 'New Arrivals' %}</div>
-                <h4 class="product-name"><a href="#">Lorem ipsum dolor sit amet consectetur</a></h4>
-                <div class="product-rating">
-                  <div class="stars">
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star"></i>
-                    <i class="bi bi-star"></i>
-                  </div>
-                  <span class="rating-count">(12)</span>
-                </div>
-                <div class="product-price" dir="ltr">$95.00</div>
-                <div class="color-swatches">
-                  <span class="swatch active" style="background-color: #ef4444;"></span>
-                  <span class="swatch" style="background-color: #06b6d4;"></span>
-                  <span class="swatch" style="background-color: #10b981;"></span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- End Product 3 -->
-
-          <!-- Product 4 -->
-          <div class="col-lg-3 col-md-6">
-            <div class="product-item">
-              <div class="product-image">
-                <div class="product-badge trending-badge">{% trans 'Trending' %}</div>
-                <img src="{% static 'img/product/product-10.webp' %}" alt="{% trans 'Product Image' %}" class="img-fluid" loading="lazy">
-                <div class="product-actions">
-                  <button class="action-btn wishlist-btn active" aria-label="{% trans 'Add to wishlist' %}">
-                    <i class="bi bi-heart-fill"></i>
-                  </button>
-                  <button class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
-                    <i class="bi bi-arrow-left-right"></i>
-                  </button>
-                  <button class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
-                    <i class="bi bi-zoom-in"></i>
-                  </button>
-                </div>
-                <button class="cart-btn">{% trans 'Add to Cart' %}</button>
-              </div>
-              <div class="product-info">
-                <div class="product-category">{% trans 'Designer Series' %}</div>
-                <h4 class="product-name"><a href="#">Ut enim ad minim veniam quis</a></h4>
-                <div class="product-rating">
-                  <div class="stars">
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                    <i class="bi bi-star-fill"></i>
-                  </div>
-                  <span class="rating-count">(56)</span>
-                </div>
-                <div class="product-price" dir="ltr">$165.00</div>
-                <div class="color-swatches">
-                  <span class="swatch" style="background-color: #64748b;"></span>
-                  <span class="swatch active" style="background-color: #7c3aed;"></span>
-                  <span class="swatch" style="background-color: #f59e0b;"></span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- End Product 4 -->
-
+          {% for card in best_sellers %}
+          {% include "partials/home_product_item.html" %}
+          {% endfor %}
         </div>
 
       </div>
 
     </section><!-- /Best Sellers Section -->
+    {% endif %}
 
+    {% if trending or best_sellers_more or featured_items %}
     <!-- Cards Section -->
     <section id="cards" class="cards section">
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
 
         <div class="row gy-4">
+
+          {% if trending %}
           <div class="col-lg-4 col-md-6 mb-5 mb-md-0" data-aos="fade-up" data-aos-delay="200">
             <div class="product-category">
               <h3 class="category-title">
                 <i class="bi bi-fire"></i> {% trans 'Trending Now' %}
               </h3>
               <div class="product-list">
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-1.webp' %}" alt="Premium Leather Tote" class="img-fluid">
-                    <div class="product-badges">
-                      <span class="badge-new">{% trans 'New' %}</span>
-                    </div>
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Premium Leather Tote</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-half"></i>
-                      <span>(24)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$87.50</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-3.webp' %}" alt="Statement Earrings" class="img-fluid">
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Statement Earrings</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <span>(41)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$39.99</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-5.webp' %}" alt="Organic Cotton Shirt" class="img-fluid">
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Organic Cotton Shirt</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star"></i>
-                      <span>(18)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$45.00</span>
-                    </div>
-                  </div>
-                </div>
+                {% for card in trending %}{% include "partials/home_product_row.html" %}{% endfor %}
               </div>
             </div>
           </div>
+          {% endif %}
 
+          {% if best_sellers_more %}
           <div class="col-lg-4 col-md-6 mb-5 mb-md-0" data-aos="fade-up" data-aos-delay="300">
             <div class="product-category">
               <h3 class="category-title">
                 <i class="bi bi-award"></i> {% trans 'Best Sellers' %}
               </h3>
               <div class="product-list">
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-2.webp' %}" alt="Slim Fit Denim" class="img-fluid">
-                    <div class="product-badges">
-                      <span class="badge-sale" dir="ltr">-15%</span>
-                    </div>
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Slim Fit Denim</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <span>(87)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$68.00</span>
-                      <span class="old-price">$80.00</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-6.webp' %}" alt="Designer Handbag" class="img-fluid">
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Designer Handbag</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-half"></i>
-                      <span>(56)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$129.99</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-8.webp' %}" alt="Leather Crossbody" class="img-fluid">
-                    <div class="product-badges">
-                      <span class="badge-hot">{% trans 'Hot' %}</span>
-                    </div>
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Leather Crossbody</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <span>(112)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$95.50</span>
-                    </div>
-                  </div>
-                </div>
+                {% for card in best_sellers_more %}{% include "partials/home_product_row.html" %}{% endfor %}
               </div>
             </div>
           </div>
+          {% endif %}
 
+          {% if featured_items %}
           <div class="col-lg-4 col-md-6 mb-5 mb-md-0" data-aos="fade-up" data-aos-delay="400">
             <div class="product-category">
               <h3 class="category-title">
                 <i class="bi bi-star"></i> {% trans 'Featured Items' %}
               </h3>
               <div class="product-list">
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-7.webp' %}" alt="Pleated Midi Skirt" class="img-fluid">
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Pleated Midi Skirt</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star"></i>
-                      <span>(32)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$75.00</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-4.webp' %}" alt="Geometric Earrings" class="img-fluid">
-                    <div class="product-badges">
-                      <span class="badge-limited">{% trans 'Limited' %}</span>
-                    </div>
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Geometric Earrings</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-half"></i>
-                      <span>(47)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$42.99</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="product-card">
-                  <div class="product-image">
-                    <img src="{% static 'img/product/product-9.webp' %}" alt="Structured Satchel" class="img-fluid">
-                  </div>
-                  <div class="product-info">
-                    <h4 class="product-name">Structured Satchel</h4>
-                    <div class="product-rating">
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <i class="bi bi-star-fill"></i>
-                      <span>(64)</span>
-                    </div>
-                    <div class="product-price" dir="ltr">
-                      <span class="current-price">$89.99</span>
-                    </div>
-                  </div>
-                </div>
+                {% for card in featured_items %}{% include "partials/home_product_row.html" %}{% endfor %}
               </div>
             </div>
           </div>
+          {% endif %}
+
         </div>
 
       </div>
 
     </section><!-- /Cards Section -->
+    {% endif %}
 
-    <!-- Call To Action Section -->
+    {% if flash_sale %}
+    <!-- Call To Action Section (products whose discount is running right now) -->
     <section id="call-to-action" class="call-to-action section">
 
       <div class="container" data-aos="fade-up" data-aos-delay="100">
@@ -599,16 +222,17 @@
             <div class="main-content text-center" data-aos="zoom-in" data-aos-delay="200">
               <div class="offer-badge" data-aos="fade-down" data-aos-delay="250">
                 <span class="limited-time">{% trans 'Limited Time' %}</span>
-                <span class="offer-text"><span dir="ltr">50%</span> {% trans 'Off' as off_label %}{{ off_label|upper }}</span>
+                <span class="offer-text"><span dir="ltr">{{ flash_sale.max_percent }}%</span> {% trans 'Off' as off_label %}{{ off_label|upper }}</span>
               </div>
 
               <h2 data-aos="fade-up" data-aos-delay="300">{% trans 'Exclusive Flash Sale' %}</h2>
 
-              <p class="subtitle" data-aos="fade-up" data-aos-delay="350">{% trans "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices for the next 48 hours only." %}</p>
+              <p class="subtitle" data-aos="fade-up" data-aos-delay="350">{% trans "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices." %}</p>
 
+              {% if flash_sale.ends_at %}
               <div class="countdown-wrapper" data-aos="fade-up" data-aos-delay="400">
-                {# TODO: data-count is a date in the past (2025/12/31): set the real end date of the sale #}
-                <div class="countdown d-flex justify-content-center" data-count="2025/12/31" dir="ltr">
+                {# data-count is the earliest end date (Product.sale_ends_at) among the discounted products #}
+                <div class="countdown d-flex justify-content-center" data-count="{{ flash_sale.ends_at|date:'c' }}" dir="ltr">
                   <div>
                     <h3 class="count-days"></h3>
                     <h4>{% trans 'Days' %}</h4>
@@ -627,9 +251,10 @@
                   </div>
                 </div>
               </div>
+              {% endif %}
 
               <div class="action-buttons" data-aos="fade-up" data-aos-delay="450">
-                <a href="#" class="btn-shop-now">{% trans 'Shop Now' %}</a>
+                <a href="#best-sellers" class="btn-shop-now">{% trans 'Shop Now' %}</a>
                 <a href="#" class="btn-view-deals">{% trans 'View All Deals' %}</a>
               </div>
             </div>
@@ -637,107 +262,29 @@
         </div>
 
         <div class="row featured-products-row" data-aos="fade-up" data-aos-delay="500">
-          <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="100">
+          {% for card in flash_sale.cards %}
+          <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00">
             <div class="product-showcase">
               <div class="product-image">
-                <img src="{% static 'img/product/product-5.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
-                <div class="discount-badge" dir="ltr">-45%</div>
+                <img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid">
+                <div class="discount-badge" dir="ltr">-{{ card.percent }}%</div>
               </div>
               <div class="product-details">
-                <h6>Premium Wireless Headphones</h6>
-                <div class="price-section" dir="ltr">
-                  <span class="original-price">$129</span>
-                  <span class="sale-price">$71</span>
-                </div>
-                <div class="rating-stars">
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <span class="rating-count">(324)</span>
+                <h6>{{ card.product.localized_name }}</h6>
+                <div class="price-section">
+                  <span class="original-price">{{ card.regular|money:currency }}</span>
+                  <span class="sale-price">{{ card.final|money:currency }}</span>
                 </div>
               </div>
             </div>
           </div><!-- End Product Showcase -->
-
-          <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="150">
-            <div class="product-showcase">
-              <div class="product-image">
-                <img src="{% static 'img/product/product-7.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
-                <div class="discount-badge" dir="ltr">-60%</div>
-              </div>
-              <div class="product-details">
-                <h6>Smart Fitness Tracker</h6>
-                <div class="price-section" dir="ltr">
-                  <span class="original-price">$89</span>
-                  <span class="sale-price">$36</span>
-                </div>
-                <div class="rating-stars">
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-half"></i>
-                  <span class="rating-count">(198)</span>
-                </div>
-              </div>
-            </div>
-          </div><!-- End Product Showcase -->
-
-          <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="200">
-            <div class="product-showcase">
-              <div class="product-image">
-                <img src="{% static 'img/product/product-11.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
-                <div class="discount-badge" dir="ltr">-35%</div>
-              </div>
-              <div class="product-details">
-                <h6>Luxury Travel Backpack</h6>
-                <div class="price-section" dir="ltr">
-                  <span class="original-price">$159</span>
-                  <span class="sale-price">$103</span>
-                </div>
-                <div class="rating-stars">
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <span class="rating-count">(267)</span>
-                </div>
-              </div>
-            </div>
-          </div><!-- End Product Showcase -->
-
-          <div class="col-lg-3 col-md-6" data-aos="zoom-in" data-aos-delay="250">
-            <div class="product-showcase">
-              <div class="product-image">
-                <img src="{% static 'img/product/product-1.webp' %}" alt="{% trans 'Featured Product' %}" class="img-fluid">
-                <div class="discount-badge" dir="ltr">-55%</div>
-              </div>
-              <div class="product-details">
-                <h6>Artisan Coffee Mug Set</h6>
-                <div class="price-section" dir="ltr">
-                  <span class="original-price">$75</span>
-                  <span class="sale-price">$34</span>
-                </div>
-                <div class="rating-stars">
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star-fill"></i>
-                  <i class="bi bi-star"></i>
-                  <span class="rating-count">(142)</span>
-                </div>
-              </div>
-            </div>
-          </div><!-- End Product Showcase -->
+          {% endfor %}
         </div>
 
       </div>
 
     </section><!-- /Call To Action Section -->
-
+    {% endif %}
 
   </main>
 

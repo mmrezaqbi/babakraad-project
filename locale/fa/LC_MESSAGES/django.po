@@ -335,6 +335,9 @@ msgstr "حراج ویژهٔ برق‌آسا"
 msgid "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices for the next 48 hours only."
 msgstr "بزرگ‌ترین حراج سال را از دست ندهید. محصولات باکیفیت با قیمت‌های بی‌نظیر، فقط تا ۴۸ ساعت آینده."
 
+msgid "Don't miss out on our biggest sale of the year. Premium quality products at unbeatable prices."
+msgstr "بزرگ‌ترین حراج سال را از دست ندهید. محصولات باکیفیت با قیمت‌های بی‌نظیر."
+
 msgid "Days"
 msgstr "روز"
 

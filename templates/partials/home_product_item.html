@@ -1,0 +1,57 @@
+{% load static i18n money %}
+{# One product of the "Best Sellers" grid. Needs: card (blog.homepage.Card) #}
+<div class="col-lg-3 col-md-6">
+  <div class="product-item">
+    <div class="product-image">
+      {% if not card.in_stock %}
+      <div class="product-badge">{% trans 'Unavailable' %}</div>
+      {% elif card.on_sale %}
+      <div class="product-badge sale-badge"><span dir="ltr">{{ card.percent }}%</span> {% trans 'Off' %}</div>
+      {% elif card.is_new %}
+      <div class="product-badge">{% trans 'New' %}</div>
+      {% endif %}
+      <img src="{% if card.image %}{{ card.image.url }}{% else %}{% static 'img/logo.webp' %}{% endif %}" alt="{{ card.product.localized_name }}" class="img-fluid" loading="lazy">
+      <div class="product-actions">
+        <button type="button" class="action-btn wishlist-btn" aria-label="{% trans 'Add to wishlist' %}">
+          <i class="bi bi-heart"></i>
+        </button>
+        <button type="button" class="action-btn compare-btn" aria-label="{% trans 'Compare' %}">
+          <i class="bi bi-arrow-left-right"></i>
+        </button>
+        <button type="button" class="action-btn quickview-btn" aria-label="{% trans 'Quick view' %}">
+          <i class="bi bi-zoom-in"></i>
+        </button>
+      </div>
+      {% if not card.in_stock %}
+      <button type="button" class="cart-btn" disabled>{% trans 'Unavailable' %}</button>
+      {% elif card.needs_options %}
+      {# TODO: link to the product page once it exists (the shop has no product view yet): size / colour must be chosen there #}
+      <a href="#" class="cart-btn text-center text-decoration-none">{% trans 'Select Options' %}</a>
+      {% else %}
+      <form action="{% url 'cart:add' card.product.pk %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="cart-btn">{% trans 'Add to Cart' %}</button>
+      </form>
+      {% endif %}
+    </div>
+    <div class="product-info">
+      {% if card.category %}<div class="product-category">{{ card.category }}</div>{% endif %}
+      {# TODO: point to the product page once it exists #}
+      <h4 class="product-name"><a href="#">{{ card.product.localized_name }}</a></h4>
+      <div class="product-price">
+        {% if card.on_sale %}
+        <span class="old-price">{{ card.regular|money:currency }}</span>
+        <span class="current-price">{{ card.final|money:currency }}</span>
+        {% else %}
+        {{ card.final|money:currency }}
+        {% endif %}
+      </div>
+      {% if card.colors %}
+      <div class="color-swatches">
+        {% for name, hex in card.colors %}<span class="swatch{% if forloop.first %} active{% endif %}" title="{{ name }}" style="background-color: {{ hex }};"></span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>

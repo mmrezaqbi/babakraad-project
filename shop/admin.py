@@ -59,10 +59,15 @@ class CategoryAdmin(admin.ModelAdmin):
     list_display = ("__str__", "parent", "order", "is_active")
     list_editable = ("order", "is_active")
     list_filter = ("is_active", "parent")
-    search_fields = ("name", "slug", "focus_keyword")
+    search_fields = ("name", "name_en", "name_ar", "slug", "focus_keyword")
     prepopulated_fields = {"slug": ("name",)}
     fieldsets = (
         ("اطلاعات اصلی", {"fields": ("name", "parent", "description", "image", "order", "is_active")}),
+        ("ترجمه (انگلیسی / عربی)", {
+            "fields": ("name_en", "name_ar", "description_en", "description_ar",
+                       "seo_title_en", "seo_title_ar", "meta_description_en", "meta_description_ar"),
+            "description": "خالی بگذارید تا متن فارسی نمایش داده شود.",
+        }),
         ("سئو", {"fields": ("slug", "seo_title", "meta_description", "focus_keyword")}),
     )
 
@@ -71,7 +76,7 @@ class CategoryAdmin(admin.ModelAdmin):
 class ProductAdmin(admin.ModelAdmin):
     list_display = ("name", "sku", "price", "special_price", "discount_percent", "stock_display", "is_active")
     list_filter = ("is_active", "categories", "sizes", "colors")
-    search_fields = ("name", "sku", "slug", "focus_keyword")
+    search_fields = ("name", "name_en", "name_ar", "sku", "slug", "focus_keyword")
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("categories", "sizes", "colors")
     inlines = [ProductPriceInline, ProductVariantInline, ProductImageInline, SizeChartRowInline]
@@ -83,6 +88,11 @@ class ProductAdmin(admin.ModelAdmin):
             "fields": ("discount_percent", "special_price", "sale_starts_at", "sale_ends_at"),
         }),
         ("رسانه", {"fields": ("featured_image", "try_on_video")}),
+        ("ترجمه (انگلیسی / عربی)", {
+            "fields": ("name_en", "name_ar", "description_en", "description_ar", "fabric_en", "fabric_ar",
+                       "seo_title_en", "seo_title_ar", "meta_description_en", "meta_description_ar"),
+            "description": "خالی بگذارید تا متن فارسی نمایش داده شود.",
+        }),
         ("سئو", {
             "fields": (
                 "slug", "sku", "seo_title", "meta_description",

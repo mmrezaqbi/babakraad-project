@@ -1,6 +1,9 @@
 from django.shortcuts import render
 
-# Create your views here.
+from shop.currency import get_currency
+
+from .homepage import build_home
+
 
 def homePage(request):
-    return render(request , 'index.html' , {})
+    return render(request, 'index.html', build_home(get_currency(request)))

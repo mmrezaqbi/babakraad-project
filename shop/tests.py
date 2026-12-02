@@ -4,9 +4,43 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.utils import translation
 
 from .currency import choose_currency
-from .models import Color, Product, ProductPrice, ProductVariant, Size
+from .models import Category, Color, Product, ProductPrice, ProductVariant, Size
+
+
+class TranslationTests(TestCase):
+    def setUp(self):
+        self.addCleanup(translation.activate, "fa")
+        self.p = Product.objects.create(
+            name="شال", price=Decimal("1000"), name_en="Silk Shawl",
+            description="<p>توضیح فارسی</p>", description_en="<p>English text</p>",
+            seo_title="عنوان سئو", meta_description="توضیح متا")
+        self.c = Category.objects.create(name="زنانه", name_ar="نسائي", description="فارسی")
+
+    def test_text_follows_the_active_language(self):
+        with translation.override("en"):
+            self.assertEqual(self.p.localized_name, "Silk Shawl")
+            self.assertIn("English text", self.p.description_html)
+        with translation.override("fa"):
+            self.assertEqual(self.p.localized_name, "شال")
+            self.assertIn("توضیح فارسی", self.p.description_html)
+
+    def test_empty_translation_falls_back_to_persian(self):
+        with translation.override("ar"):
+            self.assertEqual(self.p.localized_name, "شال")        # no Arabic name yet
+            self.assertEqual(self.p.seo_title_or_name, "عنوان سئو")
+            self.assertEqual(self.p.meta_description_or_excerpt, "توضیح متا")
+            self.assertEqual(self.c.localized_name, "نسائي")      # translated
+            self.assertEqual(self.c.localized_description, "فارسی")  # not translated
+        with translation.override("en"):
+            self.assertEqual(self.c.localized_name, "زنانه")
+
+    def test_seo_title_falls_back_to_the_translated_name(self):
+        p = Product.objects.create(name="کیف", name_en="Bag", price=Decimal("1"))
+        with translation.override("en"):
+            self.assertEqual(p.seo_title_or_name, "Bag")
 
 
 class VariantTests(TestCase):

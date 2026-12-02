@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
+from django.utils.translation import get_language
 
 from .currency import BASE_CURRENCY, FOREIGN_CURRENCY_CHOICES, fits_precision, quantize
 
@@ -28,6 +29,20 @@ def split_terms(value):
         return []
     parts = re.split(r"[,\u060C\n\r]+", value)
     return [p.strip() for p in parts if p.strip()]
+
+
+def localized(obj, base, lang=None):
+    """
+    Text of `base` in the active language. The plain field (`name`, `description`, ...) is the
+    Persian original; `<base>_en` / `<base>_ar` hold the translations and an empty translation
+    falls back to the Persian text, so a half-translated catalogue never shows blanks.
+    """
+    lang = (lang or get_language() or "fa")[:2]
+    if lang in ("en", "ar"):
+        value = getattr(obj, f"{base}_{lang}", "")
+        if value:
+            return value
+    return getattr(obj, base)
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +105,16 @@ class Category(models.Model):
     seo_title = models.CharField("عنوان سئو", max_length=70, blank=True)
     meta_description = models.CharField("متا دسکریپشن", max_length=320, blank=True)
 
+    # Translations (empty = the Persian text above is shown)
+    name_en = models.CharField("نام دسته‌بندی (English)", max_length=120, blank=True)
+    name_ar = models.CharField("نام دسته‌بندی (العربية)", max_length=120, blank=True)
+    description_en = models.TextField("توضیحات (English)", blank=True)
+    description_ar = models.TextField("توضیحات (العربية)", blank=True)
+    seo_title_en = models.CharField("عنوان سئو (English)", max_length=70, blank=True)
+    seo_title_ar = models.CharField("عنوان سئو (العربية)", max_length=70, blank=True)
+    meta_description_en = models.CharField("متا دسکریپشن (English)", max_length=320, blank=True)
+    meta_description_ar = models.CharField("متا دسکریپشن (العربية)", max_length=320, blank=True)
+
     created_at = models.DateTimeField("ایجاد", auto_now_add=True)
     updated_at = models.DateTimeField("آخرین ویرایش", auto_now=True)
 
@@ -148,12 +173,20 @@ class Category(models.Model):
         ).distinct()
 
     @property
+    def localized_name(self):
+        return localized(self, "name")
+
+    @property
+    def localized_description(self):
+        return localized(self, "description")
+
+    @property
     def seo_title_or_name(self):
-        return self.seo_title or self.name
+        return localized(self, "seo_title") or self.localized_name
 
     @property
     def meta_description_or_excerpt(self):
-        return self.meta_description or (self.description or "")[:160]
+        return localized(self, "meta_description") or (self.localized_description or "")[:160]
 
 
 # ---------------------------------------------------------------------------
@@ -238,6 +271,18 @@ class Product(models.Model):
     )
     seo_title = models.CharField("عنوان سئو", max_length=70, blank=True)
     meta_description = models.CharField("متا دسکریپشن", max_length=320, blank=True)
+
+    # --- Translations (empty = the Persian text above is shown) ------------
+    name_en = models.CharField("نام محصول (English)", max_length=255, blank=True)
+    name_ar = models.CharField("نام محصول (العربية)", max_length=255, blank=True)
+    description_en = models.TextField("توضیحات HTML (English)", blank=True)
+    description_ar = models.TextField("توضیحات HTML (العربية)", blank=True)
+    fabric_en = models.CharField("جنس پارچه (English)", max_length=150, blank=True)
+    fabric_ar = models.CharField("جنس پارچه (العربية)", max_length=150, blank=True)
+    seo_title_en = models.CharField("عنوان سئو (English)", max_length=70, blank=True)
+    seo_title_ar = models.CharField("عنوان سئو (العربية)", max_length=70, blank=True)
+    meta_description_en = models.CharField("متا دسکریپشن (English)", max_length=320, blank=True)
+    meta_description_ar = models.CharField("متا دسکریپشن (العربية)", max_length=320, blank=True)
 
     # --- Housekeeping ----------------------------------------------------
     is_active = models.BooleanField("فعال", default=True)
@@ -381,19 +426,33 @@ class Product(models.Model):
     # --- Description rendering -------------------------------------------
     @property
     def description_html(self):
-        """Description as trusted HTML (rendered, not escaped): {{ product.description_html }}"""
-        return mark_safe(self.description or "")
+        """Description (in the active language) as trusted HTML: {{ product.description_html }}"""
+        return mark_safe(self.localized_description or "")
+
+    # --- Text in the active language (see `localized`) ---------------------
+    @property
+    def localized_name(self):
+        return localized(self, "name")
+
+    @property
+    def localized_description(self):
+        return localized(self, "description")
+
+    @property
+    def localized_fabric(self):
+        return localized(self, "fabric")
 
     # --- SEO helpers (fall back to sensible defaults) ---------------------
     @property
     def seo_title_or_name(self):
-        return self.seo_title or self.name
+        return localized(self, "seo_title") or self.localized_name
 
     @property
     def meta_description_or_excerpt(self):
-        if self.meta_description:
-            return self.meta_description
-        return strip_tags(self.description or "")[:160]
+        description = localized(self, "meta_description")
+        if description:
+            return description
+        return strip_tags(self.localized_description or "")[:160]
 
     @property
     def focus_keyword_synonyms_list(self):

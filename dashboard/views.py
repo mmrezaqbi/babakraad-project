@@ -152,7 +152,7 @@ class PanelForm(forms.ModelForm):
                 f.input_formats = ["%Y-%m-%dT%H:%M", *f.input_formats]
             if isinstance(f.widget, forms.Textarea):
                 f.widget.attrs.setdefault("rows", 4)
-            if name in ("head_code", "body_end_code", "description", "content"):
+            if name in ("head_code", "body_end_code", "description", "description_en", "description_ar", "content"):
                 f.widget.attrs.update(rows=10, dir="ltr", spellcheck="false")
             if name in ("url", "slug", "sku", "email", "phone", "key", "hex_code", "canonical_url", "accent_color"):
                 f.widget.attrs["dir"] = "ltr"

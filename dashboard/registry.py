@@ -57,6 +57,7 @@ LABELS = {"full_name": "نام کامل", "total_stock": "موجودی"}
 SEO = ("slug", "seo_title", "meta_description", "focus_keyword")
 SEO_FULL = SEO[:3] + ("focus_keyword", "focus_keyword_synonyms", "related_keywords", "related_keywords_synonyms")
 T3 = lambda b: tuple(f"{b}_{c}" for c in ("fa", "en", "ar"))
+EN_AR = lambda *bases: tuple(f"{b}_{c}" for b in bases for c in ("en", "ar"))   # shop translations (Persian = plain field)
 
 
 def _header_parent(form):
@@ -69,12 +70,14 @@ def _header_parent(form):
 RESOURCES = [
     Resource("products", Product, "محصولات", "bi-bag-heart",
              columns=("featured_image", "name", "sku", "price", "discount_percent", ("total_stock", "موجودی"), "is_active"),
-             search=("name", "sku", "slug", "focus_keyword"), filters=("is_active", "categories"),
+             search=("name", "name_en", "name_ar", "sku", "slug", "focus_keyword"), filters=("is_active", "categories"),
              fieldsets=(
                  ("اطلاعات اصلی", ("name", "price", "is_active")),
                  ("مشخصات پوشاک", ("categories", "sizes", "colors", "piece_count", "fabric", "description")),
                  ("تخفیف و قیمت ویژه", ("discount_percent", "special_price", "sale_starts_at", "sale_ends_at")),
                  ("رسانه", ("featured_image", "try_on_video")),
+                 ("ترجمه (انگلیسی / عربی؛ خالی = متن فارسی)",
+                  EN_AR("name", "description", "fabric", "seo_title", "meta_description")),
                  ("سئو", SEO + ("sku", "focus_keyword_synonyms", "related_keywords", "related_keywords_synonyms")),
              ),
              inlines=(
@@ -85,7 +88,10 @@ RESOURCES = [
              )),
     Resource("categories", Category, "دسته‌بندی‌ها", "bi-diagram-3",
              columns=("name", "parent", "order", "is_active"), search=("name", "slug"), filters=("is_active",),
-             fieldsets=(("اطلاعات اصلی", ("name", "parent", "description", "image", "order", "is_active")), ("سئو", SEO))),
+             fieldsets=(("اطلاعات اصلی", ("name", "parent", "description", "image", "order", "is_active")),
+                        ("ترجمه (انگلیسی / عربی؛ خالی = متن فارسی)",
+                         EN_AR("name", "description", "seo_title", "meta_description")),
+                        ("سئو", SEO))),
     Resource("sizes", Size, "سایزها", "bi-rulers", columns=("name", "order"), search=("name",),
              fieldsets=(("سایز", ("name", "order")),)),
     Resource("colors", Color, "رنگ‌ها", "bi-palette2", columns=("name", "hex_code"), search=("name",),

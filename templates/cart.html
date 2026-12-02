@@ -32,11 +32,11 @@
                     <div class="product-info d-flex align-items-center">
                       {% if item.product.featured_image %}
                       <div class="product-image">
-                        <img src="{{ item.product.featured_image.url }}" alt="{{ item.product.name }}" class="img-fluid" loading="lazy">
+                        <img src="{{ item.product.featured_image.url }}" alt="{{ item.product.localized_name }}" class="img-fluid" loading="lazy">
                       </div>
                       {% endif %}
                       <div class="product-details">
-                        <h6 class="product-title">{{ item.product.name }}</h6>
+                        <h6 class="product-title">{{ item.product.localized_name }}</h6>
                         <div class="product-meta">
                           {% if item.color %}<span class="product-color">{% trans 'Color' %}: {{ item.color }}</span>{% endif %}
                           {% if item.size %}<span class="product-size">{% trans 'Size' %}: {{ item.size }}</span>{% endif %}
