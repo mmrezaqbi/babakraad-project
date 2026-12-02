@@ -6,78 +6,46 @@
         <div class="col-lg-4 col-md-6">
           <div class="footer-widget footer-about">
             <a href="{% url 'home' %}" class="logo">
-              <span class="sitename">Babak Raad</span>
+              {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.site_name }}" style="max-height:{{ site.logo_height }}px;width:auto">{% endif %}
+              {% if not site.logo or site.show_logo_text %}<span class="sitename">{{ site.site_name|default:"Babak Raad" }}</span>{% endif %}
             </a>
-            {# TODO: replace the placeholder text, then wrap it in {% trans %} #}
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam in nibh vehicula, facilisis magna ut, consectetur lorem. Proin eget tortor risus.</p>
+            {% if site.footer_about %}<p>{{ site.footer_about|linebreaksbr }}</p>{% elif site.tagline %}<p>{{ site.tagline }}</p>{% endif %}
 
+            {% if social_links %}
             <div class="social-links mt-4">
               <h5>{% trans 'Connect With Us' %}</h5>
               <div class="social-icons">
-                <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
-                <a href="#" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
-                <a href="#" aria-label="TikTok"><i class="bi bi-tiktok"></i></a>
-                <a href="#" aria-label="Pinterest"><i class="bi bi-pinterest"></i></a>
-                <a href="#" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+                {% for s in social_links %}<a href="{{ s.url }}" target="_blank" rel="noopener" aria-label="{{ s.get_platform_display }}"><i class="bi {{ s.icon }}"></i></a>{% endfor %}
               </div>
             </div>
+            {% endif %}
           </div>
         </div>
 
-        {# TODO: the links below have templates but no views/URLs yet #}
+        {% for col in footer_columns %}
         <div class="col-lg-2 col-md-6 col-sm-6">
           <div class="footer-widget">
-            <h4>{% trans 'Shop' %}</h4>
+            <h4>{{ col.title }}</h4>
             <ul class="footer-links">
-              <li><a href="#">{% trans 'New Arrivals' %}</a></li>
-              <li><a href="#">{% trans 'Bestsellers' %}</a></li>
-              <li><a href="#">{% trans "Women's Clothing" %}</a></li>
-              <li><a href="#">{% trans "Men's Clothing" %}</a></li>
-              <li><a href="#">{% trans 'Accessories' %}</a></li>
-              <li><a href="#">{% trans 'Sale' %}</a></li>
+              {% for l in col.items.all %}<li><a href="{{ l.resolved_url }}" {% if l.new_tab %}target="_blank" rel="noopener"{% endif %}>{{ l.title }}</a></li>{% endfor %}
             </ul>
           </div>
         </div>
+        {% endfor %}
 
-        <div class="col-lg-2 col-md-6 col-sm-6">
-          <div class="footer-widget">
-            <h4>{% trans 'Support' %}</h4>
-            <ul class="footer-links">
-              <li><a href="#">{% trans 'Help Center' %}</a></li>
-              <li><a href="#">{% trans 'Order Status' %}</a></li>
-              <li><a href="#">{% trans 'Shipping Info' %}</a></li>
-              <li><a href="#">{% trans 'Returns and Exchanges' %}</a></li>
-              <li><a href="#">{% trans 'Size Guide' %}</a></li>
-              <li><a href="#">{% trans 'Contact Us' %}</a></li>
-            </ul>
-          </div>
-        </div>
-
+        {% if site.address or site.phone or site.email or site.working_hours %}
         <div class="col-lg-4 col-md-6">
           <div class="footer-widget">
             <h4>{% trans 'Contact Information' %}</h4>
-            {# TODO: placeholder contact details: replace with the real ones #}
             <div class="footer-contact">
-              <div class="contact-item">
-                <i class="bi bi-geo-alt"></i>
-                <span>123 Fashion Street, New York, NY 10001</span>
-              </div>
-              <div class="contact-item">
-                <i class="bi bi-telephone"></i>
-                <span dir="ltr">+1 (555) 123-4567</span>
-              </div>
-              <div class="contact-item">
-                <i class="bi bi-envelope"></i>
-                <span>hello@example.com</span>
-              </div>
-              <div class="contact-item">
-                <i class="bi bi-clock"></i>
-                <span>{% blocktrans %}Monday-Friday: 9am-6pm<br>Saturday: 10am-4pm<br>Sunday: Closed{% endblocktrans %}</span>
-              </div>
+              {% if site.address %}<div class="contact-item"><i class="bi bi-geo-alt"></i><span>{{ site.address }}</span></div>{% endif %}
+              {% if site.phone %}<div class="contact-item"><i class="bi bi-telephone"></i><span dir="ltr">{{ site.phone }}</span></div>{% endif %}
+              {% if site.email %}<div class="contact-item"><i class="bi bi-envelope"></i><span>{{ site.email }}</span></div>{% endif %}
+              {% if site.working_hours %}<div class="contact-item"><i class="bi bi-clock"></i><span>{{ site.working_hours|linebreaksbr }}</span></div>{% endif %}
             </div>
           </div>
         </div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -87,14 +55,15 @@
       <div class="row gy-3 align-items-center">
         <div class="col-lg-6 col-md-12">
           <div class="copyright">
-            <p>© <span>{% trans 'Copyright' %}</span> <strong class="sitename">Babak Raad</strong>. {% trans 'All Rights Reserved.' %}</p>
+            {% if site.copyright_text %}<p>{{ site.copyright_text }}</p>
+            {% else %}<p>© <span>{% trans 'Copyright' %}</span> <strong class="sitename">{{ site.site_name|default:"Babak Raad" }}</strong>. {% trans 'All Rights Reserved.' %}</p>{% endif %}
           </div>
+          {% if site.show_template_credit %}
           <div class="credits mt-1">
-            <!-- All the links in the footer should remain intact. -->
-            <!-- You can delete the links only if you've purchased the pro version. -->
             <!-- Licensing information: https://bootstrapmade.com/license/ -->
             {% trans 'Designed by' %} <a href="https://bootstrapmade.com/">BootstrapMade</a>
           </div>
+          {% endif %}
         </div>
 
         <div class="col-lg-6 col-md-12">
@@ -105,15 +74,12 @@
                 <i class="bi bi-cash" role="img" aria-label="{% trans 'Cash on Delivery' %}"></i>
               </div>
             </div>
-
             <div class="legal-links">
-              <a href="#">{% trans 'Terms' %}</a>
-              <a href="#">{% trans 'Privacy' %}</a>
+              {% for l in legal_links %}<a href="{{ l.resolved_url }}" {% if l.new_tab %}target="_blank" rel="noopener"{% endif %}>{{ l.title }}</a>{% endfor %}
             </div>
           </div>
         </div>
       </div>
-
     </div>
   </div>
 </footer>

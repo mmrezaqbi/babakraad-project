@@ -1,0 +1,60 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ res.title }}{% endblock %}
+{% block heading %}<i class="bi {{ res.icon }}"></i> {% if creating %}افزودن{% else %}ویرایش{% endif %} · {{ res.title }}{% endblock %}
+{% block content %}
+{% for s in info %}
+<section class="panel"><h2>{{ s.title }}</h2><dl class="info">
+  {% for label, c in s.rows %}<div><dt>{{ label }}</dt><dd>{% if c.0 == "badge" %}<span class="badge" data-v="{{ c.2 }}">{{ c.1 }}</span>{% elif c.0 == "bool" %}{% if c.2 %}بله{% else %}خیر{% endif %}{% else %}{{ c.1 }}{% endif %}</dd></div>{% endfor %}
+</dl></section>
+{% endfor %}
+{% for t in tables %}
+<section class="panel"><h2>{{ t.title }}</h2><div class="tbl-wrap"><table class="tbl">
+  <thead><tr>{% for h in t.heads %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  {% for row in t.rows %}<tr>{% for c in row %}<td>{{ c.1 }}</td>{% endfor %}</tr>{% endfor %}
+</table></div></section>
+{% endfor %}
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="toast error">{{ form.non_field_errors }}</div>{% endif %}
+  {% for s in sections %}
+  <section class="panel"><h2>{{ s.title }}</h2>
+    <div class="grid">
+    {% for f in s.fields %}
+      <div class="fld {% if f.widget_type == 'textarea' or f.widget_type == 'selectmultiple' or f.widget_type == 'clearablefile' %}wide{% endif %} {% if f.widget_type == 'checkbox' %}check{% endif %} {% if f.errors %}bad{% endif %}">
+        {% if f.widget_type == 'checkbox' %}<label>{{ f }} <span>{{ f.label }}</span></label>
+        {% else %}<label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% endif %}
+        {% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}
+        {% for e in f.errors %}<em>{{ e }}</em>{% endfor %}
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  {% for s in sets %}{% with fs=s.fs empty=s.fs.empty_form %}
+  <section class="panel inl" data-prefix="{{ fs.prefix }}"><h2>{{ s.title }}</h2>
+    {{ fs.management_form }}{% if fs.non_form_errors %}<div class="toast error">{{ fs.non_form_errors }}</div>{% endif %}
+    <div class="tbl-wrap"><table class="tbl edit">
+      <thead><tr>{% for f in empty.visible_fields %}<th>{{ f.label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for form in fs %}<tr>{% for h in form.hidden_fields %}{{ h }}{% endfor %}
+        {% for f in form.visible_fields %}<td>{{ f }}{% for e in f.errors %}<em>{{ e }}</em>{% endfor %}</td>{% endfor %}</tr>
+        {% if form.non_field_errors %}<tr><td colspan="9"><em>{{ form.non_field_errors }}</em></td></tr>{% endif %}
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <template>
+      <tr>{% for h in empty.hidden_fields %}{{ h }}{% endfor %}{% for f in empty.visible_fields %}<td>{{ f }}</td>{% endfor %}</tr>
+    </template>
+    <button type="button" class="btn ghost sm add-row"><i class="bi bi-plus-lg"></i>ردیف جدید</button>
+  </section>
+  {% endwith %}{% endfor %}
+
+  <div class="actions">
+    <button class="btn primary" type="submit"><i class="bi bi-check2"></i>ذخیره</button>
+    {% if not res.singleton %}<a class="btn ghost" href="{% url 'dashboard:list' res.key %}">بازگشت</a>{% endif %}
+    {% if can_delete %}<a class="btn danger push" href="{% url 'dashboard:delete' res.key obj.pk %}"><i class="bi bi-trash"></i>حذف</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

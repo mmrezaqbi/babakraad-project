@@ -1,45 +1,38 @@
 {% load static i18n %}
 <header id="header" class="header sticky-top">
 
+  {% if site.topbar_enabled %}
   <!-- Top Bar -->
   <div class="top-bar py-2">
     <div class="container-fluid container-xl">
       <div class="row align-items-center">
         <div class="col-lg-4 d-none d-lg-flex">
+          {% if site.phone %}
           <div class="top-bar-item">
             <i class="bi bi-telephone-fill me-2"></i>
-            <span>{% trans 'Need help? Call us:' %}</span>
-            {# TODO: replace with the real phone number #}
-            <a href="tel:+1234567890" dir="ltr">+1 (234) 567-890</a>
+            <span>{{ site.topbar_help_text|default:_('Need help? Call us:') }}</span>
+            <a href="tel:{{ site.phone|cut:' ' }}" dir="ltr">{{ site.phone }}</a>
           </div>
+          {% endif %}
         </div>
 
         <div class="col-lg-4 col-md-12 text-center">
+          {% if announcements %}
           <div class="announcement-slider swiper init-swiper">
             <script type="application/json" class="swiper-config">
-              {
-                "loop": true,
-                "speed": 600,
-                "autoplay": {
-                  "delay": 5000
-                },
-                "slidesPerView": 1,
-                "direction": "vertical",
-                "effect": "slide"
-              }
+              {"loop": true, "speed": 600, "autoplay": {"delay": 5000}, "slidesPerView": 1, "direction": "vertical", "effect": "slide"}
             </script>
             <div class="swiper-wrapper">
-              {# TODO: placeholder offers (amounts are in dollars; review per currency) #}
-              <div class="swiper-slide">🚚 {% trans 'Free shipping on orders over $50' %}</div>
-              <div class="swiper-slide">💰 {% trans '30 days money back guarantee.' %}</div>
-              <div class="swiper-slide">🎁 {% trans '20 percent off on your first order' %}</div>
+              {% for a in announcements %}<div class="swiper-slide">{{ a.text }}</div>{% endfor %}
             </div>
           </div>
+          {% endif %}
         </div>
 
         <div class="col-lg-4 d-none d-lg-block">
           <div class="d-flex justify-content-end align-items-center gap-3">
-            {% include "partials/currency_form.html" %}
+            {% if site.show_currency_switcher %}{% include "partials/currency_form.html" %}{% endif %}
+            {% if site.show_language_switcher %}
             {% get_current_language as LANGUAGE_CODE %}
             <div class="top-bar-item dropdown">
               <a href="#" class="dropdown-toggle" data-bs-toggle="dropdown">
@@ -47,11 +40,13 @@
               </a>
               {% include "partials/language_form.html" %}
             </div>
+            {% endif %}
           </div>
         </div>
       </div>
     </div>
   </div>
+  {% endif %}
 
   <!-- Main Header -->
   <div class="main-header">
@@ -59,36 +54,39 @@
       <div class="d-flex py-3 align-items-center justify-content-between">
 
         <!-- Logo -->
-        <a href="{% url 'home' %}" class="logo d-flex align-items-center">
-          <h1 class="sitename">Babak Raad</h1>
+        <a href="{% url 'home' %}" class="logo d-flex align-items-center gap-2">
+          {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.site_name }}" style="max-height:{{ site.logo_height }}px;width:auto">{% endif %}
+          {% if not site.logo or site.show_logo_text %}<h1 class="sitename">{{ site.site_name|default:"Babak Raad" }}</h1>{% endif %}
         </a>
 
+        {% if site.show_search %}
         <!-- Search -->
         {# TODO: no search view exists yet, so this form does nothing #}
         <form class="search-form desktop-search-form">
           <div class="input-group">
             <input type="text" class="form-control" placeholder="{% trans 'Search for products' %}" aria-label="{% trans 'Search for products' %}">
-            <button class="btn" type="submit" aria-label="{% trans 'Search' %}">
-              <i class="bi bi-search"></i>
-            </button>
+            <button class="btn" type="submit" aria-label="{% trans 'Search' %}"><i class="bi bi-search"></i></button>
           </div>
         </form>
+        {% endif %}
 
         <!-- Actions -->
         <div class="header-actions d-flex align-items-center justify-content-end">
 
-          <!-- Mobile Search Toggle -->
+          {% if site.show_search %}
           <button class="header-action-btn mobile-search-toggle d-xl-none" type="button" data-bs-toggle="collapse" data-bs-target="#mobileSearch" aria-expanded="false" aria-controls="mobileSearch" aria-label="{% trans 'Search' %}">
             <i class="bi bi-search"></i>
           </button>
+          {% endif %}
 
-          <!-- Language (below lg the top-bar switcher is hidden) -->
+          {% if site.show_language_switcher %}
           <div class="dropdown d-lg-none mobile-language">
             <button class="header-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{% trans 'Language' %}">
               <i class="bi bi-translate"></i>
             </button>
             {% include "partials/language_form.html" %}
           </div>
+          {% endif %}
 
           <!-- Account -->
           <div class="dropdown account-dropdown">
@@ -97,7 +95,7 @@
             </button>
             <div class="dropdown-menu">
               <div class="dropdown-header">
-                <h6>{% blocktrans %}Welcome to <span class="sitename">Babak Raad</span>{% endblocktrans %}</h6>
+                <h6>{% trans 'Welcome to' %} <span class="sitename">{{ site.site_name|default:"Babak Raad" }}</span></h6>
                 {% if user.is_authenticated %}
                 <p class="mb-0">{{ user.get_full_name|default:user.email }}</p>
                 {% else %}
@@ -107,14 +105,8 @@
               {% if user.is_authenticated %}
               {# TODO: point these to real account pages when they exist #}
               <div class="dropdown-body">
-                <a class="dropdown-item d-flex align-items-center" href="#">
-                  <i class="bi bi-person-circle me-2"></i>
-                  <span>{% trans 'My Profile' %}</span>
-                </a>
-                <a class="dropdown-item d-flex align-items-center" href="#">
-                  <i class="bi bi-bag-check me-2"></i>
-                  <span>{% trans 'My Orders' %}</span>
-                </a>
+                <a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-person-circle me-2"></i><span>{% trans 'My Profile' %}</span></a>
+                <a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-bag-check me-2"></i><span>{% trans 'My Orders' %}</span></a>
               </div>
               {% endif %}
               <div class="dropdown-footer">
@@ -137,43 +129,49 @@
             <span class="badge">{{ cart_count|default:0 }}</span>
           </a>
 
-          <!-- Mobile Navigation Toggle -->
           <i class="mobile-nav-toggle d-xl-none bi bi-list me-0"></i>
-
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Navigation -->
+  <!-- Navigation (managed in the panel: ظاهر سایت › منوی هدر) -->
   <div class="header-nav">
     <div class="container-fluid container-xl position-relative">
       <nav id="navmenu" class="navmenu">
         <ul>
-          <li><a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>{% trans 'Home' %}</a></li>
-          {# TODO: about / categories / contact have templates but no views or URLs yet #}
-          <li><a href="#">{% trans 'About' %}</a></li>
-          <li><a href="#">{% trans 'Categories' %}</a></li>
-          <li><a href="{% url 'cart:detail' %}" {% if request.resolver_match.view_name == 'cart:detail' %}class="active"{% endif %}>{% trans 'Cart' %}</a></li>
-          <li><a href="{% url 'orders:checkout' %}" {% if request.resolver_match.view_name == 'orders:checkout' %}class="active"{% endif %}>{% trans 'Checkout' %}</a></li>
-          <li><a href="#">{% trans 'Contact' %}</a></li>
+          {% for item in header_menu %}
+          {% if item.children.all %}
+          <li class="dropdown">
+            <a href="{{ item.resolved_url }}"><span>{{ item.title }}</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+            <ul>
+              {% for sub in item.children.all %}
+              <li><a href="{{ sub.resolved_url }}" {% if sub.new_tab %}target="_blank" rel="noopener"{% endif %}>{{ sub.title }}</a></li>
+              {% endfor %}
+            </ul>
+          </li>
+          {% else %}
+          <li><a href="{{ item.resolved_url }}" {% if request.path == item.resolved_url %}class="active"{% endif %} {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
+          {% endif %}
+          {% empty %}
+          <li><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
+          {% endfor %}
         </ul>
       </nav>
     </div>
   </div>
 
-  <!-- Mobile Search Form -->
+  {% if site.show_search %}
   <div class="collapse" id="mobileSearch">
     <div class="container">
       <form class="search-form">
         <div class="input-group">
           <input type="text" class="form-control" placeholder="{% trans 'Search for products' %}" aria-label="{% trans 'Search for products' %}">
-          <button class="btn" type="submit" aria-label="{% trans 'Search' %}">
-            <i class="bi bi-search"></i>
-          </button>
+          <button class="btn" type="submit" aria-label="{% trans 'Search' %}"><i class="bi bi-search"></i></button>
         </div>
       </form>
     </div>
   </div>
+  {% endif %}
 
 </header>

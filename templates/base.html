@@ -7,11 +7,11 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>{% block title %}Babak Raad{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{% endblock %}">
+  <title>{% block title %}{{ site.site_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.default_meta_description }}{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}{% endblock %}">
   {% block extra_meta %}{% endblock %}
-
+  
   <!-- Canonical & language alternates (pages that must not be indexed can empty this block) -->
   {% block seo_links %}
   {% if request.resolver_match %}
@@ -25,7 +25,7 @@
   {% endblock %}
 
   <!-- Favicons -->
-  <link href="{% static 'img/favicon.png' %}" rel="icon">
+  <link href="{% if site.favicon %}{{ site.favicon.url }}{% else %}{% static 'img/favicon.png' %}{% endif %}" rel="icon">
   <link href="{% static 'img/apple-touch-icon.png' %}" rel="apple-touch-icon">
 
   <!-- Fonts -->
@@ -55,6 +55,8 @@
   <link href="{% static 'css/rtl.css' %}" rel="stylesheet">
   {% endif %}
   {% block extra_css %}{% endblock %}
+  {% if site.accent_color %}<style>:root{--accent-color:{{ site.accent_color }}}</style>{% endif %}
+  {{ site.head_code|safe }}
 
   <!-- =======================================================
   * Template Name: NiceShop
@@ -64,7 +66,7 @@
   * License: https://bootstrapmade.com/license/
   ======================================================== -->
 </head>
-
+{{ site.body_end_code|safe }}
 <body class="{% block body_class %}{% endblock %}">
 
   {% include "partials/header.html" %}

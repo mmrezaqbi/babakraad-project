@@ -1,0 +1,173 @@
+"""Declarative description of every screen of the panel. Add a Resource here and it appears in the menu."""
+from dataclasses import dataclass
+from typing import Callable, Optional
+
+from django.contrib.auth import get_user_model
+
+from blog.models import Article, ArticleCategory, ArticleImage
+from orders.models import Order, SourceRule, TrafficSource
+from shop.admin import VariantInlineFormSet
+from shop.models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Size, SizeChartRow
+
+from .models import Announcement, FooterColumn, MenuItem, SiteSettings, SocialLink
+
+
+@dataclass
+class Inline:
+    model: type
+    fields: tuple
+    title: str
+    extra: int = 1
+    formset: Optional[type] = None
+
+
+@dataclass
+class Resource:
+    key: str
+    model: type
+    title: str
+    icon: str
+    columns: tuple
+    fieldsets: tuple = ()
+    search: tuple = ()
+    filters: tuple = ()
+    inlines: tuple = ()
+    info: tuple = ()            # read-only sections: ((title, (field, ...)), ...)
+    info_tables: tuple = ()     # read-only related rows: ((title, related_name, (field, ...)), ...)
+    select: tuple = ()
+    can_add: bool = True
+    can_delete: bool = True
+    singleton: bool = False
+    superuser_only: bool = False
+    base: Optional[dict] = None       # queryset filter
+    fixed: Optional[dict] = None      # values forced on new objects
+    locked: Optional[Callable] = None  # obj -> field names that become read-only
+    hook: Optional[Callable] = None   # form -> None
+    initial: Optional[Callable] = None  # request -> dict
+
+    def queryset(self):
+        qs = self.model.objects.all()
+        if self.base:
+            qs = qs.filter(**self.base)
+        return qs.select_related(*self.select) if self.select else qs
+
+
+LABELS = {"full_name": "نام کامل", "total_stock": "موجودی"}
+
+SEO = ("slug", "seo_title", "meta_description", "focus_keyword")
+SEO_FULL = SEO[:3] + ("focus_keyword", "focus_keyword_synonyms", "related_keywords", "related_keywords_synonyms")
+T3 = lambda b: tuple(f"{b}_{c}" for c in ("fa", "en", "ar"))
+
+
+def _header_parent(form):
+    qs = MenuItem.objects.filter(place="header", parent__isnull=True)
+    if form.instance.pk:
+        qs = qs.exclude(pk=form.instance.pk)
+    form.fields["parent"].queryset = qs
+
+
+RESOURCES = [
+    Resource("products", Product, "محصولات", "bi-bag-heart",
+             columns=("featured_image", "name", "sku", "price", "discount_percent", ("total_stock", "موجودی"), "is_active"),
+             search=("name", "sku", "slug", "focus_keyword"), filters=("is_active", "categories"),
+             fieldsets=(
+                 ("اطلاعات اصلی", ("name", "price", "is_active")),
+                 ("مشخصات پوشاک", ("categories", "sizes", "colors", "piece_count", "fabric", "description")),
+                 ("تخفیف و قیمت ویژه", ("discount_percent", "special_price", "sale_starts_at", "sale_ends_at")),
+                 ("رسانه", ("featured_image", "try_on_video")),
+                 ("سئو", SEO + ("sku", "focus_keyword_synonyms", "related_keywords", "related_keywords_synonyms")),
+             ),
+             inlines=(
+                 Inline(ProductVariant, ("color", "size", "stock", "sku", "is_active"), "موجودی هر رنگ/سایز", 1, VariantInlineFormSet),
+                 Inline(ProductPrice, ("currency", "price", "special_price"), "قیمت به ارزهای دیگر", 0),
+                 Inline(ProductImage, ("image", "alt_text", "order"), "گالری تصاویر", 1),
+                 Inline(SizeChartRow, ("size", "chest", "waist", "hip", "shoulder", "sleeve", "length", "note", "order"), "جدول سایزبندی", 0),
+             )),
+    Resource("categories", Category, "دسته‌بندی‌ها", "bi-diagram-3",
+             columns=("name", "parent", "order", "is_active"), search=("name", "slug"), filters=("is_active",),
+             fieldsets=(("اطلاعات اصلی", ("name", "parent", "description", "image", "order", "is_active")), ("سئو", SEO))),
+    Resource("sizes", Size, "سایزها", "bi-rulers", columns=("name", "order"), search=("name",),
+             fieldsets=(("سایز", ("name", "order")),)),
+    Resource("colors", Color, "رنگ‌ها", "bi-palette2", columns=("name", "hex_code"), search=("name",),
+             fieldsets=(("رنگ", ("name", "hex_code")),)),
+
+    Resource("orders", Order, "سفارش‌ها", "bi-receipt",
+             columns=("number", "full_name", "phone", "total", "currency", "status", "payment_status", "created_at"),
+             search=("number", "first_name", "last_name", "phone", "email"),
+             filters=("status", "payment_status", "payment_method", "currency", "channel"),
+             select=("source",), can_add=False, can_delete=False,
+             fieldsets=(("وضعیت", ("status", "payment_status", "payment_method")),),
+             locked=lambda o: ("status",) if o.status in Order.EXCLUDED_FROM_REVENUE else (),
+             info=(
+                 ("مشتری و ارسال", ("full_name", "phone", "email", "country", "province", "city", "address",
+                                    "address_line2", "postal_code", "note")),
+                 ("مبالغ", ("currency", "subtotal", "discount_total", "shipping_cost", "total", "created_at", "paid_at")),
+                 ("منبع ورود", ("source", "channel", "campaign", "referrer_host", "landing_page", "first_source", "first_channel")),
+             ),
+             info_tables=(("اقلام سفارش", "items", ("product_name", "size_name", "color_name", "quantity", "unit_price")),)),
+    Resource("sources", TrafficSource, "منابع ورود", "bi-signpost-split",
+             columns=("name", "key", "channel", "is_active", "order"), search=("name", "key"), filters=("channel", "is_active"),
+             fieldsets=(("منبع", ("name", "key", "channel", "order", "is_active")),),
+             inlines=(Inline(SourceRule, ("match_type", "pattern", "order"), "قوانین تشخیص", 1),)),
+
+    Resource("articles", Article, "مقالات", "bi-journal-richtext",
+             columns=("title", "status", "published_at", "author", "noindex"), search=("title", "slug", "focus_keyword"),
+             filters=("status", "noindex"), select=("author",),
+             initial=lambda r: {"author": r.user.pk},
+             fieldsets=(
+                 ("اطلاعات اصلی", ("title", "status", "published_at", "author", "categories")),
+                 ("محتوا", ("excerpt", "content", "featured_image", "featured_image_alt", "related_products")),
+                 ("سئو", SEO_FULL[:1] + SEO_FULL[1:] + ("canonical_url", "noindex")),
+             ),
+             inlines=(Inline(ArticleImage, ("image", "alt_text", "caption", "order"), "تصاویر داخل متن", 1),)),
+    Resource("article-categories", ArticleCategory, "دسته‌بندی مقالات", "bi-folder2-open",
+             columns=("name", "parent", "order", "is_active"), search=("name", "slug"), filters=("is_active",),
+             fieldsets=(("اطلاعات اصلی", ("name", "parent", "description", "image", "order", "is_active")), ("سئو", SEO))),
+
+    Resource("settings", SiteSettings, "تنظیمات کلی سایت", "bi-sliders2", columns=(), singleton=True,
+             can_add=False, can_delete=False,
+             fieldsets=(
+                 ("نام و لوگو", T3("site_name") + T3("tagline") + ("logo", "show_logo_text", "logo_height", "favicon", "accent_color")),
+                 ("هدر", ("topbar_enabled",) + T3("topbar_help_text") + ("show_search", "show_currency_switcher", "show_language_switcher")),
+                 ("تماس", ("phone", "email") + T3("address") + T3("working_hours")),
+                 ("فوتر", T3("footer_about") + T3("copyright") + ("show_template_credit",)),
+                 ("سئو و کدهای سفارشی", T3("default_meta_description") + ("og_image", "head_code", "body_end_code")),
+                 ("تعمیر و نگهداری", ("maintenance_mode",) + T3("maintenance_message")),
+             )),
+    Resource("header-menu", MenuItem, "منوی هدر", "bi-menu-button-wide",
+             columns=("title", "parent", "url", "order", "is_active"), base={"place": "header"}, fixed={"place": "header"},
+             hook=_header_parent,
+             fieldsets=(("آیتم منو", ("parent",) + T3("title") + ("url", "new_tab", "order", "is_active")),)),
+    Resource("footer-columns", FooterColumn, "ستون‌های فوتر", "bi-layout-three-columns",
+             columns=("title", "order", "is_active"),
+             fieldsets=(("ستون", T3("title") + ("order", "is_active")),)),
+    Resource("footer-links", MenuItem, "لینک‌های فوتر", "bi-link-45deg",
+             columns=("title", "column", "url", "order", "is_active"), base={"place": "footer"}, fixed={"place": "footer"},
+             select=("column",), filters=("column",),
+             fieldsets=(("لینک", ("column",) + T3("title") + ("url", "new_tab", "order", "is_active")),)),
+    Resource("legal-links", MenuItem, "لینک‌های پایین فوتر", "bi-file-earmark-text",
+             columns=("title", "url", "order", "is_active"), base={"place": "legal"}, fixed={"place": "legal"},
+             fieldsets=(("لینک", T3("title") + ("url", "new_tab", "order", "is_active")),)),
+    Resource("social", SocialLink, "شبکه‌های اجتماعی", "bi-share",
+             columns=("platform", "url", "order", "is_active"),
+             fieldsets=(("شبکه", ("platform", "url", "order", "is_active")),)),
+    Resource("announcements", Announcement, "اعلان‌های نوار بالا", "bi-megaphone",
+             columns=("text", "order", "is_active"),
+             fieldsets=(("اعلان", T3("text") + ("order", "is_active")),)),
+
+    Resource("users", get_user_model(), "کاربران", "bi-people", superuser_only=True, can_add=False, can_delete=False,
+             columns=("username", "email", "first_name", "last_name", "is_staff", "is_active"),
+             search=("username", "email", "first_name", "last_name"), filters=("is_staff", "is_active"),
+             fieldsets=(("اطلاعات", ("username", "email", "first_name", "last_name")),
+                        ("دسترسی", ("is_active", "is_staff", "is_superuser", "groups")))),
+]
+
+REGISTRY = {r.key: r for r in RESOURCES}
+
+GROUPS = [
+    ("فروشگاه", "bi-shop", ("products", "categories", "sizes", "colors")),
+    ("سفارش‌ها", "bi-box-seam", ("orders", "sources")),
+    ("محتوا", "bi-pen", ("articles", "article-categories")),
+    ("ظاهر سایت", "bi-stars", ("settings", "header-menu", "footer-columns", "footer-links", "legal-links", "social", "announcements")),
+    ("کاربران", "bi-person-gear", ("users",)),
+]

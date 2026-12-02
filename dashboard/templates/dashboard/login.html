@@ -1,0 +1,23 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>ورود به پنل</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300..800&display=swap" rel="stylesheet">
+<link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+<link href="{% static 'dashboard/css/panel.css' %}" rel="stylesheet">
+</head>
+<body class="login">
+<div class="floor" aria-hidden="true"></div>
+<form method="post" class="login-card tilt" novalidate>
+  {% csrf_token %}
+  <div class="mark big">{{ site.site_name|default:"B"|slice:":1" }}</div>
+  <h1>{{ site.site_name|default:"Babak Raad" }}</h1>
+  <p class="muted">برای مدیریت سایت وارد شوید</p>
+  {% if form.errors %}<div class="toast error">{% for e in form.non_field_errors %}{{ e }}{% empty %}نام کاربری یا گذرواژه درست نیست.{% endfor %}</div>{% endif %}
+  <label class="fld"><span>نام کاربری</span><input class="p-input" name="username" dir="ltr" autocomplete="username" required autofocus></label>
+  <label class="fld"><span>گذرواژه</span><input class="p-input" type="password" name="password" dir="ltr" autocomplete="current-password" required></label>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn primary block" type="submit">ورود</button>
+</form>
+<script src="{% static 'dashboard/js/panel.js' %}"></script>
+</body></html>

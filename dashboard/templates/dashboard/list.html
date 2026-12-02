@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ res.title }}{% endblock %}
+{% block heading %}<i class="bi {{ res.icon }}"></i> {{ res.title }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <form class="toolbar" method="get">
+    {% if res.search %}<input class="p-input" name="q" value="{{ q }}" placeholder="جست‌وجو…">{% endif %}
+    {% for f in filters %}
+    <select class="p-input" name="{{ f.name }}" onchange="this.form.submit()"><option value="">{{ f.label }}: همه</option>
+      {% for v, t in f.opts %}<option value="{{ v }}" {% if v == f.val %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+    {% endfor %}
+    <button class="btn ghost sm" type="submit"><i class="bi bi-search"></i>اعمال</button>
+    {% if can_add %}<a class="btn primary sm push" href="{% url 'dashboard:new' res.key %}"><i class="bi bi-plus-lg"></i>افزودن</a>{% endif %}
+  </form>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr>{% for n, label in cols %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+    <tr>
+      {% for kind, text, raw in row.cells %}
+      <td>{% if kind == "badge" %}<span class="badge" data-v="{{ raw }}">{{ text }}</span>
+        {% elif kind == "bool" %}<i class="bi {% if raw %}bi-check-circle-fill ok{% else %}bi-dash-circle off{% endif %}"></i>
+        {% elif kind == "img" %}<img class="thumb" src="{{ text }}" alt="">
+        {% elif forloop.first or forloop.counter == 2 and cols.0.0 == "featured_image" %}<a href="{% url 'dashboard:edit' res.key row.obj.pk %}">{{ text }}</a>
+        {% else %}{{ text }}{% endif %}</td>
+      {% endfor %}
+      <td class="act"><a class="icon-btn" href="{% url 'dashboard:edit' res.key row.obj.pk %}" aria-label="ویرایش"><i class="bi bi-pencil"></i></a></td>
+    </tr>
+    {% empty %}<tr><td colspan="{{ cols|length|add:1 }}" class="empty">موردی پیدا نشد.{% if can_add %} <a href="{% url 'dashboard:new' res.key %}">اولین مورد را بسازید</a>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  {% if pg.paginator.num_pages > 1 %}
+  <div class="pager">
+    {% if pg.has_previous %}<a class="btn ghost sm" href="?page={{ pg.previous_page_number }}&{{ keep }}">قبلی</a>{% endif %}
+    <span>صفحهٔ {{ pg.number }} از {{ pg.paginator.num_pages }}</span>
+    {% if pg.has_next %}<a class="btn ghost sm" href="?page={{ pg.next_page_number }}&{{ keep }}">بعدی</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

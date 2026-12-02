@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block title %}حذف{% endblock %}
+{% block heading %}حذف · {{ res.title }}{% endblock %}
+{% block content %}
+<section class="panel narrow tilt-soft">
+  <h2>«{{ obj }}» حذف شود؟</h2>
+  <p class="muted">این کار قابل بازگشت نیست و موارد وابسته به آن هم حذف می‌شوند.</p>
+  <form method="post" class="actions">{% csrf_token %}
+    <button class="btn danger" type="submit"><i class="bi bi-trash"></i>حذف شود</button>
+    <a class="btn ghost" href="{% url 'dashboard:edit' res.key obj.pk %}">انصراف</a>
+  </form>
+</section>
+{% endblock %}

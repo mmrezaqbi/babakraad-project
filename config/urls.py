@@ -42,6 +42,7 @@ urlpatterns = [
     path('robots.txt', robots_txt),
     path('sitemap.xml', sitemap, {'sitemaps': {'static': StaticViewSitemap}},
          name='django.contrib.sitemaps.views.sitemap'),
+    path('panel/', include('dashboard.urls')),
 ]
 
 urlpatterns += i18n_patterns(

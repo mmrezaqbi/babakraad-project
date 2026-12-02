@@ -1,0 +1,50 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}پنل مدیریت{% endblock %} | {{ site.site_name|default:"Babak Raad" }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300..800&display=swap" rel="stylesheet">
+  <link href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'dashboard/css/panel.css' %}" rel="stylesheet">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="shell">
+  <aside class="side" id="side">
+    <a class="brand" href="{% url 'dashboard:home' %}">
+      {% if site.logo %}<img src="{{ site.logo.url }}" alt="">{% else %}<span class="mark">{{ site.site_name|default:"B"|slice:":1" }}</span>{% endif %}
+      <span>{{ site.site_name|default:"Babak Raad" }}<small>پنل مدیریت</small></span>
+    </a>
+    <nav>
+      <a class="nav-i {% if request.resolver_match.url_name == 'home' %}on{% endif %}" href="{% url 'dashboard:home' %}"><i class="bi bi-grid-1x2"></i>نمای کلی</a>
+      {% for g in nav %}
+      <div class="grp"><i class="bi {{ g.icon }}"></i>{{ g.title }}</div>
+      {% for r in g.items %}
+      <a class="nav-i {% if request.resolver_match.kwargs.key == r.key %}on{% endif %}" href="{% url 'dashboard:list' r.key %}"><i class="bi {{ r.icon }}"></i>{{ r.title }}</a>
+      {% endfor %}
+      {% endfor %}
+    </nav>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="منو"><i class="bi bi-list"></i></button>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <div class="top-actions">
+        <a class="btn ghost sm" href="/" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-left"></i>مشاهدهٔ سایت</a>
+        <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}
+          <button class="btn ghost sm" type="submit"><i class="bi bi-power"></i>{{ request.user.get_username }}</button>
+        </form>
+      </div>
+    </header>
+    <main class="content">
+      {% if messages %}<div class="toasts">{% for m in messages %}<div class="toast {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script src="{% static 'dashboard/js/panel.js' %}"></script>
+</body>
+</html>

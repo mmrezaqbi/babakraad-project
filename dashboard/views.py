@@ -1,0 +1,335 @@
+from datetime import timedelta
+from decimal import Decimal
+from functools import wraps
+from urllib.parse import quote
+
+from django import forms
+from django.contrib import messages
+from django.contrib.auth import logout, views as auth_views
+from django.contrib.auth.forms import AuthenticationForm
+from django.core.exceptions import FieldDoesNotExist, PermissionDenied, ValidationError
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import Count, ProtectedError, Q, RestrictedError, Sum
+from django.db.models.fields.files import FieldFile
+from django.db.models.functions import TruncDate
+from django.forms import inlineformset_factory, modelform_factory
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateformat import format as dformat
+from django.utils.timezone import localtime
+from django.views.decorators.http import require_POST
+
+from orders.models import Channel, Order
+from orders.reports import sales_by_channel
+from shop.currency import format_money
+from shop.models import Product, ProductVariant
+from blog.models import Article
+
+from .registry import GROUPS, LABELS, REGISTRY, Resource
+
+
+# ---------------------------------------------------------------- access
+def panel_required(view):
+    @wraps(view)
+    def wrapper(request, *a, **kw):
+        u = request.user
+        if not (u.is_authenticated and u.is_staff and u.is_active):
+            return redirect(f"{reverse('dashboard:login')}?next={quote(request.get_full_path())}")
+        return view(request, *a, **kw)
+    return wrapper
+
+
+def can(user, res, action):
+    if res.superuser_only and not user.is_superuser:
+        return False
+    m = res.model._meta
+    return user.has_perm(f"{m.app_label}.{action}_{m.model_name}")
+
+
+def need(user, res, *actions):
+    if not any(can(user, res, a) for a in actions):
+        raise PermissionDenied
+
+
+def page(request, template, **extra):
+    nav = []
+    for title, icon, keys in GROUPS:
+        items = [REGISTRY[k] for k in keys if can(request.user, REGISTRY[k], "view") or can(request.user, REGISTRY[k], "change")]
+        if items:
+            nav.append({"title": title, "icon": icon, "items": items})
+    return render(request, template, {"nav": nav, **extra})
+
+
+class StaffAuthForm(AuthenticationForm):
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if not user.is_staff:
+            raise ValidationError("این حساب به پنل مدیریت دسترسی ندارد.", code="no_staff")
+
+
+class PanelLogin(auth_views.LoginView):
+    template_name = "dashboard/login.html"
+    authentication_form = StaffAuthForm
+    redirect_authenticated_user = True
+
+    def get_success_url(self):
+        return self.get_redirect_url() or reverse("dashboard:home")
+
+
+@require_POST
+def panel_logout(request):
+    logout(request)
+    return redirect("dashboard:login")
+
+
+# ---------------------------------------------------------------- display helpers
+def cell(obj, name):
+    """(kind, text, raw) for one table cell."""
+    try:
+        f = obj._meta.get_field(name)
+    except FieldDoesNotExist:
+        f = None
+    if f is not None and getattr(f, "choices", None):
+        raw = getattr(obj, name)
+        return ("badge", getattr(obj, f"get_{name}_display")(), raw)
+    v = getattr(obj, name, None)
+    if callable(v):
+        v = v()
+    if isinstance(v, FieldFile):
+        return ("img", v.url, "") if v else ("text", "—", "")
+    if isinstance(v, bool):
+        return ("bool", "", v)
+    if v is None or v == "":
+        return ("text", "—", "")
+    if isinstance(v, Decimal):
+        s = f"{v:,.0f}" if v == v.to_integral() else f"{v:,.3f}".rstrip("0").rstrip(".")
+        return ("text", s, "")
+    if hasattr(v, "tzinfo") and hasattr(v, "hour"):
+        return ("text", dformat(localtime(v), "Y/m/d H:i"), "")
+    return ("text", str(v), "")
+
+
+def header_for(model, col):
+    name, label = col if isinstance(col, tuple) else (col, None)
+    if label is None:
+        try:
+            label = str(model._meta.get_field(name).verbose_name)
+        except FieldDoesNotExist:
+            label = LABELS.get(name, name)
+    return name, label
+
+
+def get_res(key) -> Resource:
+    try:
+        return REGISTRY[key]
+    except KeyError:
+        raise Http404
+
+
+# ---------------------------------------------------------------- forms
+class DateTimeLocal(forms.DateTimeInput):
+    input_type = "datetime-local"
+
+
+class PanelForm(forms.ModelForm):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        for name, f in self.fields.items():
+            w = f.widget
+            if isinstance(w, forms.CheckboxInput):
+                w.attrs["class"] = "p-check"
+            elif isinstance(w, forms.SelectMultiple):
+                w.attrs["class"] = "p-input p-multi"
+            elif isinstance(w, forms.FileInput):
+                w.attrs["class"] = "p-file"
+            else:
+                w.attrs["class"] = "p-input"
+            if isinstance(f, forms.DateTimeField):
+                f.widget = DateTimeLocal(attrs={"class": "p-input"}, format="%Y-%m-%dT%H:%M")
+                f.input_formats = ["%Y-%m-%dT%H:%M", *f.input_formats]
+            if isinstance(f.widget, forms.Textarea):
+                f.widget.attrs.setdefault("rows", 4)
+            if name in ("head_code", "body_end_code", "description", "content"):
+                f.widget.attrs.update(rows=10, dir="ltr", spellcheck="false")
+            if name in ("url", "slug", "sku", "email", "phone", "key", "hex_code", "canonical_url", "accent_color"):
+                f.widget.attrs["dir"] = "ltr"
+
+
+def build_form(res, obj):
+    fields = [f for _, fs in res.fieldsets for f in fs]
+    base = modelform_factory(res.model, form=PanelForm, fields=fields)
+    locked = res.locked(obj) if res.locked else ()
+
+    class Form(base):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **kw)
+            for n in locked:
+                if n in self.fields:
+                    self.fields[n].disabled = True
+            if res.hook:
+                res.hook(self)
+    return Form
+
+
+def build_formset(inl):
+    kw = {"formset": inl.formset} if inl.formset else {}
+    FS = inlineformset_factory(_parent(inl), inl.model, fields=inl.fields, extra=inl.extra, can_delete=True, **kw)
+
+    class Styled(FS):
+        def add_fields(self, form, index):
+            super().add_fields(form, index)
+            for f in form.fields.values():
+                w = f.widget
+                if isinstance(w, forms.CheckboxInput):
+                    w.attrs["class"] = "p-check"
+                elif isinstance(w, forms.FileInput):
+                    w.attrs["class"] = "p-file"
+                elif not isinstance(w, forms.HiddenInput):
+                    w.attrs["class"] = "p-input"
+    return Styled
+
+
+def _parent(inl):
+    """The model on the other side of the inline's single FK to the parent (resolved lazily by registry order)."""
+    from .registry import RESOURCES
+    for r in RESOURCES:
+        if inl in r.inlines:
+            return r.model
+    raise LookupError(inl)
+
+
+# ---------------------------------------------------------------- views
+@panel_required
+def home(request):
+    now = timezone.now()
+    since = now - timedelta(days=30)
+    live = Order.objects.exclude(status__in=Order.EXCLUDED_FROM_REVENUE)
+    revenue = [{"text": format_money(r["total"], r["currency"], "fa"), "n": r["n"]}
+               for r in live.filter(payment_status="paid", created_at__gte=since)
+               .values("currency").annotate(total=Sum("total"), n=Count("id")).order_by("currency")]
+    today = timezone.localdate()
+    counts = {r["d"]: r["n"] for r in live.filter(created_at__date__gte=today - timedelta(days=13))
+              .annotate(d=TruncDate("created_at")).values("d").annotate(n=Count("id"))}
+    days = [today - timedelta(days=i) for i in range(13, -1, -1)]
+    peak = max([counts.get(d, 0) for d in days] + [1])
+    chart = [{"label": dformat(d, "m/d"), "n": counts.get(d, 0), "h": round(counts.get(d, 0) / peak * 100)} for d in days]
+    names = dict(Channel.choices)
+    channels = [{"name": names.get(r["channel"], r["channel"] or "نامشخص"), "orders": r["orders"],
+                 "revenue": format_money(r["revenue"], r["currency"], "fa")}
+                for r in sales_by_channel(start=since.date())]
+    tiles = [
+        ("bi-hourglass-split", "سفارش در انتظار", Order.objects.filter(status="pending").count(), "orders"),
+        ("bi-bag-heart", "محصول فعال", Product.objects.filter(is_active=True).count(), "products"),
+        ("bi-journal-richtext", "مقالهٔ منتشرشده", Article.objects.published().count(), "articles"),
+        ("bi-exclamation-triangle", "ترکیب کم‌موجودی", ProductVariant.objects.filter(is_active=True, stock__lte=3).count(), "products"),
+    ]
+    return page(request, "dashboard/home.html", tiles=tiles, revenue=revenue, chart=chart, channels=channels,
+                low=ProductVariant.objects.filter(is_active=True, stock__lte=3).select_related("product", "size", "color")[:8],
+                recent=Order.objects.select_related("source")[:8])
+
+
+@panel_required
+def resource_list(request, key):
+    res = get_res(key)
+    need(request.user, res, "view", "change")
+    if res.singleton:
+        return redirect("dashboard:edit", key=key, pk=res.model.load().pk)
+    qs = res.queryset()
+    q = request.GET.get("q", "").strip()
+    if q and res.search:
+        cond = Q()
+        for f in res.search:
+            cond |= Q(**{f"{f}__icontains": q})
+        qs = qs.filter(cond)
+    filters = []
+    for name in res.filters:
+        f = res.model._meta.get_field(name)
+        val = request.GET.get(f"f_{name}", "")
+        if f.choices:
+            opts = [(str(k), v) for k, v in f.choices]
+        elif f.get_internal_type() == "BooleanField":
+            opts = [("1", "بله"), ("0", "خیر")]
+        else:
+            opts = [(str(o.pk), str(o)) for o in f.related_model.objects.all()[:200]]
+        if val:
+            qs = qs.filter(**{name: (val == "1") if f.get_internal_type() == "BooleanField" else val})
+        filters.append({"name": f"f_{name}", "label": str(f.verbose_name), "val": val, "opts": opts})
+    qs = qs.distinct()
+    pg = Paginator(qs, 25).get_page(request.GET.get("page"))
+    cols = [header_for(res.model, c) for c in res.columns]
+    rows = [{"obj": o, "cells": [cell(o, n) for n, _ in cols]} for o in pg]
+    keep = "&".join(f"{k}={quote(v)}" for k, v in request.GET.items() if k != "page" and v)
+    return page(request, "dashboard/list.html", res=res, cols=cols, rows=rows, pg=pg, q=q, filters=filters, keep=keep,
+                can_add=res.can_add and can(request.user, res, "add"))
+
+
+@panel_required
+def resource_edit(request, key, pk=None):
+    res = get_res(key)
+    creating = pk is None
+    need(request.user, res, "add" if creating else "change")
+    if creating:
+        if not res.can_add:
+            raise Http404
+        obj = res.model(**(res.fixed or {}))
+    else:
+        obj = get_object_or_404(res.queryset(), pk=pk)
+    Form = build_form(res, obj)
+    posting = request.method == "POST"
+    initial = res.initial(request) if (creating and res.initial) else None
+    form = Form(request.POST if posting else None, request.FILES if posting else None, instance=obj, initial=initial)
+    sets = [{"title": inl.title, "fs": build_formset(inl)(request.POST if posting else None, request.FILES if posting else None,
+                                                          instance=form.instance, prefix=f"inl{i}")}
+            for i, inl in enumerate(res.inlines)]
+    if posting:
+        ok = form.is_valid()
+        ok_sets = all([s["fs"].is_valid() for s in sets])
+        if ok and ok_sets:
+            try:
+                with transaction.atomic():
+                    saved = form.save()
+                    for s in sets:
+                        s["fs"].instance = saved
+                        s["fs"].save()
+            except ValidationError as exc:
+                form.add_error(None, exc)
+            else:
+                messages.success(request, "ذخیره شد.")
+                if res.singleton:
+                    return redirect("dashboard:edit", key=key, pk=saved.pk)
+                return redirect("dashboard:list", key=key)
+        else:
+            messages.error(request, "فرم خطا دارد؛ موارد قرمز را اصلاح کنید.")
+    sections = [{"title": t, "fields": [form[f] for f in fs]} for t, fs in res.fieldsets]
+    info = [{"title": t, "rows": [(header_for(res.model, n)[1], cell(obj, n)) for n in fs]} for t, fs in res.info] if not creating else []
+    tables = []
+    if not creating:
+        for t, rel, cols in res.info_tables:
+            rm = getattr(obj, rel).model
+            hs = [header_for(rm, c) for c in cols]
+            tables.append({"title": t, "heads": [h for _, h in hs],
+                           "rows": [[cell(o, n) for n, _ in hs] for o in getattr(obj, rel).all()]})
+    return page(request, "dashboard/form.html", res=res, obj=obj, creating=creating, form=form, sections=sections,
+                sets=sets, info=info, tables=tables,
+                can_delete=res.can_delete and not creating and can(request.user, res, "delete"))
+
+
+@panel_required
+def resource_delete(request, key, pk):
+    res = get_res(key)
+    need(request.user, res, "delete")
+    if not res.can_delete:
+        raise Http404
+    obj = get_object_or_404(res.queryset(), pk=pk)
+    if request.method == "POST":
+        try:
+            obj.delete()
+        except (ProtectedError, RestrictedError):
+            messages.error(request, "این مورد جای دیگری استفاده شده و حذف نمی‌شود.")
+            return redirect("dashboard:edit", key=key, pk=pk)
+        messages.success(request, "حذف شد.")
+        return redirect("dashboard:list", key=key)
+    return page(request, "dashboard/delete.html", res=res, obj=obj)
