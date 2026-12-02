@@ -2,9 +2,13 @@ import json
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
+from django.contrib import messages
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.shortcuts import render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from urllib.parse import quote
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
@@ -12,7 +16,10 @@ from blog.homepage import related_cards
 from cart.models import MAX_QUANTITY_PER_LINE
 
 from .currency import CURRENCIES, SESSION_KEY, get_currency
-from .models import Product
+from dashboard.models import SiteSettings
+
+from .forms import ReviewForm
+from .models import Product, Review, rating_summary
 
 
 @require_POST
@@ -59,7 +66,7 @@ def _gallery(product):
     return images
 
 
-def _structured_data(request, product, image_urls, prices, currency, in_stock):
+def _structured_data(request, product, image_urls, prices, currency, in_stock, summary=None, reviews=()):
     """schema.org/Product (JSON-LD) so search engines can show price and availability."""
     absolute = lambda path: path if path.startswith("http") else settings.SITE_URL.rstrip("/") + path
     data = {
@@ -73,6 +80,10 @@ def _structured_data(request, product, image_urls, prices, currency, in_stock):
         data["image"] = [absolute(u) for u in image_urls]
     if product.sku:
         data["sku"] = product.sku
+    if product.localized_fabric:
+        data["material"] = product.localized_fabric
+    if product.package_weight_g:
+        data["weight"] = {"@type": "QuantitativeValue", "value": product.package_weight_g, "unitCode": "GRM"}
     if prices:
         price, code = prices[1], currency
         if code == "IRT":                    # Toman is not an ISO 4217 code: schema.org wants Rial (1 Toman = 10 Rial)
@@ -84,8 +95,68 @@ def _structured_data(request, product, image_urls, prices, currency, in_stock):
             "priceCurrency": code,
             "availability": "https://schema.org/InStock" if in_stock else "https://schema.org/OutOfStock",
         }
+    if summary and summary["count"]:
+        data["aggregateRating"] = {
+            "@type": "AggregateRating", "ratingValue": str(summary["average"]),
+            "reviewCount": summary["count"], "bestRating": "5", "worstRating": "1",
+        }
+        data["review"] = [{
+            "@type": "Review",
+            "author": {"@type": "Person", "name": r.name},
+            "reviewRating": {"@type": "Rating", "ratingValue": r.rating, "bestRating": "5", "worstRating": "1"},
+            **({"name": r.title} if r.title else {}),
+            "reviewBody": r.body,
+        } for r in reviews[:5]]
     # "<" is escaped so the text can never close the <script> tag
     return json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def _handle_review(request, product):
+    """
+    Review form of the product page. Returns (form_or_redirect, extra template context).
+    Who may review is a site setting: logged-in customers only, or guests too. Every review waits for approval.
+    """
+    logged_in = request.user.is_authenticated
+    login_required = SiteSettings.cached().reviews_login_required
+    can_review = logged_in or not login_required
+    if logged_in:
+        already = product.reviews.filter(user=request.user).exists()
+    else:
+        already = product.pk in request.session.get("reviewed_products", [])
+    here = product.get_absolute_url()
+    state = {
+        "can_review": can_review,
+        "already_reviewed": already,
+        "review_login_url": f"{reverse('accounts:login')}?next={quote(here)}%23reviews",
+        "reviews_open": False,
+    }
+
+    if request.method == "POST":
+        if not can_review:
+            messages.error(request, _("Please log in to write a review."))
+            return redirect(state["review_login_url"]), state
+        if already:
+            messages.info(request, _("You have already reviewed this product."))
+            return redirect(f"{here}#reviews"), state
+        form = ReviewForm(request.POST, guest=not logged_in)
+        if form.is_valid():
+            data = form.cleaned_data
+            if not data["website"]:                      # honeypot filled in = a bot: pretend it worked
+                user = request.user if logged_in else None
+                Review.objects.create(
+                    product=product, user=user,
+                    name=data["name"] or (user.get_full_name() or user.get_username() if user else ""),
+                    email=data["email"] or (user.email if user else ""),
+                    rating=data["rating"], title=data["title"].strip(), body=data["body"],
+                )
+                if not logged_in:
+                    request.session["reviewed_products"] = [*request.session.get("reviewed_products", []), product.pk]
+            messages.success(request, _("Thank you! Your review will appear after it has been approved."))
+            return redirect(f"{here}#reviews"), state
+        state["reviews_open"] = True
+        return form, state
+
+    return (ReviewForm(guest=not logged_in) if can_review and not already else None), state
 
 
 def product_detail(request, slug):
@@ -94,6 +165,9 @@ def product_detail(request, slug):
             "gallery", "variants", "sizes", "colors", "size_chart", "currency_prices", "categories"),
         slug=slug,
     )
+    review_form, reviews_state = _handle_review(request, product)
+    if isinstance(review_form, HttpResponseRedirect):
+        return review_form
     currency = get_currency(request)
     prices = product.price_in(currency)          # (regular, to pay) or None: no price in this currency
     regular = final = saving = None
@@ -108,6 +182,8 @@ def product_detail(request, slug):
     gallery = _gallery(product)
     in_stock = product.in_stock and prices is not None
     category = next(iter(product.categories.all()), None)
+    reviews = list(product.reviews.filter(status=Review.Status.APPROVED)[:30])
+    summary = rating_summary(product)
 
     return render(request, "product-details.html", {
         "product": product,
@@ -126,5 +202,10 @@ def product_detail(request, slug):
         "max_quantity": MAX_QUANTITY_PER_LINE,
         "size_chart": _size_chart(product),
         "related": related_cards(product, currency),
-        "jsonld": _structured_data(request, product, [g["url"] for g in gallery], prices, currency, in_stock),
+        "jsonld": _structured_data(request, product, [g["url"] for g in gallery], prices, currency, in_stock,
+                                   summary, reviews),
+        "reviews": reviews,
+        "rating": summary,
+        "review_form": review_form,
+        **reviews_state,
     })

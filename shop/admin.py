@@ -3,7 +3,7 @@ from django.contrib import admin, messages
 from django.forms.models import BaseInlineFormSet
 
 from .currency import FOREIGN_CURRENCY_CHOICES
-from .models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Size, SizeChartRow
+from .models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size, SizeChartRow
 
 
 class ProductPriceInline(admin.TabularInline):
@@ -76,7 +76,7 @@ class CategoryAdmin(admin.ModelAdmin):
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ("name", "sku", "price", "special_price", "discount_percent", "stock_display", "is_active")
-    list_filter = ("is_active", "categories", "sizes", "colors")
+    list_filter = ("is_active", "categories", "sizes", "colors", "fabric_stretch", "top_fit", "bottom_fit")
     search_fields = ("name", "name_en", "name_ar", "sku", "slug", "focus_keyword")
     prepopulated_fields = {"slug": ("name",)}
     filter_horizontal = ("categories", "sizes", "colors")
@@ -84,13 +84,17 @@ class ProductAdmin(admin.ModelAdmin):
     actions = ["generate_variants"]
     fieldsets = (
         ("اطلاعات اصلی", {"fields": ("name", "price", "is_active")}),
-        ("مشخصات پوشاک", {"fields": ("categories", "sizes", "colors", "piece_count", "fabric", "description")}),
+        ("مشخصات پوشاک", {"fields": ("categories", "sizes", "colors", "piece_count", "fabric", "zipper_type", "hardware_type",
+                                  "cuff_type", "fabric_stretch", "top_fit", "bottom_fit", "usage",
+                                  "package_weight_g", "production_year", "description")}),
         ("تخفیف و قیمت ویژه", {
             "fields": ("discount_percent", "special_price", "sale_starts_at", "sale_ends_at"),
         }),
         ("رسانه", {"fields": ("featured_image", "try_on_video")}),
         ("ترجمه (انگلیسی / عربی)", {
             "fields": ("name_en", "name_ar", "description_en", "description_ar", "fabric_en", "fabric_ar",
+                       "zipper_type_en", "zipper_type_ar", "hardware_type_en", "hardware_type_ar",
+                       "cuff_type_en", "cuff_type_ar", "usage_en", "usage_ar",
                        "featured_image_en", "featured_image_ar", "seo_title_en", "seo_title_ar", "meta_description_en", "meta_description_ar"),
             "description": "خالی بگذارید تا متن فارسی نمایش داده شود.",
         }),
@@ -112,3 +116,21 @@ class ProductAdmin(admin.ModelAdmin):
     def generate_variants(self, request, queryset):
         created = sum(p.generate_variants() for p in queryset)
         self.message_user(request, f"{created} ترکیب جدید با موجودی ۰ ساخته شد. موجودی را در صفحه هر محصول وارد کنید.", messages.SUCCESS)
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ("product", "name", "stars", "status", "created_at")
+    list_filter = ("status", "rating")
+    list_editable = ("status",)
+    search_fields = ("name", "email", "title", "body", "product__name")
+    raw_id_fields = ("product", "user")
+    actions = ["approve", "reject"]
+
+    @admin.action(description="تایید نظرهای انتخاب‌شده")
+    def approve(self, request, queryset):
+        self.message_user(request, f"{queryset.update(status=Review.Status.APPROVED)} نظر تایید شد.", messages.SUCCESS)
+
+    @admin.action(description="رد نظرهای انتخاب‌شده")
+    def reject(self, request, queryset):
+        self.message_user(request, f"{queryset.update(status=Review.Status.REJECTED)} نظر رد شد.", messages.SUCCESS)

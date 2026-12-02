@@ -35,6 +35,23 @@
     .product-details .description-html img, .product-details .description-html video { max-width: 100%; height: auto; }
     .product-details .size-chart-table { overflow-x: auto; }
     .product-details .spec-list { list-style: none; padding: 0; margin: 1.25rem 0 0; }
+    .product-details .stars, .reviews-pane .stars { color: #f5a623; letter-spacing: 2px; white-space: nowrap; }
+    .product-details .stars .off, .reviews-pane .stars .off { color: color-mix(in srgb, var(--default-color), transparent 75%); }
+    .product-details .rating-line { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; font-size: .95rem; }
+    .product-details .rating-line a { color: inherit; text-decoration: none; }
+    .reviews-pane .review-item { padding: 1rem 0; border-bottom: 1px solid color-mix(in srgb, var(--default-color), transparent 88%); }
+    .reviews-pane .review-meta { font-size: .85rem; color: color-mix(in srgb, var(--default-color), transparent 40%); }
+    .reviews-pane .rating-bar { display: flex; align-items: center; gap: .5rem; font-size: .85rem; margin-bottom: .25rem; }
+    .reviews-pane .rating-bar .track { flex: 1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--default-color), transparent 88%); overflow: hidden; }
+    .reviews-pane .rating-bar .track i { display: block; height: 100%; background: #f5a623; }
+    .reviews-pane .star-input { display: inline-flex; flex-direction: row-reverse; direction: ltr; gap: .15rem; }
+    .reviews-pane .star-input input { position: absolute; opacity: 0; pointer-events: none; }
+    .reviews-pane .star-input label { font-size: 1.9rem; line-height: 1; cursor: pointer; color: color-mix(in srgb, var(--default-color), transparent 75%); }
+    .reviews-pane .star-input input:checked ~ label,
+    .reviews-pane .star-input label:hover,
+    .reviews-pane .star-input label:hover ~ label { color: #f5a623; }
+    .reviews-pane .star-input input:focus-visible + label { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+    .reviews-pane .hp-field { position: absolute; left: -9999px; height: 0; overflow: hidden; }
     .product-details .spec-list li { padding: .5rem 0; border-bottom: 1px solid color-mix(in srgb, var(--default-color), transparent 88%); }
   </style>
 {% endblock %}
@@ -101,6 +118,13 @@
               {% endif %}
 
               <h2 class="product-name">{{ product.localized_name }}</h2>
+
+              {% if rating.count %}
+              <div class="rating-line">
+                <a href="#reviews" class="js-open-reviews"><span class="stars" aria-hidden="true">{% for i in "12345" %}{% if forloop.counter <= rating.rounded %}★{% else %}<span class="off">★</span>{% endif %}{% endfor %}</span></a>
+                <a href="#reviews" class="js-open-reviews"><strong dir="ltr">{{ rating.average }}</strong> · {% blocktrans count n=rating.count %}{{ n }} review{% plural %}{{ n }} reviews{% endblocktrans %}</a>
+              </div>
+              {% endif %}
 
               <div class="pricing-section">
                 {% if has_price %}
@@ -210,27 +234,28 @@
         </div>
 
         <!-- Information Tabs -->
-        {% if product.localized_description or product.localized_fabric or product.piece_count or size_chart or product.try_on_video %}
         <div class="row mt-5" data-aos="fade-up" data-aos-delay="300">
           <div class="col-12">
             <div class="info-tabs-container">
               <nav class="tabs-navigation nav">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pd-overview" type="button">{% trans 'Overview' %}</button>
+                <button class="nav-link{% if not reviews_open %} active{% endif %}" data-bs-toggle="tab" data-bs-target="#pd-overview" type="button">{% trans 'Overview' %}</button>
                 {% if size_chart %}<button class="nav-link" data-bs-toggle="tab" data-bs-target="#pd-size-chart" type="button">{% trans 'Size Guide' %}</button>{% endif %}
                 {% if product.try_on_video %}<button class="nav-link" data-bs-toggle="tab" data-bs-target="#pd-video" type="button">{% trans 'Try-on Video' %}</button>{% endif %}
+                <button class="nav-link{% if reviews_open %} active{% endif %}" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button">{% trans 'Reviews' %}{% if rating.count %} ({{ rating.count }}){% endif %}</button>
               </nav>
 
               <div class="tab-content">
-                <div class="tab-pane fade show active" id="pd-overview">
+                <div class="tab-pane fade{% if not reviews_open %} show active{% endif %}" id="pd-overview">
                   <div class="overview-content">
                     <div class="content-section">
                       {% if product.localized_description %}<div class="description-html">{{ product.description_html }}</div>{% endif %}
-                      {% if product.localized_fabric or product.piece_count %}
+                      {% with rows=product.spec_rows %}
+                      {% if rows %}
                       <ul class="spec-list">
-                        {% if product.localized_fabric %}<li><strong>{% trans 'Fabric' %}:</strong> {{ product.localized_fabric }}</li>{% endif %}
-                        {% if product.piece_count %}<li><strong>{% trans 'Pieces' %}:</strong> {{ product.piece_count }}</li>{% endif %}
+                        {% for label, value in rows %}<li><strong>{{ label }}:</strong> {{ value }}</li>{% endfor %}
                       </ul>
                       {% endif %}
+                      {% endwith %}
                     </div>
                   </div>
                 </div>
@@ -255,11 +280,76 @@
                   <video class="w-100" style="max-width: 480px;" controls playsinline preload="metadata" src="{{ product.try_on_video.url }}"></video>
                 </div>
                 {% endif %}
+
+                <div class="tab-pane fade reviews-pane{% if reviews_open %} show active{% endif %}" id="reviews">
+                  <div class="row gy-4">
+                    <div class="col-lg-5">
+                      {% if rating.count %}
+                      <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="display-5 fw-bold" dir="ltr">{{ rating.average }}</div>
+                        <div>
+                          <div class="stars fs-5" aria-hidden="true">{% for i in "12345" %}{% if forloop.counter <= rating.rounded %}★{% else %}<span class="off">★</span>{% endif %}{% endfor %}</div>
+                          <div class="review-meta">{% blocktrans count n=rating.count %}Based on {{ n }} review{% plural %}Based on {{ n }} reviews{% endblocktrans %}</div>
+                        </div>
+                      </div>
+                      {% for star, n, percent in rating.bars %}
+                      <div class="rating-bar"><span dir="ltr" style="width:1.5rem">{{ star }}★</span><span class="track"><i style="width:{{ percent }}%"></i></span><span style="width:2rem" dir="ltr">{{ n }}</span></div>
+                      {% endfor %}
+                      {% else %}
+                      <p class="review-meta mb-0">{% trans 'There are no reviews yet. Be the first to review this product.' %}</p>
+                      {% endif %}
+                    </div>
+
+                    <div class="col-lg-7">
+                      {% if review_form %}
+                      <form method="post" action="{{ product.get_absolute_url }}#reviews" class="mb-4" novalidate>
+                        {% csrf_token %}
+                        <h5 class="mb-3">{% trans 'Write a review' %}</h5>
+                        {% if review_form.errors %}
+                        <div class="alert alert-danger py-2">{% for field in review_form %}{% for error in field.errors %}<div>{{ error }}</div>{% endfor %}{% endfor %}</div>
+                        {% endif %}
+                        <div class="mb-3">
+                          <div class="fw-semibold mb-1">{% trans 'Your rating' %}</div>
+                          <div class="star-input">
+                            {% for n in "54321" %}<input type="radio" name="rating" id="rate-{{ n }}" value="{{ n }}" {% if review_form.rating.value|stringformat:"s" == n %}checked{% endif %}><label for="rate-{{ n }}" title="{{ n }}">★</label>{% endfor %}
+                          </div>
+                        </div>
+                        {% if not user.is_authenticated %}
+                        <div class="row g-3 mb-3">
+                          <div class="col-md-6"><label class="form-label" for="rv-name">{% trans 'Name' %}</label><input class="form-control" id="rv-name" name="name" maxlength="60" value="{{ review_form.name.value|default:'' }}" required></div>
+                          <div class="col-md-6"><label class="form-label" for="rv-email">{% trans 'Email' %} <small class="text-muted">({% trans 'optional, not shown' %})</small></label><input class="form-control" id="rv-email" type="email" name="email" dir="ltr" value="{{ review_form.email.value|default:'' }}"></div>
+                        </div>
+                        {% endif %}
+                        <div class="mb-3"><label class="form-label" for="rv-title">{% trans 'Review title' %} <small class="text-muted">({% trans 'optional' %})</small></label><input class="form-control" id="rv-title" name="title" maxlength="100" value="{{ review_form.title.value|default:'' }}"></div>
+                        <div class="mb-3"><label class="form-label" for="rv-body">{% trans 'Your review' %}</label><textarea class="form-control" id="rv-body" name="body" rows="4" maxlength="2000" required>{{ review_form.body.value|default:'' }}</textarea></div>
+                        <div class="hp-field" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+                        <button class="btn btn-primary" type="submit">{% trans 'Submit review' %}</button>
+                        <small class="d-block review-meta mt-2">{% trans 'Reviews are published after approval.' %}</small>
+                      </form>
+                      {% elif already_reviewed %}
+                      <div class="alert alert-info py-2">{% trans 'You have already reviewed this product. Thank you!' %}</div>
+                      {% elif not can_review %}
+                      <div class="alert alert-secondary py-2">{% trans 'Only logged-in customers can write reviews.' %} <a href="{{ review_login_url }}">{% trans 'Log in' %}</a></div>
+                      {% endif %}
+
+                      {% for review in reviews %}
+                      <article class="review-item">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                          <strong>{{ review.name }}</strong>
+                          <span class="stars" aria-label="{{ review.rating }}/5">{% for i in review.stars_filled %}★{% endfor %}{% for i in review.stars_empty %}<span class="off">★</span>{% endfor %}</span>
+                        </div>
+                        <div class="review-meta mb-1">{{ review.created_at|date:"Y/m/d" }}</div>
+                        {% if review.title %}<div class="fw-semibold">{{ review.title }}</div>{% endif %}
+                        <p class="mb-0">{{ review.body|linebreaksbr }}</p>
+                      </article>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        {% endif %}
 
       </div>
     </section><!-- /Product Details Section -->
@@ -280,6 +370,19 @@
 {% endblock %}
 
 {% block extra_js %}
+  <script>
+  (function () {
+    // Open the Reviews tab for #reviews links (star summary, after submitting a review, after login)
+    function openReviews() {
+      var tab = document.getElementById('reviews-tab');
+      if (tab && window.bootstrap) { bootstrap.Tab.getOrCreateInstance(tab).show(); }
+    }
+    if (location.hash === '#reviews') { window.addEventListener('load', function () { openReviews(); document.getElementById('reviews').scrollIntoView(); }); }
+    document.querySelectorAll('.js-open-reviews').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); openReviews(); document.getElementById('reviews').scrollIntoView({ behavior: 'smooth' }); });
+    });
+  })();
+  </script>
   {{ stock_data|json_script:"stock-data" }}
   <script>
   (function () {

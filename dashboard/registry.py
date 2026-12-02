@@ -7,7 +7,8 @@ from django.contrib.auth import get_user_model
 from blog.models import Article, ArticleCategory, ArticleImage
 from orders.models import Order, SourceRule, TrafficSource
 from shop.admin import VariantInlineFormSet
-from shop.models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Size, SizeChartRow
+from shop.models import (Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size,
+                         SizeChartRow)
 
 from .models import Announcement, FooterColumn, MenuItem, SiteSettings, SocialLink
 
@@ -44,6 +45,7 @@ class Resource:
     locked: Optional[Callable] = None  # obj -> field names that become read-only
     hook: Optional[Callable] = None   # form -> None
     initial: Optional[Callable] = None  # request -> dict
+    quick: tuple = ()           # one-click row buttons: ((field, value, label, icon), ...)
 
     def queryset(self):
         qs = self.model.objects.all()
@@ -73,11 +75,14 @@ RESOURCES = [
              search=("name", "name_en", "name_ar", "sku", "slug", "focus_keyword"), filters=("is_active", "categories"),
              fieldsets=(
                  ("اطلاعات اصلی", ("name", "price", "is_active")),
-                 ("مشخصات پوشاک", ("categories", "sizes", "colors", "piece_count", "fabric", "description")),
+                 ("مشخصات پوشاک", ("categories", "sizes", "colors", "piece_count", "fabric", "zipper_type", "hardware_type",
+                                   "cuff_type", "fabric_stretch", "top_fit", "bottom_fit", "usage",
+                                   "package_weight_g", "production_year", "description")),
                  ("تخفیف و قیمت ویژه", ("discount_percent", "special_price", "sale_starts_at", "sale_ends_at")),
                  ("رسانه", ("featured_image", "try_on_video")),
                  ("ترجمه (انگلیسی / عربی؛ خالی = متن فارسی)",
-                  EN_AR("name", "description", "fabric", "seo_title", "meta_description")),
+                  EN_AR("name", "description", "fabric", "zipper_type", "hardware_type", "cuff_type", "usage",
+                         "seo_title", "meta_description")),
                  ("تصاویر به تفکیک زبان (خالی = تصویر اصلی)", ("featured_image_en", "featured_image_ar")),
                  ("سئو", SEO + ("sku", "focus_keyword_synonyms", "related_keywords", "related_keywords_synonyms")),
              ),
@@ -87,6 +92,16 @@ RESOURCES = [
                  Inline(ProductImage, ("image", "alt_text", "order", "image_en", "alt_text_en", "image_ar", "alt_text_ar"), "گالری تصاویر (فارسی / English / العربية)", 1),
                  Inline(SizeChartRow, ("size", "chest", "waist", "hip", "shoulder", "sleeve", "length", "note", "order"), "جدول سایزبندی", 0),
              )),
+    Resource("reviews", Review, "نظرات و امتیازها", "bi-chat-square-heart",
+             columns=("product", "name", ("stars", "امتیاز"), "status", "created_at"),
+             search=("name", "email", "title", "body", "product__name"), filters=("status",), select=("product",),
+             can_add=False,
+             quick=(("status", "approved", "تایید", "bi-check-lg"), ("status", "rejected", "رد", "bi-x-lg")),
+             fieldsets=(
+                 ("وضعیت", ("status",)),
+                 ("نظر (در صورت نیاز ویرایش کنید)", ("name", "email", "rating", "title", "body")),
+             ),
+             info=(("اطلاعات ثبت", ("product", "user", "created_at")),)),
     Resource("categories", Category, "دسته‌بندی‌ها", "bi-diagram-3",
              columns=("name", "parent", "order", "is_active"), search=("name", "slug"), filters=("is_active",),
              fieldsets=(("اطلاعات اصلی", ("name", "parent", "description", "image", "order", "is_active")),
@@ -144,6 +159,7 @@ RESOURCES = [
                  ("تماس", ("phone", "email") + T3("address") + T3("working_hours")),
                  ("فوتر", T3("footer_about") + T3("copyright") + ("show_template_credit",)),
                  ("سئو و کدهای سفارشی", T3("default_meta_description") + ("og_image", "head_code", "body_end_code")),
+                 ("نظرات و امتیازها", ("reviews_login_required",)),
                  ("تعمیر و نگهداری", ("maintenance_mode",) + T3("maintenance_message")),
              )),
     Resource("header-menu", MenuItem, "منوی هدر", "bi-menu-button-wide",
@@ -177,7 +193,7 @@ RESOURCES = [
 REGISTRY = {r.key: r for r in RESOURCES}
 
 GROUPS = [
-    ("فروشگاه", "bi-shop", ("products", "categories", "sizes", "colors")),
+    ("فروشگاه", "bi-shop", ("products", "reviews", "categories", "sizes", "colors")),
     ("سفارش‌ها", "bi-box-seam", ("orders", "sources")),
     ("محتوا", "bi-pen", ("articles", "article-categories")),
     ("ظاهر سایت", "bi-stars", ("settings", "header-menu", "footer-columns", "footer-links", "legal-links", "social", "announcements")),

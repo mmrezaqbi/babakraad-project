@@ -73,6 +73,13 @@ class SiteSettings(models.Model):
         "نمایش لینک سازندهٔ قالب", default=True,
         help_text="لایسنس BootstrapMade فقط با خرید نسخهٔ Pro اجازهٔ حذف این لینک را می‌دهد.")
 
+    # Reviews
+    reviews_login_required = models.BooleanField(
+        "ثبت نظر و امتیاز فقط برای کاربران واردشده", default=True,
+        help_text="روشن: فقط کاربرانی که وارد حساب خود شده‌اند می‌توانند نظر بدهند. "
+                  "خاموش: کاربر مهمان هم می‌تواند با نوشتن نام خود نظر بدهد. "
+                  "در هر دو حالت نظرها بعد از تایید شما نمایش داده می‌شوند.")
+
     # Maintenance
     maintenance_mode = models.BooleanField("حالت تعمیر و نگهداری", default=False,
                                            help_text="فقط کاربران staff سایت را می‌بینند.")

@@ -1,6 +1,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 import re
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import (
     FileExtensionValidator,
@@ -58,6 +59,75 @@ def localized_file(obj, base, lang=None):
         if value:
             return value
     return getattr(obj, base)
+
+
+# ---------------------------------------------------------------------------
+# Product specification choices (stored as a key, shown in the active language)
+# ---------------------------------------------------------------------------
+
+STRETCH_CHOICES = [
+    ("none", "بدون کشسانی"),
+    ("low", "کشسانی کم"),
+    ("medium", "کشسانی متوسط"),
+    ("high", "کشسانی زیاد"),
+]
+FIT_CHOICES = [
+    ("tight", "تنگ و بدن‌نما"),
+    ("slim", "اسلیم"),
+    ("regular", "معمولی (استاندارد)"),
+    ("relaxed", "راحت"),
+    ("oversize", "گشاد (اورسایز)"),
+]
+# (English, Arabic) for every key above; Persian is the label in the lists above.
+CHOICE_TRANSLATIONS = {
+    "none": ("No stretch", "بدون مرونة"),
+    "low": ("Low stretch", "مرونة خفيفة"),
+    "medium": ("Medium stretch", "مرونة متوسطة"),
+    "high": ("High stretch", "مرونة عالية"),
+    "tight": ("Tight / body-hugging", "ضيّق ومجسّم للجسم"),
+    "slim": ("Slim fit", "قصّة سليم"),
+    "regular": ("Regular fit", "قصّة عادية"),
+    "relaxed": ("Relaxed fit", "قصّة مريحة"),
+    "oversize": ("Oversized", "واسع (أوفرسايز)"),
+}
+
+# Rows of the "specifications" list on the product page and the compare table, in display order:
+# key -> (Persian, English, Arabic) label.
+SPEC_LABELS = {
+    "fabric": ("جنس پارچه", "Fabric", "نوع القماش"),
+    "piece_count": ("تعداد تکه", "Pieces", "عدد القطع"),
+    "zipper_type": ("جنس زیپ", "Zipper material", "نوع السحّاب"),
+    "hardware_type": ("نوع یراق", "Trims & hardware", "نوع الإكسسوارات"),
+    "cuff_type": ("نوع سر آستین", "Cuff type", "نوع حاشية الكم"),
+    "fabric_stretch": ("میزان کشسانی پارچه", "Fabric stretch", "مرونة القماش"),
+    "top_fit": ("نوع تن‌خور بالاتنه", "Top fit", "قصّة الجزء العلوي"),
+    "bottom_fit": ("نوع تن‌خور پایین‌تنه", "Bottom fit", "قصّة الجزء السفلي"),
+    "usage": ("استفاده برای", "Suitable for", "مناسب لـ"),
+    "package_weight": ("وزن کامل بسته", "Package weight", "وزن العبوة الكامل"),
+    "production_year": ("سال تولید", "Production year", "سنة الإنتاج"),
+}
+SPEC_KEYS = tuple(SPEC_LABELS)
+WEIGHT_UNITS = {"fa": ("گرم", "کیلوگرم"), "en": ("g", "kg"), "ar": ("غرام", "كغ")}
+
+
+def _lang_index(lang=None):
+    """0 = Persian, 1 = English, 2 = Arabic."""
+    lang = (lang or get_language() or "fa")[:2]
+    return {"en": 1, "ar": 2}.get(lang, 0)
+
+
+def spec_label(key, lang=None):
+    return SPEC_LABELS[key][_lang_index(lang)]
+
+
+def choice_label(value, choices, lang=None):
+    """Label of a stored choice key in the active language ('' for no choice)."""
+    if not value:
+        return ""
+    i = _lang_index(lang)
+    if i == 0:
+        return dict(choices).get(value, value)
+    return CHOICE_TRANSLATIONS.get(value, (value, value))[i - 1]
 
 
 # ---------------------------------------------------------------------------
@@ -259,6 +329,28 @@ class Product(models.Model):
         help_text="مثلاً ست دو تکه = 2",
     )
     fabric = models.CharField("جنس پارچه", max_length=150, blank=True)
+    zipper_type = models.CharField("جنس زیپ", max_length=150, blank=True)
+    hardware_type = models.CharField(
+        "نوع یراق", max_length=150, blank=True, help_text="مثلاً دکمه فلزی، قفل، بند کشی ...",
+    )
+    cuff_type = models.CharField("نوع سر آستین", max_length=150, blank=True)
+    fabric_stretch = models.CharField(
+        "میزان کشسانی پارچه", max_length=10, choices=STRETCH_CHOICES, blank=True,
+    )
+    top_fit = models.CharField("نوع تن‌خور بالاتنه", max_length=10, choices=FIT_CHOICES, blank=True)
+    bottom_fit = models.CharField("نوع تن‌خور پایین‌تنه", max_length=10, choices=FIT_CHOICES, blank=True)
+    usage = models.CharField(
+        "استفاده برای", max_length=200, blank=True,
+        help_text="مثلاً روزمره، دورهمی، ورزشی؛ با ویرگول جدا کنید.",
+    )
+    package_weight_g = models.PositiveIntegerField(
+        "وزن کامل بسته (گرم)", null=True, blank=True, validators=[MinValueValidator(1)],
+    )
+    production_year = models.PositiveSmallIntegerField(
+        "سال تولید", null=True, blank=True,
+        validators=[MinValueValidator(1300), MaxValueValidator(2100)],
+        help_text="همان‌طور که می‌خواهید نمایش داده شود، مثلاً 1405 یا 2026.",
+    )
     description = models.TextField(
         "توضیحات (HTML)", blank=True,
         help_text="کد HTML مستقیم ذخیره و هنگام نمایش اجرا می‌شود.",
@@ -316,6 +408,14 @@ class Product(models.Model):
     description_ar = models.TextField("توضیحات HTML (العربية)", blank=True)
     fabric_en = models.CharField("جنس پارچه (English)", max_length=150, blank=True)
     fabric_ar = models.CharField("جنس پارچه (العربية)", max_length=150, blank=True)
+    zipper_type_en = models.CharField("جنس زیپ (English)", max_length=150, blank=True)
+    zipper_type_ar = models.CharField("جنس زیپ (العربية)", max_length=150, blank=True)
+    hardware_type_en = models.CharField("نوع یراق (English)", max_length=150, blank=True)
+    hardware_type_ar = models.CharField("نوع یراق (العربية)", max_length=150, blank=True)
+    cuff_type_en = models.CharField("نوع سر آستین (English)", max_length=150, blank=True)
+    cuff_type_ar = models.CharField("نوع سر آستین (العربية)", max_length=150, blank=True)
+    usage_en = models.CharField("استفاده برای (English)", max_length=200, blank=True)
+    usage_ar = models.CharField("استفاده برای (العربية)", max_length=200, blank=True)
     seo_title_en = models.CharField("عنوان سئو (English)", max_length=70, blank=True)
     seo_title_ar = models.CharField("عنوان سئو (العربية)", max_length=70, blank=True)
     meta_description_en = models.CharField("متا دسکریپشن (English)", max_length=320, blank=True)
@@ -482,6 +582,75 @@ class Product(models.Model):
     @property
     def localized_fabric(self):
         return localized(self, "fabric")
+
+    @property
+    def localized_zipper_type(self):
+        return localized(self, "zipper_type")
+
+    @property
+    def localized_hardware_type(self):
+        return localized(self, "hardware_type")
+
+    @property
+    def localized_cuff_type(self):
+        return localized(self, "cuff_type")
+
+    @property
+    def localized_usage(self):
+        return localized(self, "usage")
+
+    @property
+    def usage_list(self):
+        """Occasions as a list (the field is comma separated), in the active language."""
+        return split_terms(self.localized_usage)
+
+    @property
+    def localized_fabric_stretch(self):
+        return choice_label(self.fabric_stretch, STRETCH_CHOICES)
+
+    @property
+    def localized_top_fit(self):
+        return choice_label(self.top_fit, FIT_CHOICES)
+
+    @property
+    def localized_bottom_fit(self):
+        return choice_label(self.bottom_fit, FIT_CHOICES)
+
+    @property
+    def localized_package_weight(self):
+        """'750 g' / '1.5 kg' (grams below 1000), with the unit in the active language."""
+        grams = self.package_weight_g
+        if not grams:
+            return ""
+        gram_unit, kg_unit = WEIGHT_UNITS[("fa", "en", "ar")[_lang_index()]]
+        if grams < 1000:
+            return f"{grams} {gram_unit}"
+        kilos = (Decimal(grams) / 1000).quantize(Decimal("0.001")).normalize()
+        return f"{kilos:f} {kg_unit}"
+
+    # --- Specification rows (product page + compare table) ------------------
+    def spec_value(self, key):
+        """Display text of one specification in the active language ('' when not filled in)."""
+        value = {
+            "fabric": self.localized_fabric,
+            "piece_count": self.piece_count,
+            "zipper_type": self.localized_zipper_type,
+            "hardware_type": self.localized_hardware_type,
+            "cuff_type": self.localized_cuff_type,
+            "fabric_stretch": self.localized_fabric_stretch,
+            "top_fit": self.localized_top_fit,
+            "bottom_fit": self.localized_bottom_fit,
+            "usage": "، ".join(self.usage_list) if _lang_index() != 1 else ", ".join(self.usage_list),
+            "package_weight": self.localized_package_weight,
+            "production_year": self.production_year,
+        }[key]
+        return "" if value in (None, "") else str(value)
+
+    @property
+    def spec_rows(self):
+        """[(label, value)] of the filled-in specifications, in display order."""
+        rows = [(spec_label(key), self.spec_value(key)) for key in SPEC_KEYS]
+        return [(label, value) for label, value in rows if value]
 
     # --- Images in the active language (see `localized_file`) --------------
     @property
@@ -685,3 +854,71 @@ from django.dispatch import receiver  # noqa: E402
 def _sync_options(sender, instance, **kwargs):
     if Product.objects.filter(pk=instance.product_id).exists():
         sync_product_options(instance.product)
+
+
+class Review(models.Model):
+    """Customer review + star rating. Only approved reviews are public."""
+    class Status(models.TextChoices):
+        PENDING = "pending", "در انتظار تایید"
+        APPROVED = "approved", "تایید شده"
+        REJECTED = "rejected", "رد شده"
+
+    product = models.ForeignKey(Product, verbose_name="محصول", on_delete=models.CASCADE, related_name="reviews")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, verbose_name="کاربر", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="product_reviews",
+    )
+    name = models.CharField("نام", max_length=60)
+    email = models.EmailField("ایمیل", blank=True, help_text="نمایش داده نمی‌شود.")
+    rating = models.PositiveSmallIntegerField(
+        "امتیاز", validators=[MinValueValidator(1), MaxValueValidator(5)],
+    )
+    title = models.CharField("عنوان", max_length=100, blank=True)
+    body = models.TextField("متن نظر", max_length=2000)
+    status = models.CharField("وضعیت", max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    created_at = models.DateTimeField("تاریخ ثبت", auto_now_add=True)
+    updated_at = models.DateTimeField("آخرین ویرایش", auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "نظر"
+        verbose_name_plural = "نظرات و امتیازها"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["product", "user"], condition=Q(user__isnull=False), name="uniq_review_per_user_product",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.product.name} - {self.name} ({self.rating}/5)"
+
+    @property
+    def stars(self):
+        """'★★★★☆' for the admin list."""
+        return "★" * self.rating + "☆" * (5 - self.rating)
+
+    @property
+    def stars_filled(self):
+        return range(self.rating)
+
+    @property
+    def stars_empty(self):
+        return range(5 - self.rating)
+
+
+def rating_summary(product):
+    """{'average': Decimal('4.5'), 'count': 12, 'rounded': 5, 'bars': [(5, n, percent), ...]} of approved reviews."""
+    from django.db.models import Avg, Count
+
+    qs = product.reviews.filter(status=Review.Status.APPROVED)
+    agg = qs.aggregate(avg=Avg("rating"), n=Count("id"))
+    count = agg["n"]
+    if not count:
+        return {"average": None, "count": 0, "rounded": 0, "bars": []}
+    per_star = {r["rating"]: r["n"] for r in qs.values("rating").annotate(n=Count("id"))}
+    return {
+        "average": Decimal(str(agg["avg"])).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP),
+        "count": count,
+        "rounded": int(Decimal(str(agg["avg"])).quantize(Decimal("1"), rounding=ROUND_HALF_UP)),
+        "bars": [(star, per_star.get(star, 0), round(per_star.get(star, 0) * 100 / count)) for star in (5, 4, 3, 2, 1)],
+    }

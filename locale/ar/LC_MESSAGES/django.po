@@ -758,3 +758,84 @@ msgstr "السعر"
 
 msgid "Availability"
 msgstr "التوفر"
+
+msgid "Reviews"
+msgstr "المراجعات"
+
+msgid "There are no reviews yet. Be the first to review this product."
+msgstr "لا توجد مراجعات بعد. كن أول من يقيّم هذا المنتج."
+
+msgid "Write a review"
+msgstr "اكتب مراجعة"
+
+msgid "Your rating"
+msgstr "تقييمك"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "optional, not shown"
+msgstr "اختياري، لا يظهر"
+
+msgid "Review title"
+msgstr "عنوان المراجعة"
+
+msgid "optional"
+msgstr "اختياري"
+
+msgid "Your review"
+msgstr "مراجعتك"
+
+msgid "Submit review"
+msgstr "إرسال المراجعة"
+
+msgid "Reviews are published after approval."
+msgstr "تُنشر المراجعات بعد الموافقة عليها."
+
+msgid "You have already reviewed this product. Thank you!"
+msgstr "لقد قيّمت هذا المنتج من قبل. شكرًا لك!"
+
+msgid "Only logged-in customers can write reviews."
+msgstr "يمكن للعملاء المسجّلين فقط كتابة المراجعات."
+
+msgid "Log in"
+msgstr "تسجيل الدخول"
+
+msgid "Please log in to write a review."
+msgstr "يرجى تسجيل الدخول لكتابة مراجعة."
+
+msgid "You have already reviewed this product."
+msgstr "لقد قيّمت هذا المنتج من قبل."
+
+msgid "Thank you! Your review will appear after it has been approved."
+msgstr "شكرًا لك! ستظهر مراجعتك بعد الموافقة عليها."
+
+msgid "Please choose a star rating."
+msgstr "يرجى اختيار تقييم بالنجوم."
+
+msgid "Please write your review."
+msgstr "يرجى كتابة مراجعتك."
+
+msgid "Your review is too short."
+msgstr "مراجعتك قصيرة جدًا."
+
+msgid "Your review is too long."
+msgstr "مراجعتك طويلة جدًا."
+
+msgid "%(n)s review"
+msgid_plural "%(n)s reviews"
+msgstr[0] "لا مراجعات"
+msgstr[1] "مراجعة واحدة"
+msgstr[2] "مراجعتان"
+msgstr[3] "%(n)s مراجعات"
+msgstr[4] "%(n)s مراجعة"
+msgstr[5] "%(n)s مراجعة"
+
+msgid "Based on %(n)s review"
+msgid_plural "Based on %(n)s reviews"
+msgstr[0] "بدون مراجعات"
+msgstr[1] "بناءً على مراجعة واحدة"
+msgstr[2] "بناءً على مراجعتين"
+msgstr[3] "بناءً على %(n)s مراجعات"
+msgstr[4] "بناءً على %(n)s مراجعة"
+msgstr[5] "بناءً على %(n)s مراجعة"

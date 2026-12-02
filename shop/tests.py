@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.utils import translation
 
 from .currency import choose_currency
-from .models import Category, Color, Product, ProductPrice, ProductVariant, Size
+from .models import Category, Color, Product, ProductPrice, ProductVariant, Review, Size, rating_summary
 
 
 class TranslationTests(TestCase):
@@ -292,3 +292,175 @@ class SizeColorTranslationTests(TestCase):
             self.assertEqual(size.localized_name, "مقاس واحد")
         with translation.override("fa"):
             self.assertEqual(color.localized_name, "سبز")
+
+
+class ProductSpecificationsTests(TestCase):
+    """Zipper, trims, cuff, stretch, fits, usage, weight and year are shown in the active language."""
+
+    def setUp(self):
+        from django.conf import settings
+        self.addCleanup(translation.activate, settings.LANGUAGE_CODE)
+        self.p = Product.objects.create(
+            name="ست ورزشی", price=Decimal("1000"), fabric="پنبه", piece_count=2,
+            zipper_type="فلزی", zipper_type_en="Metal", hardware_type="دکمه فشاری",
+            cuff_type="کش‌دار", fabric_stretch="medium", top_fit="regular", bottom_fit="slim",
+            usage="روزمره، دورهمی", usage_en="Daily, Party", package_weight_g=1500, production_year=1405)
+
+    def test_rows_in_persian(self):
+        with translation.override("fa"):
+            rows = dict(self.p.spec_rows)
+        self.assertEqual(rows["جنس زیپ"], "فلزی")
+        self.assertEqual(rows["میزان کشسانی پارچه"], "کشسانی متوسط")
+        self.assertEqual(rows["نوع تن‌خور پایین‌تنه"], "اسلیم")
+        self.assertEqual(rows["استفاده برای"], "روزمره، دورهمی")
+        self.assertEqual(rows["وزن کامل بسته"], "1.5 کیلوگرم")
+        self.assertEqual(rows["سال تولید"], "1405")
+
+    def test_rows_in_english_fall_back_to_persian_text(self):
+        with translation.override("en"):
+            rows = dict(self.p.spec_rows)
+        self.assertEqual(rows["Zipper material"], "Metal")
+        self.assertEqual(rows["Trims & hardware"], "دکمه فشاری")      # no English text yet
+        self.assertEqual(rows["Fabric stretch"], "Medium stretch")
+        self.assertEqual(rows["Suitable for"], "Daily, Party")
+        self.assertEqual(rows["Package weight"], "1.5 kg")
+
+    def test_empty_specs_are_hidden(self):
+        bare = Product.objects.create(name="ساده", price=Decimal("10"))
+        self.assertEqual(bare.spec_rows, [])
+
+    def test_small_weight_is_in_grams(self):
+        self.p.package_weight_g = 750
+        with translation.override("en"):
+            self.assertEqual(self.p.localized_package_weight, "750 g")
+
+    def test_product_page_and_compare_show_the_specs(self):
+        with translation.override("fa"):
+            url = self.p.get_absolute_url()
+        self.assertContains(self.client.get(url), "جنس زیپ")
+        from django.urls import reverse
+        with translation.override("fa"):
+            self.client.post(reverse("wishlist:compare_toggle", args=[self.p.pk]))
+            r = self.client.get(reverse("wishlist:compare"))
+        self.assertContains(r, "نوع سر آستین")
+        self.assertContains(r, "کشسانی متوسط")
+
+
+class ReviewTests(TestCase):
+    """Reviews: who may post is a site setting, every review waits for approval in the panel."""
+
+    def setUp(self):
+        from django.conf import settings
+        from django.contrib.auth import get_user_model
+        from dashboard.models import SiteSettings
+        self.addCleanup(translation.activate, settings.LANGUAGE_CODE)
+        self.site = SiteSettings.load()
+        self.p = Product.objects.create(name="ست ورزشی", price=Decimal("1000"))
+        self.user = get_user_model().objects.create_user("ali", "ali@example.com", "pw12345678")
+        with translation.override("fa"):
+            self.url = self.p.get_absolute_url()
+
+    def set_login_required(self, value):
+        self.site.reviews_login_required = value
+        self.site.save()
+
+    def post(self, **extra):
+        data = {"rating": "5", "body": "پارچه عالی و دوخت تمیز", "name": "مهمان", **extra}
+        return self.client.post(self.url, data)
+
+    def test_default_requires_login(self):
+        self.assertTrue(self.site.reviews_login_required)
+
+    def test_guest_cannot_post_when_login_is_required(self):
+        r = self.post()
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("/login/", r["Location"])
+        self.assertEqual(Review.objects.count(), 0)
+        self.assertNotContains(self.client.get(self.url), 'name="rating"')
+
+    def test_guest_can_post_when_allowed_and_review_waits_for_approval(self):
+        self.set_login_required(False)
+        self.assertContains(self.client.get(self.url), 'name="rating"')
+        r = self.post()
+        self.assertEqual(r.status_code, 302)
+        review = Review.objects.get()
+        self.assertEqual((review.name, review.rating, review.status, review.user), ("مهمان", 5, "pending", None))
+        page = self.client.get(self.url)
+        self.assertNotContains(page, "پارچه عالی")            # not public yet
+        self.assertEqual(page.context["rating"]["count"], 0)
+        review.status = "approved"
+        review.save()
+        page = self.client.get(self.url)
+        self.assertContains(page, "پارچه عالی")
+        self.assertEqual(page.context["rating"]["count"], 1)
+
+    def test_guest_needs_a_name_and_a_valid_rating(self):
+        self.set_login_required(False)
+        self.assertEqual(self.post(name="").status_code, 200)
+        self.assertEqual(self.post(rating="9").status_code, 200)
+        self.assertEqual(self.post(body="x").status_code, 200)
+        self.assertEqual(Review.objects.count(), 0)
+
+    def test_honeypot_creates_nothing(self):
+        self.set_login_required(False)
+        self.post(website="http://spam.example")
+        self.assertEqual(Review.objects.count(), 0)
+
+    def test_guest_can_review_a_product_only_once_per_session(self):
+        self.set_login_required(False)
+        self.post()
+        self.post()
+        self.assertEqual(Review.objects.count(), 1)
+
+    def test_logged_in_user_posts_with_account_name_and_only_once(self):
+        self.client.force_login(self.user)
+        self.post(name="")
+        self.post()
+        review = Review.objects.get()
+        self.assertEqual((review.user, review.name, review.email), (self.user, "ali", "ali@example.com"))
+
+    def test_rating_summary_counts_only_approved(self):
+        for rating, status in ((5, "approved"), (4, "approved"), (1, "pending"), (2, "rejected")):
+            Review.objects.create(product=self.p, name="x", rating=rating, body="متن نظر", status=status)
+        summary = rating_summary(self.p)
+        self.assertEqual((summary["count"], summary["average"]), (2, Decimal("4.5")))
+        self.assertEqual(summary["bars"][0], (5, 1, 50))
+
+    def test_json_ld_has_the_aggregate_rating(self):
+        Review.objects.create(product=self.p, name="x", rating=4, body="متن نظر", status="approved")
+        self.assertContains(self.client.get(self.url), "aggregateRating")
+
+
+class ReviewPanelTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        self.staff = get_user_model().objects.create_superuser("boss", "b@example.com", "pw12345678")
+        self.client.force_login(self.staff)
+        self.p = Product.objects.create(name="ست", price=Decimal("1"))
+        self.r = Review.objects.create(product=self.p, name="مهمان", rating=3, body="متن نظر")
+
+    def test_list_and_quick_approve_and_reject(self):
+        from django.urls import reverse
+        self.assertContains(self.client.get(reverse("dashboard:list", args=["reviews"])), "مهمان")
+        self.client.post(reverse("dashboard:quick", args=["reviews", self.r.pk, "status", "approved"]))
+        self.r.refresh_from_db()
+        self.assertEqual(self.r.status, "approved")
+        self.client.post(reverse("dashboard:quick", args=["reviews", self.r.pk, "status", "rejected"]))
+        self.r.refresh_from_db()
+        self.assertEqual(self.r.status, "rejected")
+
+    def test_quick_rejects_unknown_values_and_get(self):
+        from django.urls import reverse
+        url = reverse("dashboard:quick", args=["reviews", self.r.pk, "status", "bogus"])
+        self.assertEqual(self.client.post(url).status_code, 404)
+        ok = reverse("dashboard:quick", args=["reviews", self.r.pk, "status", "approved"])
+        self.assertEqual(self.client.get(ok).status_code, 405)
+
+    def test_edit_page_and_site_setting_are_in_the_panel(self):
+        from django.urls import reverse
+        self.assertEqual(self.client.get(reverse("dashboard:edit", args=["reviews", self.r.pk])).status_code, 200)
+        from dashboard.models import SiteSettings
+        r = self.client.get(reverse("dashboard:edit", args=["settings", SiteSettings.load().pk]))
+        self.assertContains(r, "reviews_login_required")
+        self.assertContains(self.client.get(reverse("dashboard:home")), "نظر در انتظار تایید")
+

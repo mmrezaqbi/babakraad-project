@@ -758,3 +758,76 @@ msgstr "قیمت"
 
 msgid "Availability"
 msgstr "موجودی"
+
+msgid "Reviews"
+msgstr "نظرات"
+
+msgid "There are no reviews yet. Be the first to review this product."
+msgstr "هنوز نظری ثبت نشده است. اولین نفری باشید که برای این محصول نظر می‌دهد."
+
+msgid "Write a review"
+msgstr "ثبت نظر"
+
+msgid "Your rating"
+msgstr "امتیاز شما"
+
+msgid "Name"
+msgstr "نام"
+
+msgid "optional, not shown"
+msgstr "اختیاری، نمایش داده نمی‌شود"
+
+msgid "Review title"
+msgstr "عنوان نظر"
+
+msgid "optional"
+msgstr "اختیاری"
+
+msgid "Your review"
+msgstr "متن نظر شما"
+
+msgid "Submit review"
+msgstr "ثبت نظر"
+
+msgid "Reviews are published after approval."
+msgstr "نظرها پس از تایید نمایش داده می‌شوند."
+
+msgid "You have already reviewed this product. Thank you!"
+msgstr "شما قبلاً برای این محصول نظر ثبت کرده‌اید. سپاسگزاریم!"
+
+msgid "Only logged-in customers can write reviews."
+msgstr "فقط کاربران واردشده می‌توانند نظر ثبت کنند."
+
+msgid "Log in"
+msgstr "ورود"
+
+msgid "Please log in to write a review."
+msgstr "برای ثبت نظر ابتدا وارد حساب کاربری شوید."
+
+msgid "You have already reviewed this product."
+msgstr "شما قبلاً برای این محصول نظر ثبت کرده‌اید."
+
+msgid "Thank you! Your review will appear after it has been approved."
+msgstr "سپاسگزاریم! نظر شما پس از تایید نمایش داده می‌شود."
+
+msgid "Please choose a star rating."
+msgstr "لطفاً امتیاز ستاره‌ای را انتخاب کنید."
+
+msgid "Please write your review."
+msgstr "لطفاً متن نظر را بنویسید."
+
+msgid "Your review is too short."
+msgstr "نظر شما خیلی کوتاه است."
+
+msgid "Your review is too long."
+msgstr "نظر شما خیلی طولانی است."
+
+msgid "%(n)s review"
+msgid_plural "%(n)s reviews"
+msgstr[0] "%(n)s نظر"
+msgstr[1] "%(n)s نظر"
+
+msgid "Based on %(n)s review"
+msgid_plural "Based on %(n)s reviews"
+msgstr[0] "بر اساس %(n)s نظر"
+msgstr[1] "بر اساس %(n)s نظر"

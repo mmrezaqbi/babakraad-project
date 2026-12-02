@@ -20,12 +20,13 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateformat import format as dformat
 from django.utils.timezone import localtime
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from orders.models import Channel, Order
 from orders.reports import sales_by_channel
 from shop.currency import format_money
-from shop.models import Product, ProductVariant
+from shop.models import Product, ProductVariant, Review
 from blog.models import Article
 
 from .registry import GROUPS, LABELS, REGISTRY, Resource
@@ -225,6 +226,7 @@ def home(request):
         ("bi-bag-heart", "محصول فعال", Product.objects.filter(is_active=True).count(), "products"),
         ("bi-journal-richtext", "مقالهٔ منتشرشده", Article.objects.published().count(), "articles"),
         ("bi-exclamation-triangle", "ترکیب کم‌موجودی", ProductVariant.objects.filter(is_active=True, stock__lte=3).count(), "products"),
+        ("bi-chat-square-heart", "نظر در انتظار تایید", Review.objects.filter(status=Review.Status.PENDING).count(), "reviews"),
     ]
     return page(request, "dashboard/home.html", tiles=tiles, revenue=revenue, chart=chart, channels=channels,
                 low=ProductVariant.objects.filter(is_active=True, stock__lte=3).select_related("product", "size", "color")[:8],
@@ -260,7 +262,8 @@ def resource_list(request, key):
     qs = qs.distinct()
     pg = Paginator(qs, 25).get_page(request.GET.get("page"))
     cols = [header_for(res.model, c) for c in res.columns]
-    rows = [{"obj": o, "cells": [cell(o, n) for n, _ in cols]} for o in pg]
+    rows = [{"obj": o, "cells": [cell(o, n) for n, _ in cols],
+             "quick": [q for q in res.quick if getattr(o, q[0]) != q[1]]} for o in pg]
     keep = "&".join(f"{k}={quote(v)}" for k, v in request.GET.items() if k != "page" and v)
     return page(request, "dashboard/list.html", res=res, cols=cols, rows=rows, pg=pg, q=q, filters=filters, keep=keep,
                 can_add=res.can_add and can(request.user, res, "add"))
@@ -333,3 +336,21 @@ def resource_delete(request, key, pk):
         messages.success(request, "حذف شد.")
         return redirect("dashboard:list", key=key)
     return page(request, "dashboard/delete.html", res=res, obj=obj)
+
+
+@panel_required
+@require_POST
+def resource_quick(request, key, pk, field, value):
+    """One-click status change from the list (e.g. approve / reject a review)."""
+    res = get_res(key)
+    need(request.user, res, "change")
+    if (field, value) not in {(f, v) for f, v, _l, _i in res.quick}:
+        raise Http404
+    obj = get_object_or_404(res.queryset(), pk=pk)
+    setattr(obj, field, value)
+    obj.save()
+    messages.success(request, "وضعیت تغییر کرد.")
+    target = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        target = reverse("dashboard:list", args=[key])
+    return redirect(target)

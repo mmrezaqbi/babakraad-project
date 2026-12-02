@@ -24,7 +24,14 @@
         {% elif forloop.first or forloop.counter == 2 and cols.0.0 == "featured_image" %}<a href="{% url 'dashboard:edit' res.key row.obj.pk %}">{{ text }}</a>
         {% else %}{{ text }}{% endif %}</td>
       {% endfor %}
-      <td class="act"><a class="icon-btn" href="{% url 'dashboard:edit' res.key row.obj.pk %}" aria-label="ویرایش"><i class="bi bi-pencil"></i></a></td>
+      <td class="act">
+        {% for field, value, label, icon in row.quick %}
+        <form method="post" action="{% url 'dashboard:quick' res.key row.obj.pk field value %}" style="display:inline">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="icon-btn" type="submit" title="{{ label }}" aria-label="{{ label }}"><i class="bi {{ icon }}"></i></button>
+        </form>
+        {% endfor %}
+        <a class="icon-btn" href="{% url 'dashboard:edit' res.key row.obj.pk %}" aria-label="ویرایش"><i class="bi bi-pencil"></i></a></td>
     </tr>
     {% empty %}<tr><td colspan="{{ cols|length|add:1 }}" class="empty">موردی پیدا نشد.{% if can_add %} <a href="{% url 'dashboard:new' res.key %}">اولین مورد را بسازید</a>{% endif %}</td></tr>
     {% endfor %}

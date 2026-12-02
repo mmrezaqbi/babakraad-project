@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static i18n money %}
+{% load static i18n money specs %}
 {% block title %}{% trans 'Compare' %} - {{ site.site_name|default:"Babak Raad" }}{% endblock %}
 {% block body_class %}compare-page{% endblock %}
 {% block extra_meta %}<meta name="robots" content="noindex">{% endblock %}
@@ -73,14 +73,13 @@
                 <th scope="row">{% trans 'Color' %}</th>
                 {% for card in cards %}<td>{% for c in card.product.colors.all %}{{ c.localized_name }}{% if not forloop.last %}، {% endif %}{% empty %}—{% endfor %}</td>{% endfor %}
               </tr>
+              {% spec_keys as spec_key_list %}
+              {% for key in spec_key_list %}
               <tr>
-                <th scope="row">{% trans 'Fabric' %}</th>
-                {% for card in cards %}<td>{{ card.product.localized_fabric|default:"—" }}</td>{% endfor %}
+                <th scope="row">{% spec_label_for key %}</th>
+                {% for card in cards %}<td>{{ card.product|spec_value:key|default:"—" }}</td>{% endfor %}
               </tr>
-              <tr>
-                <th scope="row">{% trans 'Pieces' %}</th>
-                {% for card in cards %}<td>{{ card.product.piece_count|default:"—" }}</td>{% endfor %}
-              </tr>
+              {% endfor %}
               <tr>
                 <th scope="row">{% trans 'Availability' %}</th>
                 {% for card in cards %}

@@ -12,4 +12,5 @@ urlpatterns = [
     path("r/<slug:key>/new/", views.resource_edit, name="new"),
     path("r/<slug:key>/<int:pk>/", views.resource_edit, name="edit"),
     path("r/<slug:key>/<int:pk>/delete/", views.resource_delete, name="delete"),
+    path("r/<slug:key>/<int:pk>/set/<slug:field>/<slug:value>/", views.resource_quick, name="quick"),
 ]
