@@ -23,6 +23,8 @@ class AboutPageTests(TestCase):
 
     def test_texts_come_from_the_database_in_each_language(self):
         self.about.title_fa, self.about.title_en = "داستان ما", "Our story"
+        # AboutPage.load() fills the Arabic title by default, so empty it here to test the fallback
+        self.about.title_ar = ""
         self.about.text_fa = "پاراگراف اول\n\nپاراگراف دوم"
         self.about.save()
         r = self.client.get(self.url)

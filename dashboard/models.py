@@ -5,7 +5,7 @@ from django.db import models
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 from django.urls import NoReverseMatch, reverse
-from django.utils.translation import get_language
+from django.utils.translation import get_language, override
 
 LANGS = ("fa", "en", "ar")
 LANG_LABELS = {"fa": "فارسی", "en": "English", "ar": "العربية"}
@@ -178,15 +178,7 @@ class MenuItem(models.Model):
 
     @property
     def resolved_url(self):
-        u = (self.url or "").strip()
-        if not u:
-            return "#"
-        if u.startswith(("http://", "https://", "/", "#", "tel:", "mailto:")):
-            return u
-        try:
-            return reverse(u)
-        except NoReverseMatch:
-            return u
+        return resolve_link(self.url) or "#"
 
     def clean(self):
         from django.core.exceptions import ValidationError
@@ -255,14 +247,23 @@ class Announcement(models.Model):
 
 ICON_VALIDATOR = RegexValidator(r"^bi-[a-z0-9-]+$", "آیکون باید با bi- شروع شود، مثل bi-star")
 
+# "page:<slug>" and "product:<slug>" are what the panel's link picker stores (see dashboard/links.py)
+LINK_TOKENS = {"page": "site_page", "product": "shop:product"}
+
 
 def resolve_link(value):
-    """A link typed in the panel: full URL, path, #anchor or the name of a URL pattern (like MenuItem.url)."""
+    """A link typed or picked in the panel: full URL, path, #anchor, URL-pattern name, or a page:/product: token."""
     value = (value or "").strip()
     if not value:
         return ""
     if value.startswith(("http://", "https://", "/", "#", "tel:", "mailto:")):
         return value
+    kind, _, arg = value.partition(":")
+    if kind in LINK_TOKENS and arg:
+        try:
+            return reverse(LINK_TOKENS[kind], args=[arg])
+        except NoReverseMatch:
+            return value
     try:
         return reverse(value)
     except NoReverseMatch:
@@ -392,6 +393,61 @@ class AboutTestimonial(models.Model):
     @property
     def initial(self):
         return self.name[:1]
+
+
+# ---------------------------------------------------------------------------
+# Site pages (templates/page.html): extra pages such as privacy policy or terms, created in the panel
+# ---------------------------------------------------------------------------
+
+class SitePage(models.Model):
+    class Width(models.TextChoices):
+        NARROW = "narrow", "باریک (مناسب متن‌های طولانی)"
+        WIDE = "wide", "تمام عرض"
+
+    slug = models.SlugField("نشانی صفحه (slug)", max_length=120, unique=True, allow_unicode=True,
+                            help_text="بخش آخر آدرس صفحه؛ فقط حروف، عدد و خط تیره، مثلاً privacy. آدرس نهایی: /fa/p/privacy/")
+    title_fa, title_en, title_ar = trio("عنوان برگه", max_length=200)
+    content_fa, content_en, content_ar = trio("متن برگه", field=models.TextField)
+    content_is_html = models.BooleanField(
+        "متن با HTML نوشته شده است", default=False,
+        help_text="روشن: متن به صورت HTML نمایش داده شود. خاموش: متن ساده؛ هر خط خالی یک پاراگراف تازه است.")
+    hero_image = models.ImageField("تصویر بالای صفحه", upload_to="pages/", null=True, blank=True)
+    width = models.CharField("عرض محتوا", max_length=10, choices=Width.choices, default=Width.NARROW)
+    show_title_bar = models.BooleanField("نمایش نوار عنوان و مسیر صفحه", default=True)
+    meta_description_fa, meta_description_en, meta_description_ar = trio("توضیح متا (سئو)", field=models.TextField)
+    noindex = models.BooleanField(
+        "عدم نمایش در موتورهای جستجو (noindex)", default=False,
+        help_text="روشن: گوگل این برگه را ایندکس نکند و در نقشه سایت هم نیاید.")
+    order = models.PositiveSmallIntegerField("ترتیب", default=0)
+    is_active = models.BooleanField("منتشر شده", default=True)
+    created_at = models.DateTimeField("تاریخ ایجاد", auto_now_add=True)
+    updated_at = models.DateTimeField("آخرین ویرایش", auto_now=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "برگه"
+        verbose_name_plural = "برگه\u200cهای سایت"
+
+    title = i18n("title")
+    content = i18n("content")
+    meta_description = i18n("meta_description")
+
+    def __str__(self):
+        return self.title or self.slug
+
+    def clean(self):
+        from django.core.exceptions import ValidationError
+        if not (self.title_fa or self.title_en or self.title_ar):
+            raise ValidationError({"title_fa": "حداقل یک عنوان لازم است."})
+
+    def get_absolute_url(self):
+        return reverse("site_page", args=[self.slug])
+
+    @property
+    def public_path(self):
+        """Address of the Persian version (shown in the panel list)."""
+        with override("fa"):
+            return self.get_absolute_url()
 
 
 @receiver([post_save, post_delete], sender=SiteSettings)

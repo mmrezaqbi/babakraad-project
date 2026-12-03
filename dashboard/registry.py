@@ -10,8 +10,9 @@ from shop.admin import VariantInlineFormSet
 from shop.models import (Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size,
                          SizeChartRow)
 
+from .links import LinkPickerWidget
 from .models import (AboutFeature, AboutPage, AboutStat, AboutTestimonial, Announcement, FooterColumn, MenuItem,
-                     SiteSettings, SocialLink)
+                     SitePage, SiteSettings, SocialLink)
 
 
 @dataclass
@@ -68,6 +69,22 @@ def _header_parent(form):
     if form.instance.pk:
         qs = qs.exclude(pk=form.instance.pk)
     form.fields["parent"].queryset = qs
+
+
+def _link_picker(form):
+    """Turn the 'url' box into a box + a list of the site's pages and links (dashboard/links.py)."""
+    field = form.fields.get("url")
+    if field is None:
+        return
+    field.widget = LinkPickerWidget(attrs={"maxlength": field.max_length})
+    field.widget.is_required = field.required
+    field.help_text = ("از فهرست زیر یکی از برگه‌ها یا لینک‌های سایت را انتخاب کنید تا آدرسش خودکار پر شود؛ "
+                       "یا آدرس دلخواه (کامل، مثل /fa/cart/ یا https://...) را خودتان بنویسید.")
+
+
+def _header_form(form):
+    _header_parent(form)
+    _link_picker(form)
 
 
 RESOURCES = [
@@ -151,6 +168,15 @@ RESOURCES = [
     Resource("article-categories", ArticleCategory, "دسته‌بندی مقالات", "bi-folder2-open",
              columns=("name", "parent", "order", "is_active"), search=("name", "slug"), filters=("is_active",),
              fieldsets=(("اطلاعات اصلی", ("name", "parent", "description", "image", "order", "is_active")), ("سئو", SEO))),
+    Resource("pages", SitePage, "برگه‌های سایت", "bi-file-earmark-richtext",
+             columns=(("title", "عنوان"), "slug", ("public_path", "آدرس در سایت"), "is_active", "updated_at"),
+             search=T3("title") + ("slug",), filters=("is_active",),
+             fieldsets=(
+                 ("اطلاعات اصلی", ("slug", "is_active", "order")),
+                 ("عنوان و متن (خالی = متن فارسی)", T3("title") + T3("content") + ("content_is_html",)),
+                 ("ظاهر برگه", ("hero_image", "width", "show_title_bar")),
+                 ("سئو", T3("meta_description") + ("noindex",)),
+             )),
 
     Resource("settings", SiteSettings, "تنظیمات کلی سایت", "bi-sliders2", columns=(), singleton=True,
              can_add=False, can_delete=False,
@@ -181,17 +207,18 @@ RESOURCES = [
              )),
     Resource("header-menu", MenuItem, "منوی هدر", "bi-menu-button-wide",
              columns=("title", "parent", "url", "order", "is_active"), base={"place": "header"}, fixed={"place": "header"},
-             hook=_header_parent,
+             hook=_header_form,
              fieldsets=(("آیتم منو", ("parent",) + T3("title") + ("url", "new_tab", "order", "is_active")),)),
     Resource("footer-columns", FooterColumn, "ستون‌های فوتر", "bi-layout-three-columns",
              columns=("title", "order", "is_active"),
              fieldsets=(("ستون", T3("title") + ("order", "is_active")),)),
     Resource("footer-links", MenuItem, "لینک‌های فوتر", "bi-link-45deg",
              columns=("title", "column", "url", "order", "is_active"), base={"place": "footer"}, fixed={"place": "footer"},
-             select=("column",), filters=("column",),
+             select=("column",), filters=("column",), hook=_link_picker,
              fieldsets=(("لینک", ("column",) + T3("title") + ("url", "new_tab", "order", "is_active")),)),
     Resource("legal-links", MenuItem, "لینک‌های پایین فوتر", "bi-file-earmark-text",
              columns=("title", "url", "order", "is_active"), base={"place": "legal"}, fixed={"place": "legal"},
+             hook=_link_picker,
              fieldsets=(("لینک", T3("title") + ("url", "new_tab", "order", "is_active")),)),
     Resource("social", SocialLink, "شبکه‌های اجتماعی", "bi-share",
              columns=("platform", "url", "order", "is_active"),
@@ -212,7 +239,7 @@ REGISTRY = {r.key: r for r in RESOURCES}
 GROUPS = [
     ("فروشگاه", "bi-shop", ("products", "reviews", "categories", "sizes", "colors")),
     ("سفارش‌ها", "bi-box-seam", ("orders", "sources")),
-    ("محتوا", "bi-pen", ("articles", "article-categories", "about")),
+    ("محتوا", "bi-pen", ("articles", "article-categories", "pages", "about")),
     ("ظاهر سایت", "bi-stars", ("settings", "header-menu", "footer-columns", "footer-links", "legal-links", "social", "announcements")),
     ("کاربران", "bi-person-gear", ("users",)),
 ]
