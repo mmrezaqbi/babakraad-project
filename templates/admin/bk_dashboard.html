@@ -1,5 +1,5 @@
 {% extends "admin/index.html" %}
-{% load i18n static %}
+{% load i18n static local_dates %}
 
 {% block content %}
 <section class="bk-dash">
@@ -27,10 +27,10 @@
       <h3>{% translate 'Orders in the last 14 days' %} <small>{{ series_total }}</small></h3>
       <div class="bk-bars" role="img" aria-label="{% translate 'Orders in the last 14 days' %}">
         {% for s in series %}
-          <div class="bk-bar" style="--h: {{ s.pct }}%; --i: {{ forloop.counter0 }}" title="{{ s.day|date:'SHORT_DATE_FORMAT' }}: {{ s.n }}">
+          <div class="bk-bar" style="--h: {{ s.pct }}%; --i: {{ forloop.counter0 }}" title="{{ s.day|local_date:'Y/m/d' }}: {{ s.n }}">
             <span class="bk-bar-n">{{ s.n }}</span>
             <i class="bk-bar-body"></i>
-            <em>{{ s.day|date:"j" }}</em>
+            <em>{{ s.day|local_date:"j" }}</em>
           </div>
         {% endfor %}
       </div>
@@ -63,7 +63,7 @@
             <td>{{ o.full_name }}</td>
             <td dir="ltr">{{ o.total|floatformat:"-3g" }} {{ o.currency }}</td>
             <td><span class="bk-pill bk-st-{{ o.status }}">{{ o.get_status_display }}</span></td>
-            <td>{{ o.created_at|date:"SHORT_DATE_FORMAT" }}</td>
+            <td>{{ o.created_at|local_date:"Y/m/d" }}</td>
           </tr>
         {% endfor %}
         </tbody>

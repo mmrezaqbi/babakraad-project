@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n local_dates %}
 <header id="header" class="header sticky-top">
 
   {% if site.topbar_enabled %}
@@ -14,6 +14,9 @@
             <a href="tel:{{ site.phone|cut:' ' }}" dir="ltr">{{ site.phone }}</a>
           </div>
           {% endif %}
+          <div class="top-bar-item{% if site.phone %} ms-3{% endif %}">
+            <i class="bi bi-calendar3 me-2"></i><span class="today-date" data-calendar="{% calendar_name %}">{% today_local "l j F Y" %}</span>
+          </div>
         </div>
 
         <div class="col-lg-4 col-md-12 text-center">

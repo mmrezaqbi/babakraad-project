@@ -6,6 +6,7 @@ app_name = "dashboard"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("stats/", views.stats, name="stats"),
     path("login/", views.PanelLogin.as_view(), name="login"),
     path("logout/", views.panel_logout, name="logout"),
     path("r/<slug:key>/", views.resource_list, name="list"),

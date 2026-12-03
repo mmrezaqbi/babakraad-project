@@ -105,6 +105,7 @@ SPEC_LABELS = {
     "usage": ("استفاده برای", "Suitable for", "مناسب لـ"),
     "package_weight": ("وزن کامل بسته", "Package weight", "وزن العبوة الكامل"),
     "production_year": ("سال تولید", "Production year", "سنة الإنتاج"),
+    "country_of_origin": ("کشور تولید کننده", "Country of manufacture", "بلد التصنيع"),
 }
 SPEC_KEYS = tuple(SPEC_LABELS)
 WEIGHT_UNITS = {"fa": ("گرم", "کیلوگرم"), "en": ("g", "kg"), "ar": ("غرام", "كغ")}
@@ -351,6 +352,9 @@ class Product(models.Model):
         validators=[MinValueValidator(1300), MaxValueValidator(2100)],
         help_text="همان‌طور که می‌خواهید نمایش داده شود، مثلاً 1405 یا 2026.",
     )
+    country_of_origin = models.CharField(
+        "کشور تولید کننده", max_length=100, blank=True, help_text="مثلاً ایران، ترکیه، چین",
+    )
     description = models.TextField(
         "توضیحات (HTML)", blank=True,
         help_text="کد HTML مستقیم ذخیره و هنگام نمایش اجرا می‌شود.",
@@ -416,6 +420,8 @@ class Product(models.Model):
     cuff_type_ar = models.CharField("نوع سر آستین (العربية)", max_length=150, blank=True)
     usage_en = models.CharField("استفاده برای (English)", max_length=200, blank=True)
     usage_ar = models.CharField("استفاده برای (العربية)", max_length=200, blank=True)
+    country_of_origin_en = models.CharField("کشور تولید کننده (English)", max_length=100, blank=True)
+    country_of_origin_ar = models.CharField("کشور تولید کننده (العربية)", max_length=100, blank=True)
     seo_title_en = models.CharField("عنوان سئو (English)", max_length=70, blank=True)
     seo_title_ar = models.CharField("عنوان سئو (العربية)", max_length=70, blank=True)
     meta_description_en = models.CharField("متا دسکریپشن (English)", max_length=320, blank=True)
@@ -596,6 +602,10 @@ class Product(models.Model):
         return localized(self, "cuff_type")
 
     @property
+    def localized_country_of_origin(self):
+        return localized(self, "country_of_origin")
+
+    @property
     def localized_usage(self):
         return localized(self, "usage")
 
@@ -643,6 +653,7 @@ class Product(models.Model):
             "usage": "، ".join(self.usage_list) if _lang_index() != 1 else ", ".join(self.usage_list),
             "package_weight": self.localized_package_weight,
             "production_year": self.production_year,
+            "country_of_origin": self.localized_country_of_origin,
         }[key]
         return "" if value in (None, "") else str(value)
 

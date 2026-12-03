@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     'payments.apps.PaymentsConfig',
     'accounts.apps.AccountsConfig',
     'dashboard.apps.DashboardConfig',
+    'localdates.apps.LocalDatesConfig',   # Jalali / Gregorian / Hijri dates by language
+    'analytics.apps.AnalyticsConfig',     # site visit statistics
 ]
 
 MIDDLEWARE = [
@@ -62,6 +64,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'dashboard.middleware.MaintenanceMiddleware',
     'orders.middleware.AttributionMiddleware',
+    'analytics.middleware.PageViewMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]

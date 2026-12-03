@@ -40,3 +40,16 @@ html[dir="rtl"] .navmenu a, html[dir="rtl"] .btn {
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* ---- Product image zoom (Drift) ----
+   Drift places the enlarged image with `transform: translate(x, y)` and expects its left edge to start at the
+   left edge of the pane. An absolutely positioned <img> without `left` starts at the RIGHT edge in an RTL page,
+   so the zoom showed the wrong (mirrored) part of the picture. Anchor it to the top-left corner explicitly. */
+.drift-zoom-pane {
+  direction: ltr;
+}
+.drift-zoom-pane img {
+  left: 0;
+  right: auto;
+  top: 0;
+}

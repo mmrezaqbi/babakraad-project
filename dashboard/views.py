@@ -18,7 +18,6 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.dateformat import format as dformat
 from django.utils.timezone import localtime
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -28,6 +27,8 @@ from orders.reports import sales_by_channel
 from shop.currency import format_money
 from shop.models import Product, ProductVariant, Review
 from blog.models import Article
+from analytics.reports import RANGES, build_report
+from localdates.calendars import format_date
 
 from .registry import GROUPS, LABELS, REGISTRY, Resource
 
@@ -61,7 +62,7 @@ def page(request, template, **extra):
         items = [REGISTRY[k] for k in keys if can(request.user, REGISTRY[k], "view") or can(request.user, REGISTRY[k], "change")]
         if items:
             nav.append({"title": title, "icon": icon, "items": items})
-    return render(request, template, {"nav": nav, **extra})
+    return render(request, template, {"nav": nav, "can_stats": request.user.has_perm("analytics.view_pageview"), **extra})
 
 
 class StaffAuthForm(AuthenticationForm):
@@ -109,7 +110,7 @@ def cell(obj, name):
         s = f"{v:,.0f}" if v == v.to_integral() else f"{v:,.3f}".rstrip("0").rstrip(".")
         return ("text", s, "")
     if hasattr(v, "tzinfo") and hasattr(v, "hour"):
-        return ("text", dformat(localtime(v), "Y/m/d H:i"), "")
+        return ("text", format_date(localtime(v), "Y/m/d H:i", "fa"), "")
     return ("text", str(v), "")
 
 
@@ -216,7 +217,7 @@ def home(request):
               .annotate(d=TruncDate("created_at")).values("d").annotate(n=Count("id"))}
     days = [today - timedelta(days=i) for i in range(13, -1, -1)]
     peak = max([counts.get(d, 0) for d in days] + [1])
-    chart = [{"label": dformat(d, "m/d"), "n": counts.get(d, 0), "h": round(counts.get(d, 0) / peak * 100)} for d in days]
+    chart = [{"label": format_date(d, "m/d", "fa"), "n": counts.get(d, 0), "h": round(counts.get(d, 0) / peak * 100)} for d in days]
     names = dict(Channel.choices)
     channels = [{"name": names.get(r["channel"], r["channel"] or "نامشخص"), "orders": r["orders"],
                  "revenue": format_money(r["revenue"], r["currency"], "fa")}
@@ -231,6 +232,27 @@ def home(request):
     return page(request, "dashboard/home.html", tiles=tiles, revenue=revenue, chart=chart, channels=channels,
                 low=ProductVariant.objects.filter(is_active=True, stock__lte=3).select_related("product", "size", "color")[:8],
                 recent=Order.objects.select_related("source")[:8])
+
+
+@panel_required
+def stats(request):
+    """Site visit report (page views, visitors, pages, sources, devices) in the Jalali calendar."""
+    if not request.user.has_perm("analytics.view_pageview"):
+        raise PermissionDenied
+    try:
+        days = int(request.GET.get("days", 30))
+    except ValueError:
+        days = 30
+    if days not in {d for d, _ in RANGES}:
+        days = 30
+    report = build_report(days)
+    for s in report["series"]:
+        s["label"] = format_date(s["day"], "j F", "fa")
+        s["short"] = format_date(s["day"], "j", "fa")
+    report["start_text"] = format_date(report["start"], "j F Y", "fa")
+    report["end_text"] = format_date(report["end"], "j F Y", "fa")
+    return page(request, "dashboard/stats.html", report=report, ranges=RANGES, days=days,
+                label_every=max(1, len(report["series"]) // 14))
 
 
 @panel_required

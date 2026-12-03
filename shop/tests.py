@@ -306,7 +306,8 @@ class ProductSpecificationsTests(TestCase):
             name="ست ورزشی", price=Decimal("1000"), fabric="پنبه", piece_count=2,
             zipper_type="فلزی", zipper_type_en="Metal", hardware_type="دکمه فشاری",
             cuff_type="کش‌دار", fabric_stretch="medium", top_fit="regular", bottom_fit="slim",
-            usage="روزمره، دورهمی", usage_en="Daily, Party", package_weight_g=1500, production_year=1405)
+            usage="روزمره، دورهمی", usage_en="Daily, Party", package_weight_g=1500, production_year=1405,
+            country_of_origin="ترکیه", country_of_origin_en="Turkey")
 
     def test_rows_in_persian(self):
         with translation.override("fa"):
@@ -317,6 +318,7 @@ class ProductSpecificationsTests(TestCase):
         self.assertEqual(rows["استفاده برای"], "روزمره، دورهمی")
         self.assertEqual(rows["وزن کامل بسته"], "1.5 کیلوگرم")
         self.assertEqual(rows["سال تولید"], "1405")
+        self.assertEqual(rows["کشور تولید کننده"], "ترکیه")
 
     def test_rows_in_english_fall_back_to_persian_text(self):
         with translation.override("en"):
@@ -326,6 +328,7 @@ class ProductSpecificationsTests(TestCase):
         self.assertEqual(rows["Fabric stretch"], "Medium stretch")
         self.assertEqual(rows["Suitable for"], "Daily, Party")
         self.assertEqual(rows["Package weight"], "1.5 kg")
+        self.assertEqual(rows["Country of manufacture"], "Turkey")
 
     def test_empty_specs_are_hidden(self):
         bare = Product.objects.create(name="ساده", price=Decimal("10"))

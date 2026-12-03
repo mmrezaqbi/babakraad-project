@@ -107,3 +107,24 @@ box-shadow:0 2px 0 rgba(255,255,255,.07) inset,0 10px 0 #090a0e,0 40px 70px -10p
 [dir=ltr] .side{transform:translateX(-105%)}.side.open{transform:none!important}.menu-btn{display:inline-grid}
 .top,.content{padding-inline:16px}.top-actions .btn span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- Site visit statistics ---- */
+.range-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:7px 16px;border-radius:99px;background:#1b1e29;border:1px solid var(--line);color:var(--tx);font-size:13px;box-shadow:0 3px 0 #0b0c10}
+.chip:hover{text-decoration:none;border-color:var(--brass)}
+.chip.on{color:#1d1606;background:linear-gradient(180deg,#e9c987,var(--brass));border-color:transparent;box-shadow:0 3px 0 #6d5628}
+.tile .cube{display:inline-flex}.tile small{line-height:1.6}
+.legend{display:flex;gap:18px;margin:14px 0 4px;font-size:12px;color:var(--mut)}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.dot.v,.pair i.v{background:linear-gradient(180deg,#e6c27c,#7a5f2a)}
+.dot.u,.pair i.u{background:linear-gradient(180deg,#5fd3bf,#1f6b5d)}
+.pair{flex:1;width:100%;display:flex;align-items:flex-end;gap:2px}
+.pair i{flex:1;width:auto;min-height:3px;border-radius:5px 5px 2px 2px;box-shadow:none}
+.bars.dense{gap:2px}.bars.dense .pair{gap:0}.bars.dense .bar span{font-size:9px}
+.bars.hours{height:120px}.bars.hours .pair i{border-radius:4px 4px 1px 1px}
+.stat-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.stat-row:last-child{border:0}
+.stat-row .path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+.stat-row .meter{grid-column:1/-1;height:5px;border-radius:99px;background:#202432;overflow:hidden}
+.stat-row .meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7a5f2a,#e6c27c)}

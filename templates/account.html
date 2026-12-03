@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static i18n money %}
+{% load static i18n money local_dates %}
 {% block title %}{% trans 'Account' %} - {{ site.site_name|default:"Babak Raad" }}{% endblock %}
 {% block body_class %}account-page{% endblock %}
 {% block extra_meta %}<meta name="robots" content="noindex">{% endblock %}
@@ -91,7 +91,7 @@
                 <h4>{{ user.get_full_name|default:user.email }}</h4>
                 <div class="user-status">
                   <i class="bi bi-calendar-check"></i>
-                  <span>{% blocktrans with year=user.date_joined|date:"Y" %}Member since {{ year }}{% endblocktrans %}</span>
+                  <span>{% blocktrans with year=user.date_joined|local_date:"Y" %}Member since {{ year }}{% endblocktrans %}</span>
                 </div>
               </div>
 
@@ -186,7 +186,7 @@
                           <span class="label">{% trans 'Order number' %}:</span>
                           <span class="value" dir="ltr">#{{ order.number }}</span>
                         </div>
-                        <div class="order-date">{{ order.created_at|date:"j F Y" }}</div>
+                        <div class="order-date">{{ order.created_at|local_date:"j F Y" }}</div>
                       </div>
                       <div class="order-content">
                         <div class="product-grid">
@@ -234,7 +234,7 @@
                             <div class="timeline-content">
                               <h5>{{ step.title }}</h5>
                               <p>{{ step.text }}</p>
-                              {% if step.date %}<span class="timeline-date">{{ step.date|date:"j F Y - H:i" }}</span>{% endif %}
+                              {% if step.date %}<span class="timeline-date">{{ step.date|local_date:"j F Y - H:i" }}</span>{% endif %}
                             </div>
                           </div>
                           {% endfor %}
@@ -453,7 +453,7 @@
                             {% for star in review.stars_filled %}<i class="bi bi-star-fill"></i>{% endfor %}{% for star in review.stars_empty %}<i class="bi bi-star"></i>{% endfor %}
                             <span dir="ltr">({{ review.rating }}.0)</span>
                           </div>
-                          <div class="review-date">{{ review.created_at|date:"j F Y" }} &middot; <span class="review-status {{ review.status_css }}">{{ review.status_label }}</span></div>
+                          <div class="review-date">{{ review.created_at|local_date:"j F Y" }} &middot; <span class="review-status {{ review.status_css }}">{{ review.status_label }}</span></div>
                         </div>
                       </div>
                       <div class="review-content">

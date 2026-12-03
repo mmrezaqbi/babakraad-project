@@ -176,6 +176,9 @@ msgstr "معلومات الشحن"
 msgid "Returns and Exchanges"
 msgstr "الإرجاع والاستبدال"
 
+msgid "Specifications"
+msgstr "المواصفات"
+
 msgid "Size Guide"
 msgstr "دليل المقاسات"
 

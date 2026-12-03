@@ -176,6 +176,9 @@ msgstr "اطلاعات ارسال"
 msgid "Returns and Exchanges"
 msgstr "مرجوعی و تعویض"
 
+msgid "Specifications"
+msgstr "ویژگی‌ها"
+
 msgid "Size Guide"
 msgstr "راهنمای سایز"
 

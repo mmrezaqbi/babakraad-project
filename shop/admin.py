@@ -86,7 +86,7 @@ class ProductAdmin(admin.ModelAdmin):
         ("اطلاعات اصلی", {"fields": ("name", "price", "is_active")}),
         ("مشخصات پوشاک", {"fields": ("categories", "sizes", "colors", "piece_count", "fabric", "zipper_type", "hardware_type",
                                   "cuff_type", "fabric_stretch", "top_fit", "bottom_fit", "usage",
-                                  "package_weight_g", "production_year", "description")}),
+                                  "package_weight_g", "production_year", "country_of_origin", "description")}),
         ("تخفیف و قیمت ویژه", {
             "fields": ("discount_percent", "special_price", "sale_starts_at", "sale_ends_at"),
         }),
@@ -94,7 +94,7 @@ class ProductAdmin(admin.ModelAdmin):
         ("ترجمه (انگلیسی / عربی)", {
             "fields": ("name_en", "name_ar", "description_en", "description_ar", "fabric_en", "fabric_ar",
                        "zipper_type_en", "zipper_type_ar", "hardware_type_en", "hardware_type_ar",
-                       "cuff_type_en", "cuff_type_ar", "usage_en", "usage_ar",
+                       "cuff_type_en", "cuff_type_ar", "usage_en", "usage_ar", "country_of_origin_en", "country_of_origin_ar",
                        "featured_image_en", "featured_image_ar", "seo_title_en", "seo_title_ar", "meta_description_en", "meta_description_ar"),
             "description": "خالی بگذارید تا متن فارسی نمایش داده شود.",
         }),
