@@ -260,7 +260,9 @@ class ProductPageTests(TestCase):
         other = Product.objects.create(name="شلوار", price=Decimal("500"))
         other.categories.add(self.cat)
         r = self.client.get(self.url("fa"))
-        self.assertEqual(r.context["size_chart"]["columns"], ["Chest"])   # only columns that have data
+        with translation.override("fa"):                             # the page is rendered in Persian
+            expected = [translation.gettext("Chest")]
+        self.assertEqual(r.context["size_chart"]["columns"], expected)   # only columns that have data
         self.assertEqual([c.product for c in r.context["related"]], [other])
         self.assertContains(r, other.get_absolute_url())
 

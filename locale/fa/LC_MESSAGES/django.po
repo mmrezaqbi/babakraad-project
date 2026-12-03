@@ -831,3 +831,316 @@ msgid "Based on %(n)s review"
 msgid_plural "Based on %(n)s reviews"
 msgstr[0] "بر اساس %(n)s نظر"
 msgstr[1] "بر اساس %(n)s نظر"
+
+# --- customer account page ---
+
+#, python-format
+msgid "%(n)s item(s) could not be added because they are unavailable or need a size or color."
+msgstr "افزودن %(n)s مورد ممکن نبود چون ناموجودند یا باید سایز یا رنگ انتخاب شود."
+
+msgid "Account Settings"
+msgstr "تنظیمات حساب"
+
+msgid "Add All to Cart"
+msgstr "افزودن همه به سبد خرید"
+
+msgid "Add New Address"
+msgstr "افزودن آدرس جدید"
+
+msgid "Address name"
+msgstr "عنوان آدرس"
+
+msgid "Addresses"
+msgstr "آدرس‌ها"
+
+msgid "All Orders"
+msgstr "همهٔ سفارش‌ها"
+
+msgid "An edited review is published again after it has been approved."
+msgstr "نظر ویرایش‌شده پس از تأیید دوباره نمایش داده می‌شود."
+
+msgid "Awaiting approval"
+msgstr "در انتظار تأیید"
+
+msgid "Bahrain"
+msgstr "بحرین"
+
+msgid "Current Password"
+msgstr "رمز عبور فعلی"
+
+msgid "Default"
+msgstr "پیش‌فرض"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete Account"
+msgstr "حذف حساب کاربری"
+
+msgid "Delete this review?"
+msgstr "این نظر حذف شود؟"
+
+msgid "Edit"
+msgstr "ویرایش"
+
+msgid "Edit Review"
+msgstr "ویرایش نظر"
+
+msgid "Email Preferences"
+msgstr "تنظیمات ایمیل"
+
+msgid "Filter"
+msgstr "فیلتر"
+
+msgid "Iran"
+msgstr "ایران"
+
+msgid "Iraq"
+msgstr "عراق"
+
+msgid "Items"
+msgstr "اقلام"
+
+msgid "Jordan"
+msgstr "اردن"
+
+msgid "Kuwait"
+msgstr "کویت"
+
+msgid "Log Out"
+msgstr "خروج از حساب"
+
+msgid "Make Default"
+msgstr "انتخاب به‌عنوان پیش‌فرض"
+
+#, python-format
+msgid "Member since %(year)s"
+msgstr "عضو از سال %(year)s"
+
+msgid "Menu"
+msgstr "منو"
+
+msgid "My Addresses"
+msgstr "آدرس‌های من"
+
+msgid "My Reviews"
+msgstr "نظرهای من"
+
+msgid "My Wishlist"
+msgstr "علاقه‌مندی‌های من"
+
+msgid "New Password"
+msgstr "رمز عبور جدید"
+
+msgid "Newsletter"
+msgstr "خبرنامه"
+
+msgid "No orders match your search."
+msgstr "سفارشی با این جستجو پیدا نشد."
+
+msgid "Oman"
+msgstr "عمان"
+
+msgid "Once you delete your account, there is no going back. Your cart, wishlist, addresses and reviews are removed. Past orders are kept for our records."
+msgstr "پس از حذف حساب، راه برگشتی وجود ندارد. سبد خرید، علاقه‌مندی‌ها، آدرس‌ها و نظرهای شما حذف می‌شود. سفارش‌های قبلی برای سوابق فروشگاه نگه‌داری می‌شود."
+
+msgid "Order Confirmed"
+msgstr "سفارش ثبت شد"
+
+msgid "Order Information"
+msgstr "اطلاعات سفارش"
+
+msgid "Order Updates"
+msgstr "وضعیت سفارش"
+
+msgid "Paid"
+msgstr "پرداخت شده"
+
+msgid "Payment failed"
+msgstr "پرداخت ناموفق"
+
+msgid "Payment status"
+msgstr "وضعیت پرداخت"
+
+msgid "Permanently Delete My Account"
+msgstr "حذف دائمی حساب من"
+
+msgid "Personal Information"
+msgstr "اطلاعات شخصی"
+
+msgid "Please confirm that you want to delete your account."
+msgstr "لطفاً تأیید کنید که می‌خواهید حساب خود را حذف کنید."
+
+msgid "Price Details"
+msgstr "جزئیات قیمت"
+
+msgid "Promotions"
+msgstr "پیشنهادهای ویژه"
+
+msgid "Published"
+msgstr "منتشر شده"
+
+msgid "Qatar"
+msgstr "قطر"
+
+msgid "Receive emails about new promotions and deals"
+msgstr "دریافت ایمیل دربارهٔ پیشنهادها و تخفیف‌های جدید"
+
+msgid "Receive notifications about your order status"
+msgstr "دریافت اطلاع‌رسانی دربارهٔ وضعیت سفارش"
+
+msgid "Recipient name"
+msgstr "نام گیرنده"
+
+msgid "Refunded"
+msgstr "بازگشت وجه"
+
+msgid "Rejected"
+msgstr "رد شده"
+
+msgid "Remove this address?"
+msgstr "این آدرس حذف شود؟"
+
+msgid "Reorder"
+msgstr "سفارش مجدد"
+
+msgid "Saudi Arabia"
+msgstr "عربستان سعودی"
+
+msgid "Save Changes"
+msgstr "ذخیرهٔ تغییرات"
+
+msgid "Save Preferences"
+msgstr "ذخیرهٔ تنظیمات"
+
+msgid "Save address"
+msgstr "ذخیرهٔ آدرس"
+
+msgid "Search orders..."
+msgstr "جستجوی سفارش‌ها..."
+
+msgid "Security"
+msgstr "امنیت"
+
+msgid "Shipping Address"
+msgstr "آدرس ارسال"
+
+msgid "Staff accounts can only be removed from the admin panel."
+msgstr "حساب‌های مدیریتی فقط از پنل مدیریت حذف می‌شوند."
+
+msgid "Subscribe to our weekly newsletter"
+msgstr "اشتراک در خبرنامهٔ هفتگی"
+
+msgid "The address has been added."
+msgstr "آدرس اضافه شد."
+
+msgid "The address has been removed."
+msgstr "آدرس حذف شد."
+
+msgid "The address has been updated."
+msgstr "آدرس به‌روز شد."
+
+#, python-format
+msgid "The items of order %(number)s have been added to your cart."
+msgstr "اقلام سفارش %(number)s به سبد خرید اضافه شد."
+
+msgid "The password is incorrect."
+msgstr "رمز عبور نادرست است."
+
+msgid "There was nothing to add."
+msgstr "موردی برای افزودن نبود."
+
+msgid "This email address is already used by another account."
+msgstr "این ایمیل قبلاً برای حساب دیگری استفاده شده است."
+
+msgid "This order was cancelled"
+msgstr "این سفارش لغو شد"
+
+msgid "This order was returned"
+msgstr "این سفارش مرجوع شد"
+
+msgid "Track Order"
+msgstr "پیگیری سفارش"
+
+msgid "United Arab Emirates"
+msgstr "امارات متحدهٔ عربی"
+
+msgid "Unpaid"
+msgstr "پرداخت نشده"
+
+msgid "Update Password"
+msgstr "به‌روزرسانی رمز عبور"
+
+msgid "Use as my default address"
+msgstr "استفاده به‌عنوان آدرس پیش‌فرض"
+
+msgid "View Details"
+msgstr "مشاهدهٔ جزئیات"
+
+msgid "Yes, permanently delete my account"
+msgstr "بله، حساب من برای همیشه حذف شود"
+
+msgid "You can review a product from its page."
+msgstr "می‌توانید از صفحهٔ هر محصول برای آن نظر ثبت کنید."
+
+msgid "You haven't placed any orders yet."
+msgstr "هنوز سفارشی ثبت نکرده‌اید."
+
+msgid "You haven't saved any addresses yet."
+msgstr "هنوز آدرسی ذخیره نکرده‌اید."
+
+msgid "You haven't written any reviews yet."
+msgstr "هنوز نظری ثبت نکرده‌اید."
+
+msgid "Your account has been deleted."
+msgstr "حساب شما حذف شد."
+
+msgid "Your changes have been saved."
+msgstr "تغییرات ذخیره شد."
+
+msgid "Your default address has been changed."
+msgstr "آدرس پیش‌فرض تغییر کرد."
+
+msgid "Your email preferences have been saved."
+msgstr "تنظیمات ایمیل ذخیره شد."
+
+msgid "Your order has been delivered"
+msgstr "سفارش شما تحویل داده شد"
+
+msgid "Your order has been received and confirmed"
+msgstr "سفارش شما دریافت و تأیید شد"
+
+msgid "Your order is being prepared for shipment"
+msgstr "سفارش شما در حال آماده‌سازی برای ارسال است"
+
+msgid "Your order is on its way"
+msgstr "سفارش شما در راه است"
+
+msgid "Your password has been updated successfully."
+msgstr "رمز عبور با موفقیت به‌روز شد."
+
+msgid "Your review has been deleted."
+msgstr "نظر شما حذف شد."
+
+msgid "Your review has been updated and will appear again after it has been approved."
+msgstr "نظر شما به‌روز شد و پس از تأیید دوباره نمایش داده می‌شود."
+
+msgid "Your wishlist items have been added to your cart."
+msgstr "محصولات علاقه‌مندی‌ها به سبد خرید اضافه شد."
+
+# --- 404 page ---
+
+msgid "Page Not Found"
+msgstr "صفحه پیدا نشد"
+
+msgid "Oops! Page Not Found"
+msgstr "اوه! صفحه پیدا نشد"
+
+msgid "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable."
+msgstr "ممکن است صفحه‌ای که دنبالش هستید حذف شده، نامش عوض شده یا موقتاً در دسترس نباشد."
+
+msgid "Back to Home"
+msgstr "بازگشت به خانه"
+
+msgid "Go Back"
+msgstr "بازگشت به صفحهٔ قبل"

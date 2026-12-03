@@ -839,3 +839,316 @@ msgstr[2] "بناءً على مراجعتين"
 msgstr[3] "بناءً على %(n)s مراجعات"
 msgstr[4] "بناءً على %(n)s مراجعة"
 msgstr[5] "بناءً على %(n)s مراجعة"
+
+# --- customer account page ---
+
+#, python-format
+msgid "%(n)s item(s) could not be added because they are unavailable or need a size or color."
+msgstr "تعذّرت إضافة %(n)s عنصر لأنها غير متوفرة أو تتطلب اختيار المقاس أو اللون."
+
+msgid "Account Settings"
+msgstr "إعدادات الحساب"
+
+msgid "Add All to Cart"
+msgstr "إضافة الكل إلى السلة"
+
+msgid "Add New Address"
+msgstr "إضافة عنوان جديد"
+
+msgid "Address name"
+msgstr "اسم العنوان"
+
+msgid "Addresses"
+msgstr "العناوين"
+
+msgid "All Orders"
+msgstr "كل الطلبات"
+
+msgid "An edited review is published again after it has been approved."
+msgstr "تُنشر المراجعة المعدّلة مرة أخرى بعد الموافقة عليها."
+
+msgid "Awaiting approval"
+msgstr "بانتظار الموافقة"
+
+msgid "Bahrain"
+msgstr "البحرين"
+
+msgid "Current Password"
+msgstr "كلمة المرور الحالية"
+
+msgid "Default"
+msgstr "افتراضي"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Delete Account"
+msgstr "حذف الحساب"
+
+msgid "Delete this review?"
+msgstr "هل تريد حذف هذه المراجعة؟"
+
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Edit Review"
+msgstr "تعديل المراجعة"
+
+msgid "Email Preferences"
+msgstr "تفضيلات البريد الإلكتروني"
+
+msgid "Filter"
+msgstr "تصفية"
+
+msgid "Iran"
+msgstr "إيران"
+
+msgid "Iraq"
+msgstr "العراق"
+
+msgid "Items"
+msgstr "العناصر"
+
+msgid "Jordan"
+msgstr "الأردن"
+
+msgid "Kuwait"
+msgstr "الكويت"
+
+msgid "Log Out"
+msgstr "تسجيل الخروج"
+
+msgid "Make Default"
+msgstr "تعيين كافتراضي"
+
+#, python-format
+msgid "Member since %(year)s"
+msgstr "عضو منذ %(year)s"
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "My Addresses"
+msgstr "عناويني"
+
+msgid "My Reviews"
+msgstr "مراجعاتي"
+
+msgid "My Wishlist"
+msgstr "قائمة أمنياتي"
+
+msgid "New Password"
+msgstr "كلمة المرور الجديدة"
+
+msgid "Newsletter"
+msgstr "النشرة البريدية"
+
+msgid "No orders match your search."
+msgstr "لا توجد طلبات مطابقة لبحثك."
+
+msgid "Oman"
+msgstr "عُمان"
+
+msgid "Once you delete your account, there is no going back. Your cart, wishlist, addresses and reviews are removed. Past orders are kept for our records."
+msgstr "بعد حذف حسابك لا يمكن التراجع. تُحذف سلتك وقائمة أمنياتك وعناوينك ومراجعاتك. تبقى الطلبات السابقة في سجلاتنا."
+
+msgid "Order Confirmed"
+msgstr "تم تأكيد الطلب"
+
+msgid "Order Information"
+msgstr "معلومات الطلب"
+
+msgid "Order Updates"
+msgstr "تحديثات الطلب"
+
+msgid "Paid"
+msgstr "مدفوع"
+
+msgid "Payment failed"
+msgstr "فشل الدفع"
+
+msgid "Payment status"
+msgstr "حالة الدفع"
+
+msgid "Permanently Delete My Account"
+msgstr "حذف حسابي نهائيًا"
+
+msgid "Personal Information"
+msgstr "المعلومات الشخصية"
+
+msgid "Please confirm that you want to delete your account."
+msgstr "يرجى تأكيد رغبتك في حذف حسابك."
+
+msgid "Price Details"
+msgstr "تفاصيل السعر"
+
+msgid "Promotions"
+msgstr "العروض"
+
+msgid "Published"
+msgstr "منشورة"
+
+msgid "Qatar"
+msgstr "قطر"
+
+msgid "Receive emails about new promotions and deals"
+msgstr "تلقّي رسائل عن العروض والتخفيضات الجديدة"
+
+msgid "Receive notifications about your order status"
+msgstr "تلقّي إشعارات عن حالة طلبك"
+
+msgid "Recipient name"
+msgstr "اسم المستلم"
+
+msgid "Refunded"
+msgstr "تم الاسترداد"
+
+msgid "Rejected"
+msgstr "مرفوضة"
+
+msgid "Remove this address?"
+msgstr "هل تريد حذف هذا العنوان؟"
+
+msgid "Reorder"
+msgstr "إعادة الطلب"
+
+msgid "Saudi Arabia"
+msgstr "السعودية"
+
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+msgid "Save Preferences"
+msgstr "حفظ التفضيلات"
+
+msgid "Save address"
+msgstr "حفظ العنوان"
+
+msgid "Search orders..."
+msgstr "ابحث في الطلبات..."
+
+msgid "Security"
+msgstr "الأمان"
+
+msgid "Shipping Address"
+msgstr "عنوان الشحن"
+
+msgid "Staff accounts can only be removed from the admin panel."
+msgstr "لا يمكن حذف حسابات الموظفين إلا من لوحة الإدارة."
+
+msgid "Subscribe to our weekly newsletter"
+msgstr "الاشتراك في نشرتنا الأسبوعية"
+
+msgid "The address has been added."
+msgstr "تمت إضافة العنوان."
+
+msgid "The address has been removed."
+msgstr "تم حذف العنوان."
+
+msgid "The address has been updated."
+msgstr "تم تحديث العنوان."
+
+#, python-format
+msgid "The items of order %(number)s have been added to your cart."
+msgstr "تمت إضافة عناصر الطلب %(number)s إلى سلتك."
+
+msgid "The password is incorrect."
+msgstr "كلمة المرور غير صحيحة."
+
+msgid "There was nothing to add."
+msgstr "لا يوجد ما يمكن إضافته."
+
+msgid "This email address is already used by another account."
+msgstr "عنوان البريد الإلكتروني هذا مستخدم في حساب آخر."
+
+msgid "This order was cancelled"
+msgstr "تم إلغاء هذا الطلب"
+
+msgid "This order was returned"
+msgstr "تم إرجاع هذا الطلب"
+
+msgid "Track Order"
+msgstr "تتبّع الطلب"
+
+msgid "United Arab Emirates"
+msgstr "الإمارات العربية المتحدة"
+
+msgid "Unpaid"
+msgstr "غير مدفوع"
+
+msgid "Update Password"
+msgstr "تحديث كلمة المرور"
+
+msgid "Use as my default address"
+msgstr "استخدامه كعنواني الافتراضي"
+
+msgid "View Details"
+msgstr "عرض التفاصيل"
+
+msgid "Yes, permanently delete my account"
+msgstr "نعم، احذف حسابي نهائيًا"
+
+msgid "You can review a product from its page."
+msgstr "يمكنك مراجعة المنتج من صفحته."
+
+msgid "You haven't placed any orders yet."
+msgstr "لم تقم بأي طلب بعد."
+
+msgid "You haven't saved any addresses yet."
+msgstr "لم تحفظ أي عنوان بعد."
+
+msgid "You haven't written any reviews yet."
+msgstr "لم تكتب أي مراجعة بعد."
+
+msgid "Your account has been deleted."
+msgstr "تم حذف حسابك."
+
+msgid "Your changes have been saved."
+msgstr "تم حفظ التغييرات."
+
+msgid "Your default address has been changed."
+msgstr "تم تغيير عنوانك الافتراضي."
+
+msgid "Your email preferences have been saved."
+msgstr "تم حفظ تفضيلات البريد الإلكتروني."
+
+msgid "Your order has been delivered"
+msgstr "تم تسليم طلبك"
+
+msgid "Your order has been received and confirmed"
+msgstr "تم استلام طلبك وتأكيده"
+
+msgid "Your order is being prepared for shipment"
+msgstr "يجري تجهيز طلبك للشحن"
+
+msgid "Your order is on its way"
+msgstr "طلبك في الطريق إليك"
+
+msgid "Your password has been updated successfully."
+msgstr "تم تحديث كلمة المرور بنجاح."
+
+msgid "Your review has been deleted."
+msgstr "تم حذف مراجعتك."
+
+msgid "Your review has been updated and will appear again after it has been approved."
+msgstr "تم تحديث مراجعتك وستظهر مجددًا بعد الموافقة عليها."
+
+msgid "Your wishlist items have been added to your cart."
+msgstr "تمت إضافة منتجات قائمة أمنياتك إلى السلة."
+
+# --- 404 page ---
+
+msgid "Page Not Found"
+msgstr "الصفحة غير موجودة"
+
+msgid "Oops! Page Not Found"
+msgstr "عذرًا! الصفحة غير موجودة"
+
+msgid "The page you are looking for might have been removed, had its name changed, or is temporarily unavailable."
+msgstr "ربما تمت إزالة الصفحة التي تبحث عنها أو تغيير اسمها أو أنها غير متاحة مؤقتًا."
+
+msgid "Back to Home"
+msgstr "العودة إلى الرئيسية"
+
+msgid "Go Back"
+msgstr "الرجوع"

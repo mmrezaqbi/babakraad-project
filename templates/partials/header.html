@@ -103,10 +103,9 @@
                 {% endif %}
               </div>
               {% if user.is_authenticated %}
-              {# TODO: point these to real account pages when they exist #}
               <div class="dropdown-body">
-                <a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-person-circle me-2"></i><span>{% trans 'My Profile' %}</span></a>
-                <a class="dropdown-item d-flex align-items-center" href="#"><i class="bi bi-bag-check me-2"></i><span>{% trans 'My Orders' %}</span></a>
+                <a class="dropdown-item d-flex align-items-center" href="{% url 'accounts:account' %}?tab=settings"><i class="bi bi-person-circle me-2"></i><span>{% trans 'My Profile' %}</span></a>
+                <a class="dropdown-item d-flex align-items-center" href="{% url 'accounts:account' %}?tab=orders"><i class="bi bi-bag-check me-2"></i><span>{% trans 'My Orders' %}</span></a>
               </div>
               {% endif %}
               <div class="dropdown-footer">
