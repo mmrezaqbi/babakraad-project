@@ -1157,3 +1157,41 @@ msgstr "الرجوع"
 
 msgid "Play video"
 msgstr "تشغيل الفيديو"
+
+# --- payments ---
+
+msgid "Payment gateway (for online payment)"
+msgstr "بوابة الدفع (للدفع الإلكتروني)"
+
+msgid "Online payment is not available right now. Please try again later."
+msgstr "الدفع الإلكتروني غير متاح حالياً. يرجى المحاولة لاحقاً."
+
+msgid "This order cannot be paid online."
+msgstr "لا يمكن دفع هذا الطلب إلكترونياً."
+
+msgid "The selected payment gateway is not available."
+msgstr "بوابة الدفع المختارة غير متاحة."
+
+msgid "This order has already been paid."
+msgstr "تم دفع هذا الطلب مسبقاً."
+
+msgid "Your previous payment is still being checked. Please try again in a few minutes."
+msgstr "لا يزال دفعك السابق قيد التحقق. حاول مجدداً بعد دقائق."
+
+msgid "Could not connect to the payment gateway. Please try again."
+msgstr "تعذر الاتصال ببوابة الدفع. حاول مجدداً."
+
+msgid "Redirecting to the payment gateway"
+msgstr "جارٍ التحويل إلى بوابة الدفع"
+
+msgid "Continue to payment"
+msgstr "متابعة الدفع"
+
+msgid "Tracking number"
+msgstr "رقم التتبع"
+
+msgid "The result of your payment is not confirmed yet. Please check again in a few minutes before paying again."
+msgstr "لم يتم تأكيد نتيجة الدفع بعد. يرجى التحقق بعد دقائق قبل الدفع مجدداً."
+
+msgid "Pay now"
+msgstr "ادفع الآن"

@@ -16,11 +16,31 @@
     <section class="section">
       <div class="container">
         <div class="text-center mb-4">
+          {% if order.payment_method == 'online' and order.payment_status != 'paid' %}
+          <i class="bi bi-exclamation-circle display-4 text-warning"></i>
+          {% else %}
           <i class="bi bi-check-circle display-4 text-success"></i>
+          {% endif %}
           <h2>{% trans 'Thanks for your order!' %}</h2>
           <p>{% trans 'Order number' %}: <strong dir="ltr">{{ order.number }}</strong></p>
           <p>{% trans 'Status' %}: {{ status_label }}</p>
           <p>{% trans 'Payment method' %}: {{ payment_method_label }}</p>
+          <p>{% trans 'Payment status' %}: {{ payment_status_label }}</p>
+          {% if paid_transaction %}<p>{% trans 'Tracking number' %}: <strong dir="ltr">{{ paid_transaction.ref_id }}</strong></p>{% endif %}
+          {% if payment_pending_check and order.payment_status != 'paid' %}
+          <div class="alert alert-warning d-inline-block">{% trans 'The result of your payment is not confirmed yet. Please check again in a few minutes before paying again.' %}</div>
+          {% endif %}
+          {% if gateways %}
+          <form method="post" action="{% url 'orders:pay' order.token %}" class="d-flex flex-wrap justify-content-center gap-2 mt-2">
+            {% csrf_token %}
+            {% if gateways|length > 1 %}
+            <select name="gateway" class="form-select w-auto" aria-label="{% trans 'Payment gateway (for online payment)' %}">
+              {% for g in gateways %}<option value="{{ g.pk }}">{{ g.customer_name }}</option>{% endfor %}
+            </select>
+            {% endif %}
+            <button type="submit" class="btn btn-success">{% trans 'Pay now' %}</button>
+          </form>
+          {% endif %}
         </div>
         <div class="row justify-content-center">
           <div class="col-lg-8">

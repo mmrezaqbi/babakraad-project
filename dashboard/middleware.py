@@ -2,7 +2,7 @@ from django.shortcuts import render
 
 from .models import SiteSettings
 
-SKIP = ("/panel/", "/admin/", "/static/", "/media/")
+SKIP = ("/panel/", "/admin/", "/static/", "/media/", "/payments/callback/")
 
 
 class MaintenanceMiddleware:

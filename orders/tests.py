@@ -18,7 +18,7 @@ BROWSER = {"Accept": "text/html,application/xhtml+xml", "User-Agent": "Mozilla/5
 CUSTOMER = {
     "first_name": "علی", "last_name": "رضایی", "phone": "09120000000", "email": "",
     "country": "IR", "province": "تهران", "city": "تهران", "address": "خیابان آزادی",
-    "address_line2": "", "postal_code": "", "note": "", "payment_method": "online",
+    "address_line2": "", "postal_code": "", "note": "", "payment_method": "cash_on_delivery",
 }
 
 

@@ -6,6 +6,7 @@ from django.db.models import Avg, Count
 from django.utils.translation import gettext_lazy as _
 
 from cart.service import get_cart
+from orders.forms import PAYMENT_STATUS_LABELS  # noqa: F401  (used by account_views)
 from orders.models import Order
 from shop.models import Color, Review, Size
 
@@ -17,13 +18,6 @@ ORDER_STATUS_CSS = {
     Order.Status.DELIVERED: "delivered",
     Order.Status.CANCELLED: "cancelled",
     Order.Status.RETURNED: "cancelled",
-}
-
-PAYMENT_STATUS_LABELS = {
-    Order.PaymentStatus.UNPAID: _("Unpaid"),
-    Order.PaymentStatus.PAID: _("Paid"),
-    Order.PaymentStatus.FAILED: _("Payment failed"),
-    Order.PaymentStatus.REFUNDED: _("Refunded"),
 }
 
 REVIEW_STATUS_LABELS = {

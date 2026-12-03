@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'cart.apps.CartConfig',
     'wishlist.apps.WishlistConfig',
     'orders.apps.OrdersConfig',
+    'payments.apps.PaymentsConfig',
     'accounts.apps.AccountsConfig',
     'dashboard.apps.DashboardConfig',
 ]

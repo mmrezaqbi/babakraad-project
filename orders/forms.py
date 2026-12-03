@@ -15,6 +15,13 @@ STATUS_LABELS = {
     Order.Status.RETURNED: _("Returned"),
 }
 
+PAYMENT_STATUS_LABELS = {
+    Order.PaymentStatus.UNPAID: _("Unpaid"),
+    Order.PaymentStatus.PAID: _("Paid"),
+    Order.PaymentStatus.FAILED: _("Payment failed"),
+    Order.PaymentStatus.REFUNDED: _("Refunded"),
+}
+
 PAYMENT_METHOD_LABELS = {
     Order.PaymentMethod.ONLINE: _("Online payment"),
     Order.PaymentMethod.CARD_TO_CARD: _("Card to card"),
@@ -46,8 +53,14 @@ class CheckoutForm(forms.ModelForm):
         ]
         widgets = {"note": forms.Textarea(attrs={"rows": 3})}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, methods=None, gateways=(), **kwargs):
+        """`methods` / `gateways`: what the settlement settings allow (see PaymentSettings.options)."""
         super().__init__(*args, **kwargs)
+        if Order.PaymentMethod.ONLINE in (methods or ()) and len(gateways) > 1:
+            self.fields["gateway"] = forms.ChoiceField(
+                label=_("Payment gateway (for online payment)"), required=False,
+                choices=[(str(g.pk), g.customer_name) for g in gateways], widget=forms.Select,
+            )
         for name, field in self.fields.items():
             css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs.setdefault("class", css)
@@ -55,7 +68,10 @@ class CheckoutForm(forms.ModelForm):
                 field.label = FIELD_LABELS[name]
         self.fields["payment_method"].choices = [
             (value, PAYMENT_METHOD_LABELS.get(value, label)) for value, label in self.fields["payment_method"].choices
+            if methods is None or value in methods
         ]
+        if methods:
+            self.initial["payment_method"] = methods[0]
         # Same pattern as Order.phone, but with a translated message.
         phone = self.fields["phone"]
         phone.validators = [v for v in phone.validators if not isinstance(v, RegexValidator)] + [

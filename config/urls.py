@@ -44,6 +44,8 @@ urlpatterns = [
          {'sitemaps': {'static': StaticViewSitemap, 'pages': SitePageSitemap, 'products': ProductSitemap}},
          name='django.contrib.sitemaps.views.sitemap'),
     path('panel/', include('dashboard.urls')),
+    # bank return addresses: outside i18n_patterns so they never depend on the visitor's language
+    path('payments/', include('payments.urls')),
 ]
 
 urlpatterns += i18n_patterns(

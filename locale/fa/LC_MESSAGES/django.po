@@ -1149,3 +1149,41 @@ msgstr "بازگشت به صفحهٔ قبل"
 
 msgid "Play video"
 msgstr "پخش ویدیو"
+
+# --- payments ---
+
+msgid "Payment gateway (for online payment)"
+msgstr "درگاه پرداخت (برای پرداخت آنلاین)"
+
+msgid "Online payment is not available right now. Please try again later."
+msgstr "پرداخت آنلاین در حال حاضر فعال نیست. لطفاً بعداً تلاش کنید."
+
+msgid "This order cannot be paid online."
+msgstr "این سفارش را نمی‌توان آنلاین پرداخت کرد."
+
+msgid "The selected payment gateway is not available."
+msgstr "درگاه انتخاب‌شده در دسترس نیست."
+
+msgid "This order has already been paid."
+msgstr "این سفارش قبلاً پرداخت شده است."
+
+msgid "Your previous payment is still being checked. Please try again in a few minutes."
+msgstr "پرداخت قبلی شما هنوز در حال بررسی است. چند دقیقهٔ دیگر دوباره تلاش کنید."
+
+msgid "Could not connect to the payment gateway. Please try again."
+msgstr "اتصال به درگاه پرداخت برقرار نشد. دوباره تلاش کنید."
+
+msgid "Redirecting to the payment gateway"
+msgstr "در حال انتقال به درگاه پرداخت"
+
+msgid "Continue to payment"
+msgstr "ادامه و پرداخت"
+
+msgid "Tracking number"
+msgstr "شمارهٔ پیگیری"
+
+msgid "The result of your payment is not confirmed yet. Please check again in a few minutes before paying again."
+msgstr "نتیجهٔ پرداخت شما هنوز تایید نشده است. پیش از پرداخت دوباره، چند دقیقه صبر و دوباره بررسی کنید."
+
+msgid "Pay now"
+msgstr "پرداخت"

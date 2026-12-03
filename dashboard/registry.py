@@ -6,6 +6,8 @@ from django.contrib.auth import get_user_model
 
 from blog.models import Article, ArticleCategory, ArticleImage
 from orders.models import Order, SourceRule, TrafficSource
+from payments.forms import protect_secrets
+from payments.models import PaymentGateway, PaymentSettings, PaymentTransaction
 from shop.admin import VariantInlineFormSet
 from shop.models import (Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size,
                          SizeChartRow)
@@ -56,7 +58,7 @@ class Resource:
         return qs.select_related(*self.select) if self.select else qs
 
 
-LABELS = {"full_name": "نام کامل", "total_stock": "موجودی"}
+LABELS = {"full_name": "نام کامل", "total_stock": "موجودی", "display_name": "عنوان", "order_number": "سفارش"}
 
 SEO = ("slug", "seo_title", "meta_description", "focus_keyword")
 SEO_FULL = SEO[:3] + ("focus_keyword", "focus_keyword_synonyms", "related_keywords", "related_keywords_synonyms")
@@ -147,6 +149,24 @@ RESOURCES = [
                  ("منبع ورود", ("source", "channel", "campaign", "referrer_host", "landing_page", "first_source", "first_channel")),
              ),
              info_tables=(("اقلام سفارش", "items", ("product_name", "size_name", "color_name", "quantity", "unit_price")),)),
+    Resource("payment-settings", PaymentSettings, "نوع تسویه", "bi-cash-coin", columns=(), singleton=True,
+             can_add=False, can_delete=False, superuser_only=True,
+             fieldsets=(("نحوهٔ تسویهٔ سفارش‌ها", ("mode", "card_to_card_enabled", "cod_for_foreign_currency")),
+                        ("بازگشت از بانک", ("callback_base_url",)))),
+    Resource("payment-gateways", PaymentGateway, "درگاه‌های پرداخت", "bi-credit-card", superuser_only=True,
+             columns=(("display_name", "عنوان"), "provider", "is_active", "sandbox", "order"),
+             filters=("is_active", "provider"), hook=protect_secrets,
+             fieldsets=(("درگاه", ("provider", "title", "title_en", "title_ar", "is_active", "order", "sandbox")),
+                        ("کدها و کلیدهای دریافتی از درگاه (فقط موارد لازم همان درگاه)",
+                         ("merchant_id", "api_key", "terminal_id", "username", "password")))),
+    Resource("payment-transactions", PaymentTransaction, "تراکنش‌های بانکی", "bi-arrow-left-right",
+             superuser_only=True, can_add=False, can_delete=False, select=("order", "gateway"),
+             columns=(("order_number", "سفارش"), "provider", "amount", "status", "ref_id", "created_at"),
+             search=("order__number", "ref_id", "authority"), filters=("status", "provider", "sandbox"),
+             fieldsets=(("یادداشت", ("admin_note",)),),
+             info=(("تراکنش", ("order", "gateway", "provider", "amount", "status", "sandbox", "ref_id", "card_pan",
+                                "authority", "message", "created_at", "updated_at")),)),
+
     Resource("sources", TrafficSource, "منابع ورود", "bi-signpost-split",
              columns=("name", "key", "channel", "is_active", "order"), search=("name", "key"), filters=("channel", "is_active"),
              fieldsets=(("منبع", ("name", "key", "channel", "order", "is_active")),),
@@ -239,6 +259,7 @@ REGISTRY = {r.key: r for r in RESOURCES}
 GROUPS = [
     ("فروشگاه", "bi-shop", ("products", "reviews", "categories", "sizes", "colors")),
     ("سفارش‌ها", "bi-box-seam", ("orders", "sources")),
+    ("پرداخت", "bi-wallet2", ("payment-settings", "payment-gateways", "payment-transactions")),
     ("محتوا", "bi-pen", ("articles", "article-categories", "pages", "about")),
     ("ظاهر سایت", "bi-stars", ("settings", "header-menu", "footer-columns", "footer-links", "legal-links", "social", "announcements")),
     ("کاربران", "bi-person-gear", ("users",)),

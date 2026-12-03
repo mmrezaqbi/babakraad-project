@@ -1,10 +1,13 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
 from cart.service import get_cart
+from payments.models import PaymentSettings, PaymentTransaction
+from payments.services import PaymentError, payable_gateways, start_payment
 
-from .forms import PAYMENT_METHOD_LABELS, STATUS_LABELS, CheckoutForm
+from .forms import PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS, STATUS_LABELS, CheckoutForm
 from .models import Order
 from .services import OrderError, create_order
 
@@ -18,27 +21,56 @@ def checkout(request):
         messages.error(request, _("Your cart is empty."))
         return redirect("cart:detail")
 
+    methods, gateways = PaymentSettings.load().options(cart.currency)
+    if not methods:
+        messages.error(request, _("Online payment is not available right now. Please try again later."))
+        return redirect("cart:detail")
+
     if request.method == "POST":
-        form = CheckoutForm(request.POST)
+        form = CheckoutForm(request.POST, methods=methods, gateways=gateways)
         if request.POST.get("currency", cart.currency) != cart.currency:
             messages.error(request, _("The order currency has changed. Please review the new amount and submit again."))
         elif form.is_valid():
+            data = dict(form.cleaned_data)
+            gateway_id = data.pop("gateway", None)
             try:
-                order = create_order(cart, form.cleaned_data, request)
+                order = create_order(cart, data, request)
             except OrderError as exc:
                 messages.error(request, str(exc))
                 return redirect("cart:detail")
+            if order.payment_method == Order.PaymentMethod.ONLINE and order.total > 0:
+                try:
+                    return start_payment(request, order, gateway_id)    # straight to the bank
+                except PaymentError as exc:                             # the order is kept; it can be paid later
+                    messages.error(request, str(exc))
             return redirect("orders:confirmation", token=order.token)
     else:
-        form = CheckoutForm()
+        form = CheckoutForm(methods=methods, gateways=gateways)
     return render(request, "checkout.html", {"form": form, "cart": cart, "cart_lines": cart.lines()})
 
 
 def confirmation(request, token):
     """The unguessable token in the URL is what authorises guests to see their order."""
     order = get_object_or_404(Order.objects.prefetch_related("items"), token=token)
+    paid_with = order.transactions.filter(status=PaymentTransaction.Status.PAID).first()
+    last = order.transactions.first()
     return render(request, "order-confirmation.html", {
         "order": order,
+        "gateways": payable_gateways(order),
+        "paid_transaction": paid_with,
+        "payment_pending_check": bool(last and last.status in ("unknown", "verifying")),
+        "payment_status_label": PAYMENT_STATUS_LABELS.get(order.payment_status, order.get_payment_status_display()),
         "status_label": STATUS_LABELS.get(order.status, order.get_status_display()),
         "payment_method_label": PAYMENT_METHOD_LABELS.get(order.payment_method, order.get_payment_method_display()),
     })
+
+
+@require_POST
+def pay(request, token):
+    """(Re)start the online payment of an existing order; the token authorises guests, like the confirmation page."""
+    order = get_object_or_404(Order, token=token)
+    try:
+        return start_payment(request, order, request.POST.get("gateway"))
+    except PaymentError as exc:
+        messages.error(request, str(exc))
+    return redirect("orders:confirmation", token=order.token)
