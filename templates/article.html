@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n local_dates %}
+{% block title %}{{ article.seo_title_or_title }} - {{ site.site_name|default:"Babak Raad" }}{% endblock %}
+{% block meta_description %}{{ article.meta_description_or_excerpt }}{% endblock %}
+{% block meta_keywords %}{{ article.meta_keywords }}{% endblock %}
+{% block body_class %}article-page{% endblock %}
+{% block extra_meta %}<meta name="robots" content="{{ article.robots_meta }}">{% endblock %}
+{% block seo_links %}{% if article.canonical_url %}<link rel="canonical" href="{{ article.canonical_url }}">{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block content %}
+  <main class="main">
+    <div class="page-title light-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">{{ article.localized_title }}</h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="{% url 'home' %}">{% trans 'Home' %}</a></li>
+            <li class="current">{% trans 'Article' %}</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <article class="article-body">
+          <div class="article-meta">
+            {% if article.published_at %}<time datetime="{{ article.published_at|date:'c' }}"><i class="bi bi-calendar3"></i> {{ article.published_at|local_date:"j F Y" }}</time>{% endif %}
+            <span><i class="bi bi-clock"></i> {% blocktrans with n=article.reading_time_minutes %}{{ n }} min read{% endblocktrans %}</span>
+          </div>
+          {% with img=article.localized_featured_image %}
+          {% if img %}<img class="img-fluid rounded article-cover" src="{{ img.url }}" alt="{{ article.localized_featured_image_alt }}">{% endif %}
+          {% endwith %}
+          <div class="article-content">{{ article.content_html }}</div>
+        </article>
+      </div>
+    </section>
+
+    {% if related_cards %}
+    {# .best-sellers carries the product-card styles #}
+    <section class="best-sellers section">
+      <div class="container">
+        <h3 class="mb-4">{% trans 'Related Products' %}</h3>
+        <div class="row gy-4">
+          {% for card in related_cards %}{% include "partials/home_product_item.html" %}{% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+{% endblock %}

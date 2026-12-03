@@ -1190,3 +1190,72 @@ msgstr "نتیجهٔ پرداخت شما هنوز تایید نشده است. پ
 
 msgid "Pay now"
 msgstr "پرداخت"
+
+#: search
+msgid "Search results"
+msgstr "نتایج جستجو"
+
+#: search
+msgid "Results for"
+msgstr "نتایج برای"
+
+#: search
+msgid "Products"
+msgstr "محصولات"
+
+#: search
+msgid "Articles"
+msgstr "مقالات"
+
+#: search
+msgid "Article"
+msgstr "مقاله"
+
+#: search
+msgid "All"
+msgstr "همه"
+
+#: search
+msgid "Sort by"
+msgstr "مرتب‌سازی بر اساس"
+
+#: search
+msgid "Relevance"
+msgstr "مرتبط‌ترین"
+
+#: search
+msgid "Newest first"
+msgstr "جدیدترین"
+
+#: search
+msgid "Oldest first"
+msgstr "قدیمی‌ترین"
+
+#: search
+msgid "View all results"
+msgstr "مشاهدهٔ همهٔ نتایج"
+
+#: search
+msgid "Searching…"
+msgstr "در حال جستجو…"
+
+#: search
+msgid "No results found"
+msgstr "نتیجه‌ای پیدا نشد"
+
+#: search
+msgid "Search failed. Please try again."
+msgstr "جستجو انجام نشد. دوباره تلاش کنید."
+
+#: search
+msgid "Try different keywords or check the spelling."
+msgstr "کلمات دیگری را امتحان کنید یا املای کلمه را بررسی کنید."
+
+#: search
+msgid "Enter at least 2 characters to search."
+msgstr "برای جستجو دست‌کم ۲ نویسه وارد کنید."
+
+#: search
+#, python-format
+msgid "%(n)s min read"
+msgstr "%(n)s دقیقه مطالعه"

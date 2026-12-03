@@ -1,9 +1,12 @@
 from django.urls import path
-from .views import about_page, homePage, site_page
+from .views import about_page, article_detail, homePage, search_results, search_suggest, site_page
 
 urlpatterns = [
     path('' , homePage , name="home"),
     path('about/', about_page, name="about"),
-    # str (not slug): page slugs may be Persian / Arabic (allow_unicode)
+    path('search/', search_results, name="search"),
+    path('search/suggest/', search_suggest, name="search_suggest"),
+    # str (not slug): article / page slugs may be Persian / Arabic (allow_unicode)
+    path('article/<str:slug>/', article_detail, name="article_detail"),
     path('p/<str:slug>/', site_page, name="site_page"),
 ]

@@ -54,6 +54,7 @@
   {% if IS_RTL %}
   <link href="{% static 'css/rtl.css' %}" rel="stylesheet">
   {% endif %}
+  <link href="{% static 'css/search.css' %}" rel="stylesheet">
   {% block extra_css %}{% endblock %}
   {% if site.accent_color %}<style>:root{--accent-color:{{ site.accent_color }}}</style>{% endif %}
   {{ site.head_code|safe }}
@@ -108,6 +109,7 @@
   <!-- Main JS File -->
   <script src="{% static 'js/main.js' %}"></script>
   <script src="{% static 'js/wishlist.js' %}"></script>
+  <script src="{% static 'js/search.js' %}"></script>
   {% block extra_js %}{% endblock %}
 
 </body>

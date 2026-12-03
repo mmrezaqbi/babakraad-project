@@ -1,10 +1,13 @@
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.views.decorators.http import require_GET
 
 from dashboard.models import AboutPage, SitePage
 from shop.currency import get_currency
 
-from .homepage import build_home
+from .homepage import build_home, catalog_cards
+from .models import Article
+from .search import KINDS, MIN_CHARS, SORTS, normalize_query, results_context, suggest
 
 
 def homePage(request):
@@ -29,3 +32,37 @@ def site_page(request, slug):
     if not page.is_active and not (user.is_authenticated and user.is_staff):
         raise Http404
     return render(request, "page.html", {"page": page})
+
+
+def article_detail(request, slug):
+    """templates/article.html. Drafts and scheduled articles are visible to staff only."""
+    user = request.user
+    qs = Article.objects.all() if (user.is_authenticated and user.is_staff) else Article.objects.published()
+    article = get_object_or_404(qs.prefetch_related("images", "related_products"), slug=slug)
+    related = catalog_cards([p.pk for p in article.related_products.all()], get_currency(request))
+    return render(request, "article.html", {"article": article, "related_cards": related})
+
+
+@require_GET
+def search_suggest(request):
+    """JSON for the live search box in the header."""
+    query = normalize_query(request.GET.get("q"))
+    if len(query) < MIN_CHARS:
+        return JsonResponse({"query": query, "products": [], "articles": [], "all_url": ""})
+    return JsonResponse(suggest(query, get_currency(request)))
+
+
+@require_GET
+def search_results(request):
+    """templates/search-results.html"""
+    query = normalize_query(request.GET.get("q"))
+    kind = request.GET.get("type")
+    sort = request.GET.get("sort")
+    ctx = results_context(
+        query,
+        kind if kind in KINDS else "all",
+        sort if sort in SORTS else "relevance",
+        request.GET.get("page"),
+        get_currency(request),
+    )
+    return render(request, "search-results.html", ctx)

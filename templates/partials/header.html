@@ -64,13 +64,7 @@
 
         {% if site.show_search %}
         <!-- Search -->
-        {# TODO: no search view exists yet, so this form does nothing #}
-        <form class="search-form desktop-search-form">
-          <div class="input-group">
-            <input type="text" class="form-control" placeholder="{% trans 'Search for products' %}" aria-label="{% trans 'Search for products' %}">
-            <button class="btn" type="submit" aria-label="{% trans 'Search' %}"><i class="bi bi-search"></i></button>
-          </div>
-        </form>
+        {% include "partials/search_form.html" with sid="hs-desktop" extra_class="desktop-search-form" %}
         {% endif %}
 
         <!-- Actions -->
@@ -176,12 +170,7 @@
   {% if site.show_search %}
   <div class="collapse" id="mobileSearch">
     <div class="container">
-      <form class="search-form">
-        <div class="input-group">
-          <input type="text" class="form-control" placeholder="{% trans 'Search for products' %}" aria-label="{% trans 'Search for products' %}">
-          <button class="btn" type="submit" aria-label="{% trans 'Search' %}"><i class="bi bi-search"></i></button>
-        </div>
-      </form>
+      {% include "partials/search_form.html" with sid="hs-mobile" %}
     </div>
   </div>
   {% endif %}

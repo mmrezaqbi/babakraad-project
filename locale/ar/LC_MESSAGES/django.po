@@ -1198,3 +1198,72 @@ msgstr "لم يتم تأكيد نتيجة الدفع بعد. يرجى التحق
 
 msgid "Pay now"
 msgstr "ادفع الآن"
+
+#: search
+msgid "Search results"
+msgstr "نتائج البحث"
+
+#: search
+msgid "Results for"
+msgstr "نتائج"
+
+#: search
+msgid "Products"
+msgstr "المنتجات"
+
+#: search
+msgid "Articles"
+msgstr "المقالات"
+
+#: search
+msgid "Article"
+msgstr "مقال"
+
+#: search
+msgid "All"
+msgstr "الكل"
+
+#: search
+msgid "Sort by"
+msgstr "ترتيب حسب"
+
+#: search
+msgid "Relevance"
+msgstr "الأكثر صلة"
+
+#: search
+msgid "Newest first"
+msgstr "الأحدث أولاً"
+
+#: search
+msgid "Oldest first"
+msgstr "الأقدم أولاً"
+
+#: search
+msgid "View all results"
+msgstr "عرض كل النتائج"
+
+#: search
+msgid "Searching…"
+msgstr "جارٍ البحث…"
+
+#: search
+msgid "No results found"
+msgstr "لم يتم العثور على نتائج"
+
+#: search
+msgid "Search failed. Please try again."
+msgstr "تعذّر البحث. حاول مرة أخرى."
+
+#: search
+msgid "Try different keywords or check the spelling."
+msgstr "جرّب كلمات أخرى أو تحقق من الإملاء."
+
+#: search
+msgid "Enter at least 2 characters to search."
+msgstr "أدخل حرفين على الأقل للبحث."
+
+#: search
+#, python-format
+msgid "%(n)s min read"
+msgstr "قراءة %(n)s دقيقة"
