@@ -12,7 +12,7 @@ class StaticViewSitemap(Sitemap):
     priority = 0.8
 
     def items(self):
-        return ['home']
+        return ['home', 'about']
 
     def location(self, item):
         return reverse(item)

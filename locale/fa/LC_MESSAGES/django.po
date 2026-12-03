@@ -1144,3 +1144,8 @@ msgstr "بازگشت به خانه"
 
 msgid "Go Back"
 msgstr "بازگشت به صفحهٔ قبل"
+
+# --- about page ---
+
+msgid "Play video"
+msgstr "پخش ویدیو"

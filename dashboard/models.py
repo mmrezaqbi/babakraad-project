@@ -1,5 +1,6 @@
 """Editable site structure: brand, header menu, footer, social links, announcements."""
 from django.core.cache import cache
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
@@ -246,6 +247,151 @@ class Announcement(models.Model):
 
     def __str__(self):
         return self.text or f"اعلان #{self.pk}"
+
+
+# ---------------------------------------------------------------------------
+# About page (templates/about.html): every text of the page is edited in the panel
+# ---------------------------------------------------------------------------
+
+ICON_VALIDATOR = RegexValidator(r"^bi-[a-z0-9-]+$", "آیکون باید با bi- شروع شود، مثل bi-star")
+
+
+def resolve_link(value):
+    """A link typed in the panel: full URL, path, #anchor or the name of a URL pattern (like MenuItem.url)."""
+    value = (value or "").strip()
+    if not value:
+        return ""
+    if value.startswith(("http://", "https://", "/", "#", "tel:", "mailto:")):
+        return value
+    try:
+        return reverse(value)
+    except NoReverseMatch:
+        return value
+
+
+class AboutPage(models.Model):
+    badge_fa, badge_en, badge_ar = trio('برچسب بالای عنوان', max_length=60)
+    title_fa, title_en, title_ar = trio('عنوان اصلی', max_length=200)
+    description_fa, description_en, description_ar = trio('توضیح کوتاه زیر عنوان', field=models.TextField)
+    text_fa, text_en, text_ar = trio('متن اصلی', field=models.TextField, help_text='پاراگراف\u200cها را با یک خط خالی از هم جدا کنید.')
+    show_features = models.BooleanField('نمایش بخش ویژگی\u200cها', default=True)
+    video_image = models.ImageField('تصویر بخش ویدیو', upload_to='about/', null=True, blank=True)
+    video_url = models.URLField('آدرس ویدیو', blank=True, help_text='اختیاری. لینک یوتیوب، ویمیو یا فایل ویدیو. خالی = دکمهٔ پخش نمایش داده نمی\u200cشود.')
+    show_video = models.BooleanField('نمایش بخش ویدیو', default=True)
+    show_stats = models.BooleanField('نمایش بخش آمار', default=True)
+    show_testimonials = models.BooleanField('نمایش نظرات مشتریان', default=True)
+    meta_description_fa, meta_description_en, meta_description_ar = trio('توضیح متا (سئو)', field=models.TextField)
+    updated_at = models.DateTimeField('آخرین ویرایش', auto_now=True)
+
+    class Meta:
+        verbose_name = 'صفحهٔ درباره ما'
+        verbose_name_plural = 'صفحهٔ درباره ما'
+
+    badge = i18n("badge")
+    title = i18n("title")
+    description = i18n("description")
+    text = i18n("text")
+    meta_description = i18n("meta_description")
+
+    def __str__(self):
+        return "صفحهٔ درباره ما"
+
+    @property
+    def paragraphs(self):
+        """The main text as a list of paragraphs (separated by a blank line)."""
+        return [p.strip() for p in self.text.replace("\r\n", "\n").split("\n\n") if p.strip()]
+
+    @property
+    def has_video(self):
+        return bool(self.video_image)
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1, defaults={
+            "badge_fa": "درباره ما", "badge_en": "About Us", "badge_ar": "من نحن",
+            "title_fa": "بابک راد؛ فروشگاه آنلاین پوشاک", "title_en": "Babak Raad, an online clothing store",
+            "title_ar": "بابک راد، متجر ملابس إلكتروني",
+            "description_fa": "جنس، سایز و موجودی هر محصول را کامل ببینید و راحت سفارش دهید.",
+            "description_en": "See the fabric, sizes and stock of every product and order with ease.",
+            "description_ar": "اطّلع على القماش والمقاسات والمخزون لكل منتج واطلب بسهولة.",
+        })
+        return obj
+
+
+class AboutFeature(models.Model):
+    page = models.ForeignKey(AboutPage, verbose_name="صفحه", on_delete=models.CASCADE, related_name='features')
+    icon = models.CharField('آیکون', max_length=40, default='bi-star', help_text='نام آیکون Bootstrap Icons، مثل bi-bullseye یا bi-truck (فهرست: icons.getbootstrap.com)', validators=[ICON_VALIDATOR])
+    title_fa, title_en, title_ar = trio('عنوان', max_length=100)
+    text_fa, text_en, text_ar = trio('توضیح', field=models.TextField)
+    url = models.CharField('آدرس لینک', max_length=300, blank=True, help_text='اختیاری. آدرس کامل، مسیر مثل /fa/cart/ یا نام URL مثل cart:detail')
+    order = models.PositiveSmallIntegerField('ترتیب', default=0)
+    is_active = models.BooleanField('فعال', default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = 'ویژگی'
+        verbose_name_plural = 'ویژگی\u200cها'
+
+    title = i18n("title")
+    text = i18n("text")
+
+    def __str__(self):
+        return self.title or f"ویژگی #{self.pk}"
+
+    @property
+    def resolved_url(self):
+        return resolve_link(self.url)
+
+
+class AboutStat(models.Model):
+    page = models.ForeignKey(AboutPage, verbose_name="صفحه", on_delete=models.CASCADE, related_name='stats')
+    icon = models.CharField('آیکون', max_length=40, default='bi-star', help_text='نام آیکون Bootstrap Icons، مثل bi-bullseye یا bi-truck (فهرست: icons.getbootstrap.com)', validators=[ICON_VALIDATOR])
+    number = models.PositiveIntegerField('عدد', default=0)
+    label_fa, label_en, label_ar = trio('عنوان آمار', max_length=80)
+    note_fa, note_en, note_ar = trio('توضیح زیر عنوان', max_length=120)
+    order = models.PositiveSmallIntegerField('ترتیب', default=0)
+    is_active = models.BooleanField('فعال', default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = 'آمار'
+        verbose_name_plural = 'آمارها'
+
+    label = i18n("label")
+    note = i18n("note")
+
+    def __str__(self):
+        return self.label or f"آمار #{self.pk}"
+
+
+class AboutTestimonial(models.Model):
+    page = models.ForeignKey(AboutPage, verbose_name="صفحه", on_delete=models.CASCADE, related_name='testimonials')
+    name = models.CharField('نام', max_length=100)
+    position_fa, position_en, position_ar = trio('سمت یا توضیح', max_length=100)
+    text_fa, text_en, text_ar = trio('متن نظر', field=models.TextField)
+    photo = models.ImageField('عکس', upload_to='about/people/', null=True, blank=True)
+    highlight = models.BooleanField('برجسته', default=False)
+    order = models.PositiveSmallIntegerField('ترتیب', default=0)
+    is_active = models.BooleanField('فعال', default=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = 'نظر مشتری'
+        verbose_name_plural = 'نظرات مشتریان'
+
+    position = i18n("position")
+    text = i18n("text")
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def initial(self):
+        return self.name[:1]
 
 
 @receiver([post_save, post_delete], sender=SiteSettings)

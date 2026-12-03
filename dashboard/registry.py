@@ -10,7 +10,8 @@ from shop.admin import VariantInlineFormSet
 from shop.models import (Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size,
                          SizeChartRow)
 
-from .models import Announcement, FooterColumn, MenuItem, SiteSettings, SocialLink
+from .models import (AboutFeature, AboutPage, AboutStat, AboutTestimonial, Announcement, FooterColumn, MenuItem,
+                     SiteSettings, SocialLink)
 
 
 @dataclass
@@ -162,6 +163,22 @@ RESOURCES = [
                  ("نظرات و امتیازها", ("reviews_login_required",)),
                  ("تعمیر و نگهداری", ("maintenance_mode",) + T3("maintenance_message")),
              )),
+    Resource("about", AboutPage, "صفحهٔ درباره ما", "bi-info-circle", columns=(), singleton=True,
+             can_add=False, can_delete=False,
+             fieldsets=(
+                 ("متن اصلی صفحه", T3("badge") + T3("title") + T3("description") + T3("text")),
+                 ("بخش ویدیو", ("show_video", "video_image", "video_url")),
+                 ("نمایش بخش‌ها", ("show_features", "show_stats", "show_testimonials")),
+                 ("سئو", T3("meta_description")),
+             ),
+             inlines=(
+                 Inline(AboutFeature, ("icon",) + T3("title") + T3("text") + ("url", "order", "is_active"),
+                        "ویژگی‌ها (سه کارت زیر متن)", 0),
+                 Inline(AboutStat, ("icon", "number") + T3("label") + T3("note") + ("order", "is_active"),
+                        "آمارها (شمارنده‌ها)", 0),
+                 Inline(AboutTestimonial, ("name",) + T3("position") + T3("text") + ("photo", "highlight", "order", "is_active"),
+                        "نظرات مشتریان", 0),
+             )),
     Resource("header-menu", MenuItem, "منوی هدر", "bi-menu-button-wide",
              columns=("title", "parent", "url", "order", "is_active"), base={"place": "header"}, fixed={"place": "header"},
              hook=_header_parent,
@@ -195,7 +212,7 @@ REGISTRY = {r.key: r for r in RESOURCES}
 GROUPS = [
     ("فروشگاه", "bi-shop", ("products", "reviews", "categories", "sizes", "colors")),
     ("سفارش‌ها", "bi-box-seam", ("orders", "sources")),
-    ("محتوا", "bi-pen", ("articles", "article-categories")),
+    ("محتوا", "bi-pen", ("articles", "article-categories", "about")),
     ("ظاهر سایت", "bi-stars", ("settings", "header-menu", "footer-columns", "footer-links", "legal-links", "social", "announcements")),
     ("کاربران", "bi-person-gear", ("users",)),
 ]

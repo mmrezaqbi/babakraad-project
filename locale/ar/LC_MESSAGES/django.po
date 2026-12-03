@@ -1152,3 +1152,8 @@ msgstr "العودة إلى الرئيسية"
 
 msgid "Go Back"
 msgstr "الرجوع"
+
+# --- about page ---
+
+msgid "Play video"
+msgstr "تشغيل الفيديو"

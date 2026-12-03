@@ -4,7 +4,7 @@ from dashboard.models import Announcement, FooterColumn, MenuItem, SiteSettings,
 
 HEADER = [  # (fa, en, ar, url, active)
     ("خانه", "Home", "الرئيسية", "home", True),
-    ("درباره ما", "About", "من نحن", "#", False),
+    ("درباره ما", "About", "من نحن", "about", True),
     ("دسته‌بندی‌ها", "Categories", "الفئات", "#", False),
     ("سبد خرید", "Cart", "السلة", "cart:detail", True),
     ("پرداخت", "Checkout", "الدفع", "orders:checkout", True),
