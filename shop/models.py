@@ -497,10 +497,11 @@ class Product(models.Model):
             for v in self.variants.all()
         ]
 
-    def generate_variants(self, initial_stock=0):
-        """Create every missing size x colour combination (stock 0). Returns how many were created."""
-        sizes = list(self.sizes.all()) or [None]
-        colors = list(self.colors.all()) or [None]
+    def generate_variants(self, initial_stock=0, sizes=None, colors=None):
+        """Create every missing size x colour combination (stock 0). Returns how many were created.
+        `sizes` / `colors` default to the product's own selection."""
+        sizes = list(self.sizes.all() if sizes is None else sizes) or [None]
+        colors = list(self.colors.all() if colors is None else colors) or [None]
         if sizes == [None] and colors == [None]:
             return 0
         created = 0
@@ -873,6 +874,31 @@ class ProductVariant(models.Model):
         if not self.sku:
             self.sku = None
         super().save(*args, **kwargs)
+
+
+def auto_variants(product, sizes, colors, old_sizes=(), old_colors=()):
+    """
+    Called after a product form is saved with the sizes and colours the admin ticked: creates every missing
+    size x colour combination with stock 0 (the admin then only types the quantities), and drops the combinations
+    of a size / colour that was un-ticked in this save. Combinations that still hold stock are never deleted
+    (they are counted in `kept` so the admin can be told). Returns {'created', 'deleted', 'kept'}.
+    """
+    pk = lambda x: getattr(x, "pk", x)
+    sizes, colors = list(sizes), list(colors)
+    removed_sizes = {pk(x) for x in old_sizes} - {s.pk for s in sizes}
+    removed_colors = {pk(x) for x in old_colors} - {c.pk for c in colors}
+    deleted = kept = 0
+    if removed_sizes or removed_colors:
+        stale = product.variants.filter(Q(size_id__in=removed_sizes) | Q(color_id__in=removed_colors))
+        empty = stale.filter(stock=0)
+        deleted = empty.count()
+        for variant in list(empty):      # one by one so the options re-sync after every delete
+            variant.delete()
+        kept = stale.filter(stock__gt=0).count()
+    created = product.generate_variants(sizes=sizes, colors=colors)
+    if created or deleted:
+        sync_product_options(product)
+    return {"created": created, "deleted": deleted, "kept": kept}
 
 
 def sync_product_options(product):

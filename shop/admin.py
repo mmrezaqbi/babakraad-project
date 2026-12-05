@@ -3,6 +3,7 @@ from django.contrib import admin, messages
 from django.forms.models import BaseInlineFormSet
 
 from .currency import FOREIGN_CURRENCY_CHOICES
+from .models import auto_variants
 from .models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size, SizeChartRow, Garment
 
 
@@ -112,6 +113,15 @@ class ProductAdmin(admin.ModelAdmin):
             ),
         }),
     )
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        r = auto_variants(form.instance, form.cleaned_data.get("sizes", []), form.cleaned_data.get("colors", []),
+                          form.initial.get("sizes", []), form.initial.get("colors", []))
+        if r["created"]:
+            self.message_user(request, f"{r['created']} ترکیب جدید رنگ/سایز با موجودی ۰ ساخته شد؛ موجودی را در همین صفحه وارد کنید.", messages.INFO)
+        if r["kept"]:
+            self.message_user(request, f"{r['kept']} ترکیب از سایز/رنگ حذف‌شده هنوز موجودی دارد و نگه داشته شد؛ موجودی‌شان را صفر کنید تا حذف شوند.", messages.WARNING)
 
     @admin.display(description="موجودی")
     def stock_display(self, obj):

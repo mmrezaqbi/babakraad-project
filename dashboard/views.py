@@ -25,7 +25,7 @@ from django.views.decorators.http import require_POST
 from orders.models import Channel, Order
 from orders.reports import sales_by_channel
 from shop.currency import format_money
-from shop.models import Product, ProductVariant, Review
+from shop.models import Product, ProductVariant, Review, auto_variants
 from blog.models import Article
 from analytics.reports import RANGES, build_report
 from localdates.calendars import format_date
@@ -407,16 +407,26 @@ def resource_edit(request, key, pk=None):
         ok = form.is_valid()
         ok_sets = all([s["fs"].is_valid() for s in sets])
         if ok and ok_sets:
+            combos = None
             try:
                 with transaction.atomic():
                     saved = form.save()
                     for s in sets:
                         s["fs"].instance = saved
                         s["fs"].save()
+                    if res.model is Product:
+                        # ticked sizes x colours become stock combinations automatically (stock 0)
+                        combos = auto_variants(saved, form.cleaned_data.get("sizes", []), form.cleaned_data.get("colors", []),
+                                               form.initial.get("sizes", []), form.initial.get("colors", []))
             except ValidationError as exc:
                 form.add_error(None, exc)
             else:
                 messages.success(request, "ذخیره شد.")
+                if combos and combos["kept"]:
+                    messages.warning(request, f"{combos['kept']} ترکیب از سایز/رنگ حذف‌شده هنوز موجودی دارد و نگه داشته شد؛ موجودی‌شان را صفر کنید تا حذف شوند.")
+                if combos and combos["created"]:
+                    messages.info(request, f"{combos['created']} ترکیب جدید رنگ/سایز با موجودی ۰ ساخته شد؛ تعداد هر ترکیب را وارد کنید.")
+                    return redirect("dashboard:edit", key=key, pk=saved.pk)
                 if res.singleton:
                     return redirect("dashboard:edit", key=key, pk=saved.pk)
                 return redirect("dashboard:list", key=key)

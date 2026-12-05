@@ -85,6 +85,18 @@ class VariantTests(TestCase):
         self.assertEqual(ProductVariant.objects.get(size=self.s).stock, 9)
         self.assertEqual(Product.objects.create(name="x", price=1).generate_variants(), 0)
 
+    def test_auto_variants_follow_the_ticked_sizes_and_colors(self):
+        from .models import auto_variants
+        r = auto_variants(self.p, [self.s, self.m], [self.black, self.white])
+        self.assertEqual(r["created"], 4)
+        self.assertEqual(self.p.variants.count(), 4)
+        ProductVariant.objects.filter(size=self.m, color=self.black).update(stock=5)
+        # M un-ticked: its empty combination goes, the one with stock stays (and is reported)
+        r = auto_variants(self.p, [self.s], [self.black, self.white], old_sizes=[self.s, self.m], old_colors=[self.black, self.white])
+        self.assertEqual((r["created"], r["deleted"], r["kept"]), (0, 1, 1))
+        self.assertTrue(ProductVariant.objects.filter(size=self.m, color=self.black, stock=5).exists())
+        self.assertFalse(ProductVariant.objects.filter(size=self.m, color=self.white).exists())
+
     def test_stock_not_tracked_without_variants_and_inactive_variants_do_not_count(self):
         self.assertIsNone(self.p.total_stock)
         self.assertTrue(self.p.in_stock)
