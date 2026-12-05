@@ -784,9 +784,36 @@ class ProductImage(models.Model):
         return localized(self, "alt_text") or self.product.localized_name
 
 
+class Garment(models.Model):
+    """A piece of clothing a size chart belongs to (sweatshirt, trousers, crop top ...). Managed in the panel."""
+    name = models.CharField("نام تکه لباس", max_length=60, unique=True)
+    order = models.PositiveSmallIntegerField("ترتیب نمایش", default=0)
+    # Translations (empty = the Persian name above is shown)
+    name_en = models.CharField("نام تکه لباس (English)", max_length=60, blank=True)
+    name_ar = models.CharField("نام تکه لباس (العربية)", max_length=60, blank=True)
+
+    class Meta:
+        ordering = ["order", "name"]
+        verbose_name = "تکه لباس"
+        verbose_name_plural = "تکه‌های لباس (برای جدول سایز)"
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def localized_name(self):
+        return localized(self, "name")
+
+
 class SizeChartRow(models.Model):
-    """One row of the product's size chart. Every measurement is optional."""
+    """One row of the product's size chart. Every measurement is optional.
+    Rows that share a `garment` form one table, so a 2-piece or 3-piece set gets one table per piece."""
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="size_chart")
+    garment = models.ForeignKey(
+        Garment, verbose_name="مربوط به تکه", null=True, blank=True, on_delete=models.PROTECT,
+        related_name="size_chart_rows",
+        help_text="جدول سایز این ردیف برای کدام تکه است؟ ردیف‌های هم‌تکه در یک جدول نمایش داده می‌شوند.",
+    )
     size = models.CharField("سایز", max_length=20)
     chest = models.CharField("دور سینه", max_length=30, blank=True)
     waist = models.CharField("دور کمر", max_length=30, blank=True)

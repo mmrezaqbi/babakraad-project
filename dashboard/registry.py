@@ -10,7 +10,7 @@ from payments.forms import protect_secrets
 from payments.models import PaymentGateway, PaymentSettings, PaymentTransaction
 from shop.admin import VariantInlineFormSet
 from shop.models import (Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size,
-                         SizeChartRow)
+                         SizeChartRow, Garment)
 
 from .links import LinkPickerWidget
 from .models import (AboutFeature, AboutPage, AboutStat, AboutTestimonial, Announcement, FooterColumn, MenuItem,
@@ -110,7 +110,7 @@ RESOURCES = [
                  Inline(ProductVariant, ("color", "size", "stock", "sku", "is_active"), "موجودی هر رنگ/سایز", 1, VariantInlineFormSet),
                  Inline(ProductPrice, ("currency", "price", "special_price"), "قیمت به ارزهای دیگر", 0),
                  Inline(ProductImage, ("image", "alt_text", "order", "image_en", "alt_text_en", "image_ar", "alt_text_ar"), "گالری تصاویر (فارسی / English / العربية)", 1),
-                 Inline(SizeChartRow, ("size", "chest", "waist", "hip", "shoulder", "sleeve", "length", "note", "order"), "جدول سایزبندی", 0),
+                 Inline(SizeChartRow, ("garment", "size", "chest", "waist", "hip", "shoulder", "sleeve", "length", "note", "order"), "جدول(های) سایزبندی؛ هر تکه یک جدول (ردیف‌های هم‌تکه را با انتخاب «مربوط به تکه» یکی کنید)", 0),
              )),
     Resource("reviews", Review, "نظرات و امتیازها", "bi-chat-square-heart",
              columns=("product", "name", ("stars", "امتیاز"), "status", "created_at"),
@@ -128,6 +128,10 @@ RESOURCES = [
                         ("ترجمه (انگلیسی / عربی؛ خالی = متن فارسی)",
                          EN_AR("name", "description", "seo_title", "meta_description")),
                         ("سئو", SEO))),
+    Resource("garments", Garment, "تکه‌های لباس (جدول سایز)", "bi-layout-three-columns",
+             columns=("name", "name_en", "name_ar", "order"), search=("name", "name_en", "name_ar"),
+             fieldsets=(("تکه لباس (مثلاً سویشرت، شلوار، کراپ)", ("name", "order")),
+                        ("ترجمه (انگلیسی / عربی؛ خالی = متن فارسی)", EN_AR("name"))),),
     Resource("sizes", Size, "سایزها", "bi-rulers", columns=("name", "order"), search=("name", "name_en", "name_ar"),
              fieldsets=(("سایز", ("name", "order")),
                         ("ترجمه (انگلیسی / عربی؛ خالی = متن فارسی)", EN_AR("name"))),),
@@ -257,7 +261,7 @@ RESOURCES = [
 REGISTRY = {r.key: r for r in RESOURCES}
 
 GROUPS = [
-    ("فروشگاه", "bi-shop", ("products", "reviews", "categories", "sizes", "colors")),
+    ("فروشگاه", "bi-shop", ("products", "reviews", "categories", "sizes", "garments", "colors")),
     ("سفارش‌ها", "bi-box-seam", ("orders", "sources")),
     ("پرداخت", "bi-wallet2", ("payment-settings", "payment-gateways", "payment-transactions")),
     ("محتوا", "bi-pen", ("articles", "article-categories", "pages", "about")),

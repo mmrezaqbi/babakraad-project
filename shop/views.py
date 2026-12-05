@@ -3,6 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.conf import settings
 from django.contrib import messages
+from django.db.models import Prefetch
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.shortcuts import render
@@ -19,7 +20,7 @@ from .currency import CURRENCIES, SESSION_KEY, get_currency
 from dashboard.models import SiteSettings
 
 from .forms import ReviewForm
-from .models import Product, Review, rating_summary
+from .models import Product, Review, SizeChartRow, rating_summary
 
 
 @require_POST
@@ -42,13 +43,25 @@ SIZE_CHART_COLUMNS = (
 
 
 def _size_chart(product):
-    """{'columns': [heading, ...], 'rows': [(size, [cell, ...]), ...]} with only the columns that have data."""
-    rows = list(product.size_chart.all())
-    used = [(attr, label) for attr, label in SIZE_CHART_COLUMNS if any(getattr(r, attr) for r in rows)]
-    return {
-        "columns": [label for _attr, label in used],
-        "rows": [(r.size, [getattr(r, attr) for attr, _label in used]) for r in rows],
-    } if rows else None
+    """
+    One table per garment (sweatshirt, trousers ...), in the order of the garments:
+    [{'title': name or '', 'columns': [heading, ...], 'rows': [(size, [cell, ...]), ...]}, ...]
+    Each table only has the columns that have data. Rows without a garment form one untitled table first.
+    Empty list when the product has no size chart.
+    """
+    groups = {}  # garment id (None = no garment) -> [garment, [rows]]
+    for r in product.size_chart.all():
+        groups.setdefault(r.garment_id, [r.garment, []])[1].append(r)
+    ordered = sorted(groups.values(), key=lambda g: (g[0] is not None, g[0].order if g[0] else 0, g[0].name if g[0] else ""))
+    tables = []
+    for garment, rows in ordered:
+        used = [(attr, label) for attr, label in SIZE_CHART_COLUMNS if any(getattr(r, attr) for r in rows)]
+        tables.append({
+            "title": garment.localized_name if garment else "",
+            "columns": [label for _attr, label in used],
+            "rows": [(r.size, [getattr(r, attr) for attr, _label in used]) for r in rows],
+        })
+    return tables
 
 
 def _gallery(product):
@@ -162,7 +175,8 @@ def _handle_review(request, product):
 def product_detail(request, slug):
     product = get_object_or_404(
         Product.objects.filter(is_active=True).prefetch_related(
-            "gallery", "variants", "sizes", "colors", "size_chart", "currency_prices", "categories"),
+            "gallery", "variants", "sizes", "colors", "currency_prices", "categories",
+            Prefetch("size_chart", queryset=SizeChartRow.objects.select_related("garment"))),
         slug=slug,
     )
     review_form, reviews_state = _handle_review(request, product)
@@ -200,7 +214,7 @@ def product_detail(request, slug):
             "variants": product.variants_data,
         },
         "max_quantity": MAX_QUANTITY_PER_LINE,
-        "size_chart": _size_chart(product),
+        "size_charts": _size_chart(product),
         "related": related_cards(product, currency),
         "jsonld": _structured_data(request, product, [g["url"] for g in gallery], prices, currency, in_stock,
                                    summary, reviews),

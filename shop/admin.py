@@ -3,7 +3,7 @@ from django.contrib import admin, messages
 from django.forms.models import BaseInlineFormSet
 
 from .currency import FOREIGN_CURRENCY_CHOICES
-from .models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size, SizeChartRow
+from .models import Category, Color, Product, ProductImage, ProductPrice, ProductVariant, Review, Size, SizeChartRow, Garment
 
 
 class ProductPriceInline(admin.TabularInline):
@@ -46,6 +46,12 @@ class ProductVariantInline(admin.TabularInline):
 
 @admin.register(Size)
 class SizeAdmin(admin.ModelAdmin):
+    list_display = ("name", "name_en", "name_ar", "order")
+    list_editable = ("order",)
+
+
+@admin.register(Garment)
+class GarmentAdmin(admin.ModelAdmin):
     list_display = ("name", "name_en", "name_ar", "order")
     list_editable = ("order",)
 

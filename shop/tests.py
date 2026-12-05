@@ -262,7 +262,7 @@ class ProductPageTests(TestCase):
         r = self.client.get(self.url("fa"))
         with translation.override("fa"):                             # the page is rendered in Persian
             expected = [translation.gettext("Chest")]
-        self.assertEqual(r.context["size_chart"]["columns"], expected)   # only columns that have data
+        self.assertEqual(r.context["size_charts"][0]["columns"], expected)   # only columns that have data
         self.assertEqual([c.product for c in r.context["related"]], [other])
         self.assertContains(r, other.get_absolute_url())
 
@@ -468,4 +468,3 @@ class ReviewPanelTests(TestCase):
         r = self.client.get(reverse("dashboard:edit", args=["settings", SiteSettings.load().pk]))
         self.assertContains(r, "reviews_login_required")
         self.assertContains(self.client.get(reverse("dashboard:home")), "نظر در انتظار تایید")
-
