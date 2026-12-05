@@ -34,9 +34,36 @@
   [dir="rtl"] .account .pagination-wrapper .bi-chevron-left,
   [dir="rtl"] .account .pagination-wrapper .bi-chevron-right { transform: scaleX(-1); }
   .account .wishlist-grid .wishlist-card .wishlist-content h4 a { color: inherit; text-decoration: none; }
-  .account .wishlist-grid .wishlist-card .wishlist-content a.btn-add-cart { display: block; text-align: center; text-decoration: none; }
+  /* "Select Options" is a link, not a <button>: the card's button styles gave it a fixed 40px height but, being a
+     block <a>, its text stuck to the top and turned the link colour on hover. Centre it like the real buttons. */
+  .account .wishlist-grid .wishlist-card .wishlist-content a.btn-add-cart {
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+    text-align: center; text-decoration: none; line-height: 1.2; padding: 0 12px;
+    color: var(--contrast-color);
+  }
+  .account .wishlist-grid .wishlist-card .wishlist-content a.btn-add-cart:hover,
+  .account .wishlist-grid .wishlist-card .wishlist-content a.btn-add-cart:focus { color: var(--contrast-color); text-decoration: none; }
   .account .reviews-grid .review-card .review-meta h4 a { color: inherit; text-decoration: none; }
   .account .reviews-grid .review-card .review-content strong { display: block; margin-bottom: 4px; }
+  /* header action buttons of the Wishlist ("Add All to Cart") and Addresses ("Add New Address") tabs:
+     they had no styles, so the browser's default (bevelled) button showed. Match the site's accent buttons. */
+  .account .content-area .section-header .header-actions .btn-add-all,
+  .account .content-area .section-header .header-actions .btn-add-new {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 20px; border: none; border-radius: 12px; cursor: pointer;
+    background-color: var(--accent-color); color: var(--contrast-color);
+    font-family: inherit; font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap;
+    box-shadow: none; -webkit-appearance: none; appearance: none; transition: all 0.3s ease;
+  }
+  .account .content-area .section-header .header-actions .btn-add-all:hover,
+  .account .content-area .section-header .header-actions .btn-add-new:hover {
+    background-color: color-mix(in srgb, var(--accent-color), transparent 15%); color: var(--contrast-color);
+  }
+  .account .content-area .section-header .header-actions .btn-add-all:focus-visible,
+  .account .content-area .section-header .header-actions .btn-add-new:focus-visible {
+    outline: 2px solid var(--accent-color); outline-offset: 2px;
+  }
+  .account .content-area .section-header .header-actions .btn-add-new i { font-size: 16px; }
   .account .review-status { display: inline-block; padding: 1px 10px; border-radius: 20px; font-size: 12px; }
   .account .review-status.pending { background: rgba(245, 158, 11, 0.12); color: #b45309; }
   .account .review-status.approved { background: rgba(34, 197, 94, 0.12); color: #15803d; }

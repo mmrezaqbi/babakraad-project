@@ -53,3 +53,75 @@ html[dir="rtl"] .navmenu a, html[dir="rtl"] .btn {
   right: auto;
   top: 0;
 }
+
+/* ---- Account page sidebar (profile menu) ----
+   main.css gives the icons `margin-right: 12px`, which in RTL (Persian / Arabic) puts the gap on the wrong
+   side so the icon touches the text. Mirror it (and the count badge's auto margin). */
+[dir="rtl"] .account .profile-menu .menu-nav .nav-link i,
+[dir="rtl"] .account .profile-menu .menu-footer a i {
+  margin-right: 0;
+  margin-left: 12px;
+}
+[dir="rtl"] .account .profile-menu .menu-nav .nav-link .badge {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+
+/* ---- Footer (Persian / Arabic) ----
+   main.css positions the footer details with physical left/right values, so in RTL the heading underline sat
+   on the wrong edge, the link arrows overlapped the text and the contact icons touched their text. */
+
+/* heading accent line: start from the right edge */
+[dir="rtl"] .footer .footer-main .footer-widget h4:after {
+  left: auto;
+  right: 0;
+}
+
+/* link list: arrow on the right, pointing left, text pushed away from it */
+[dir="rtl"] .footer .footer-main .footer-links li {
+  padding-left: 0;
+  padding-right: 18px;
+}
+[dir="rtl"] .footer .footer-main .footer-links li:before {
+  content: "←";
+  left: auto;
+  right: 0;
+}
+
+/* contact rows and app buttons: icon gap on the correct side */
+[dir="rtl"] .footer .footer-main .footer-contact .contact-item i,
+[dir="rtl"] .footer .footer-main .app-buttons .app-btn i {
+  margin-right: 0;
+  margin-left: 12px;
+}
+[dir="rtl"] .footer .footer-main .footer-contact .contact-item span {
+  text-align: start;
+}
+
+/* logo: image and site name side by side with a gap (no stray inline whitespace) */
+.footer .footer-main .footer-widget .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Persian letters must not be letter-spaced or they break apart */
+[dir="rtl"] .footer .footer-main .footer-widget .logo span {
+  letter-spacing: 0;
+}
+
+/* mobile: everything is centred, so the underline must be centred from the right edge too */
+@media (max-width: 767.98px) {
+  [dir="rtl"] .footer .footer-main .footer-widget h4:after {
+    left: auto;
+    right: 50%;
+    transform: translateX(50%);
+  }
+  [dir="rtl"] .footer .footer-main .footer-links li {
+    padding-right: 0;
+  }
+  .footer .footer-main .footer-widget .logo {
+    justify-content: center;
+  }
+}

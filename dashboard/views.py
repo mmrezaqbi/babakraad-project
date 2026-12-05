@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 from functools import wraps
 from urllib.parse import quote
@@ -62,7 +62,9 @@ def page(request, template, **extra):
         items = [REGISTRY[k] for k in keys if can(request.user, REGISTRY[k], "view") or can(request.user, REGISTRY[k], "change")]
         if items:
             nav.append({"title": title, "icon": icon, "items": items})
-    return render(request, template, {"nav": nav, "can_stats": request.user.has_perm("analytics.view_pageview"), **extra})
+    return render(request, template, {"nav": nav, "can_stats": request.user.has_perm("analytics.view_pageview"),
+                                       "can_last_stock": request.user.has_perm("shop.view_product") or request.user.has_perm("shop.change_product"),
+                                       **extra})
 
 
 class StaffAuthForm(AuthenticationForm):
@@ -253,6 +255,98 @@ def stats(request):
     report["end_text"] = format_date(report["end"], "j F Y", "fa")
     return page(request, "dashboard/stats.html", report=report, ranges=RANGES, days=days,
                 label_every=max(1, len(report["series"]) // 14))
+
+
+# ---------------------------------------------------------------- last-stock products
+def _int_param(value, default, low, high):
+    try:
+        return min(max(int(value), low), high)
+    except (TypeError, ValueError):
+        return default
+
+
+def last_stock_products(max_sizes=2, max_stock=1):
+    """
+    Active products that are nearly sold out: at most `max_sizes` sizes still in stock, and every size that is
+    in stock has at most `max_stock` units (units of the same size are added up across colours).
+    Returns a list of dicts, fewest remaining sizes first.
+    """
+    per_size = {}  # product_id -> {size_id: [label, units]}
+    rows = (ProductVariant.objects.filter(is_active=True, stock__gt=0, product__is_active=True)
+            .select_related("size", "color"))
+    for v in rows:
+        entry = per_size.setdefault(v.product_id, {}).setdefault(v.size_id, [str(v.size) if v.size_id else "بدون سایز", 0])
+        entry[1] += v.stock
+    eligible = {pid: sizes for pid, sizes in per_size.items()
+                if 1 <= len(sizes) <= max_sizes and all(units <= max_stock for _label, units in sizes.values())}
+    products = Product.objects.filter(pk__in=eligible).order_by("name")
+    result = []
+    for p in products:
+        sizes = eligible[p.pk]
+        result.append({
+            "product": p,
+            "sizes": [{"label": label, "units": units} for label, units in sizes.values()],
+            "size_count": len(sizes),
+            "units": sum(units for _label, units in sizes.values()),
+        })
+    result.sort(key=lambda r: (r["size_count"], r["units"], r["product"].name))
+    return result
+
+
+def _parse_local_dt(value):
+    value = (value or "").strip()
+    if not value:
+        return None
+    try:
+        return timezone.make_aware(datetime.strptime(value, "%Y-%m-%dT%H:%M"))
+    except ValueError:
+        return None
+
+
+@panel_required
+def last_stock(request):
+    """Nearly sold-out products (few sizes left, 1 unit each) with a bulk discount form."""
+    pres = REGISTRY["products"]
+    need(request.user, pres, "view", "change")
+    can_change = can(request.user, pres, "change")
+    src = request.POST if request.method == "POST" else request.GET
+    max_sizes = _int_param(src.get("max_sizes"), 2, 1, 20)
+    max_stock = _int_param(src.get("max_stock"), 1, 1, 50)
+    here = f"{reverse('dashboard:last_stock')}?max_sizes={max_sizes}&max_stock={max_stock}"
+
+    if request.method == "POST":
+        if not can_change:
+            raise PermissionDenied
+        allowed = {r["product"].pk for r in last_stock_products(max_sizes, max_stock)}
+        ids = {int(i) for i in request.POST.getlist("ids") if i.isdigit()} & allowed
+        action = request.POST.get("action")
+        if not ids:
+            messages.error(request, "هیچ محصولی انتخاب نشده است.")
+        elif action == "remove":
+            n = Product.objects.filter(pk__in=ids).update(
+                discount_percent=None, special_price=None, sale_starts_at=None, sale_ends_at=None)
+            messages.success(request, f"تخفیف {n} محصول برداشته شد.")
+        elif action == "apply":
+            percent = _int_param(request.POST.get("percent"), 0, 0, 99)
+            starts, ends = _parse_local_dt(request.POST.get("starts")), _parse_local_dt(request.POST.get("ends"))
+            if percent < 1:
+                messages.error(request, "درصد تخفیف را بین ۱ تا ۹۹ وارد کنید.")
+            elif starts and ends and ends <= starts:
+                messages.error(request, "پایان تخفیف باید بعد از شروع آن باشد.")
+            else:
+                # a special price would override the percentage, so it is cleared on these products
+                n = Product.objects.filter(pk__in=ids).update(
+                    discount_percent=percent, special_price=None, sale_starts_at=starts, sale_ends_at=ends)
+                messages.success(request, f"تخفیف {percent}٪ روی {n} محصول اعمال شد.")
+        return redirect(here)
+
+    items = last_stock_products(max_sizes, max_stock)
+    for r in items:
+        p = r["product"]
+        r["on_sale"] = p.is_sale_active
+        r["percent"] = p.effective_discount_percent if p.is_sale_active else 0
+    return page(request, "dashboard/last_stock.html", items=items, max_sizes=max_sizes, max_stock=max_stock,
+                can_change=can_change)
 
 
 @panel_required

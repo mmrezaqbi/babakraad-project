@@ -1,0 +1,64 @@
+{% extends "dashboard/base.html" %}
+{% block title %}تک‌سایزها و تخفیف{% endblock %}
+{% block heading %}<i class="bi bi-tags"></i> محصولات رو به اتمام (تک‌سایز) و تخفیف{% endblock %}
+{% block content %}
+<section class="panel">
+  <form class="toolbar" method="get">
+    <label class="muted">حداکثر تعداد سایز باقی‌مانده
+      <input class="p-input" type="number" name="max_sizes" min="1" max="20" value="{{ max_sizes }}" style="min-width:90px;width:90px"></label>
+    <label class="muted">حداکثر موجودی هر سایز
+      <input class="p-input" type="number" name="max_stock" min="1" max="50" value="{{ max_stock }}" style="min-width:90px;width:90px"></label>
+    <button class="btn ghost sm" type="submit"><i class="bi bi-funnel"></i>اعمال فیلتر</button>
+    <span class="muted push">{{ items|length }} محصول</span>
+  </form>
+  <p class="muted">محصولات فعالی که حداکثر {{ max_sizes }} سایز از آن‌ها موجود است و موجودی هر سایز (جمع همهٔ رنگ‌ها) حداکثر {{ max_stock }} عدد است.</p>
+
+  <form method="post" id="bulk">
+    {% csrf_token %}
+    <input type="hidden" name="max_sizes" value="{{ max_sizes }}">
+    <input type="hidden" name="max_stock" value="{{ max_stock }}">
+
+    {% if can_change and items %}
+    <div class="toolbar">
+      <input class="p-input" type="number" name="percent" min="1" max="99" placeholder="درصد تخفیف" style="width:130px;min-width:130px">
+      <label class="muted">شروع (اختیاری) <input class="p-input" type="datetime-local" name="starts"></label>
+      <label class="muted">پایان (اختیاری) <input class="p-input" type="datetime-local" name="ends"></label>
+      <button class="btn primary sm" type="submit" name="action" value="apply"><i class="bi bi-percent"></i>اعمال تخفیف روی انتخاب‌شده‌ها</button>
+      <button class="btn ghost sm" type="submit" name="action" value="remove" onclick="return confirm('تخفیف محصولات انتخاب‌شده برداشته شود؟')"><i class="bi bi-x-circle"></i>برداشتن تخفیف</button>
+    </div>
+    {% endif %}
+
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr>
+        {% if can_change %}<th style="width:34px"><input type="checkbox" id="all" aria-label="انتخاب همه"></th>{% endif %}
+        <th></th><th>محصول</th><th>کد</th><th>قیمت</th><th>سایزهای موجود</th><th>تخفیف فعلی</th><th></th>
+      </tr></thead>
+      <tbody>
+      {% for r in items %}
+      <tr>
+        {% if can_change %}<td><input type="checkbox" name="ids" value="{{ r.product.pk }}" class="pick" aria-label="انتخاب {{ r.product.name }}"></td>{% endif %}
+        <td>{% if r.product.featured_image %}<img class="thumb" src="{{ r.product.featured_image.url }}" alt="">{% endif %}</td>
+        <td><a href="{% url 'dashboard:edit' 'products' r.product.pk %}">{{ r.product.name }}</a></td>
+        <td dir="ltr">{{ r.product.sku|default:"—" }}</td>
+        <td>{{ r.product.price|floatformat:"0g" }}</td>
+        <td>{% for sz in r.sizes %}<span class="badge">{{ sz.label }} × {{ sz.units }}</span> {% endfor %}</td>
+        <td>{% if r.on_sale %}<span class="badge" data-v="processing">{{ r.percent }}٪</span>{% else %}—{% endif %}</td>
+        <td class="act"><a class="icon-btn" href="{% url 'dashboard:edit' 'products' r.product.pk %}" aria-label="ویرایش"><i class="bi bi-pencil"></i></a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" class="empty">محصولی با این شرایط پیدا نشد.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </form>
+</section>
+<script>
+  (function () {
+    var all = document.getElementById("all");
+    if (!all) return;
+    all.addEventListener("change", function () {
+      document.querySelectorAll(".pick").forEach(function (c) { c.checked = all.checked; });
+    });
+  })();
+</script>
+{% endblock %}

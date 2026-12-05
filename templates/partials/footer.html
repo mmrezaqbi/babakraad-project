@@ -6,8 +6,13 @@
         <div class="col-lg-4 col-md-6">
           <div class="footer-widget footer-about">
             <a href="{% url 'home' %}" class="logo">
+              {% if site.footer_logo %}
+              <img src="{{ site.footer_logo.url }}" alt="{{ site.site_name }}" style="max-height:{{ site.footer_logo_height }}px;width:auto">
+              {% if site.show_footer_logo_text %}<span class="sitename">{{ site.site_name|default:"Babak Raad" }}</span>{% endif %}
+              {% else %}
               {% if site.logo %}<img src="{{ site.logo.url }}" alt="{{ site.site_name }}" style="max-height:{{ site.logo_height }}px;width:auto">{% endif %}
               {% if not site.logo or site.show_logo_text %}<span class="sitename">{{ site.site_name|default:"Babak Raad" }}</span>{% endif %}
+              {% endif %}
             </a>
             {% if site.footer_about %}<p>{{ site.footer_about|linebreaksbr }}</p>{% elif site.tagline %}<p>{{ site.tagline }}</p>{% endif %}
 

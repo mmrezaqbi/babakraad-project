@@ -68,6 +68,14 @@ class SiteSettings(models.Model):
     show_language_switcher = models.BooleanField("نمایش انتخاب زبان", default=True)
 
     # Footer
+    footer_logo = models.ImageField(
+        "لوگوی فوتر", upload_to="site/", null=True, blank=True,
+        help_text="اختیاری. اگر آپلود شود در فوتر به‌جای لوگوی هدر نمایش داده می‌شود "
+                  "(مثلاً نسخهٔ روشن لوگو برای پس‌زمینهٔ تیره). خالی = همان لوگوی هدر.")
+    footer_logo_height = models.PositiveSmallIntegerField("ارتفاع لوگوی فوتر (پیکسل)", default=44)
+    show_footer_logo_text = models.BooleanField(
+        "نمایش نام سایت کنار لوگوی فوتر", default=True,
+        help_text="فقط وقتی لوگوی فوتر آپلود شده باشد اثر دارد؛ در غیر این صورت تنظیم لوگوی هدر اعمال می‌شود.")
     footer_about_fa, footer_about_en, footer_about_ar = trio("متن درباره ما در فوتر", field=models.TextField)
     copyright_fa, copyright_en, copyright_ar = trio("متن کپی‌رایت", max_length=200)
     show_template_credit = models.BooleanField(
